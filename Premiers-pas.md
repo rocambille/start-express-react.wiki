@@ -6,7 +6,7 @@ Que vous soyez novices ou que vous ayez des années d'expérience, nous vous acc
 
 ### Pourquoi StartER ?
 
-De nombreux outils et frameworks sont à votre disposition pour créer une application web. Cependant, nous pensons que StartER est un bon choix pour **prototyper** des applications web modernes et full-stack tout en étant **un objet complètement étudiable**.
+De nombreux outils et frameworks existent pour créer une application web. Cependant, nous pensons que StartER est un bon choix pour **prototyper** des applications web modernes et full-stack tout en restant un **outil pour apprendre**.
 
 Si vous débutez dans le développement web, ce guide vous aidera à vous familiariser avec les ficelles de l'outil sans vous sentir dépassé.
 
