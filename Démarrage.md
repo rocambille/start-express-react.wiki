@@ -15,3 +15,7 @@ Si vous êtes à un stade plus avancé, StartER vous offrira une base solide pou
 StartER combine ce que nous pensons être les meilleurs packages de l'écosystème JS pour construire **un environnement robuste et agréable**. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être deviendrez-vous même contributeur à StartER ?
 
 ## Créer une application StartER
+
+## Pré-requis
+
+## Créer une application
