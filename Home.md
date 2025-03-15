@@ -1,9 +1,3 @@
-* **[Découvrir StartER](#d%C3%A9couvrez-starter)**
-
-  * [Pourquoi StartER ?](#pourquoi-starter)
-
-* **[Créer une application StartER](#cr%C3%A9er-une-application-starter)**
-
 ## Découvrir StartER
 
 StartER est un framework d'applications web à but pédagogique. Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. Sur une base [React]https://react.dev/) / [Express](https://expressjs.com/), StartER s'efforce d'offrir une expérience de développement fluide tout en permettant des fonctionnalités puissantes.
