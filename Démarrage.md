@@ -16,6 +16,10 @@ StartER combine ce que nous pensons être les meilleurs packages de l'écosystè
 
 ## Créer une application StartER
 
-## Pré-requis
+### Pré-requis
 
-## Créer une application
+### Créer une application
+
+### Configuration initiale
+
+## Où aller ensuite
