@@ -24,23 +24,23 @@ Avant de créer votre première application StartER, assurez-vous que [Git](http
 
 Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
 
-Sur GitHub, accédez à la page principale de StartER (<https://github.com/rocambille/start-express-react>).
+1. Sur GitHub, accédez à la page principale de StartER (<https://github.com/rocambille/start-express-react>).
 
-Au-dessus de la liste des fichiers, cliquez sur <kbd>Use this template</kbd> et sélectionnez <kbd>Create a new repository</kbd>.
+2. Au-dessus de la liste des fichiers, cliquez sur <kbd>Use this template</kbd> et sélectionnez <kbd>Create a new repository</kbd>.
 
-![](https://docs.github.com/assets/cb-76823/mw-1440/images/help/repository/use-this-template-button.webp)
+    <img src="https://docs.github.com/assets/cb-76823/mw-1440/images/help/repository/use-this-template-button.webp" alt="" width="400">
 
-Utilisez le menu déroulant <kbd>Owner</kbd> pour sélectionner le compte auquel vous souhaitez attribuer le dépôt.
+3. Utilisez le menu déroulant <kbd>Owner</kbd> pour sélectionner le compte auquel vous souhaitez attribuer le dépôt.
 
-![](https://docs.github.com/assets/cb-26656/mw-1440/images/help/repository/create-repository-owner.webp)
+    <img src="https://docs.github.com/assets/cb-26656/mw-1440/images/help/repository/create-repository-owner.webp" alt="" width="445">
 
-Saisissez un nom pour votre dépôt et une description facultative.
+4. Saisissez un nom pour votre dépôt et une description facultative.
 
-![](https://docs.github.com/assets/cb-61121/mw-1440/images/help/repository/create-repository-name.webp)
+    <img src="https://docs.github.com/assets/cb-61121/mw-1440/images/help/repository/create-repository-name.webp" alt="" width="677">
 
-Choisissez la visibilité du dépôt. Pour plus d'informations, consultez [About repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-repository-visibility).
+5. Choisissez la visibilité du dépôt. Pour plus d'informations, consultez [About repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-repository-visibility).
 
-Cliquez sur <kbd>Create repository</kbd>.
+6. Cliquez sur <kbd>Create repository</kbd>.
 
 Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
 
