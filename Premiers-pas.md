@@ -89,6 +89,28 @@ npm install
 
 ### Configuration initiale
 
+Selon l'environnement d'exécution de l'application, vous trouverez utile de disposer de valeurs de configuration différentes.
+
+Pour cela, StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
+
+```
+cp .env.sample .env
+```
+
+Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
+
+| Variable            | Description                                                            |
+|---------------------|------------------------------------------------------------------------|
+| APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
+| MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
+| MYSQL_DATABASE      | Nom de la base de données de votre application                         |
+
+**À retenir**
+
+* Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
+
+* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque développeur/serveur utilisant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si un intrus accédait à votre dépôt, car vos identifiants sensibles seraient exposés.
+
 ### Démarrer l'application
 
 Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.
