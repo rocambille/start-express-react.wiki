@@ -124,3 +124,9 @@ Une fois le serveur de développement démarré, votre application sera accessib
 Également, l'outil de gestion de base de données [Adminer](https://www.adminer.org/) sera accessible dans votre navigateur Web à l'adresse http://localhost:8080.
 
 ## Où aller ensuite
+
+Maintenant que vous avez créé votre application StartEr, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
+
+* [[Structure des dossiers]]
+* [[React]]
+* [[Express]]
