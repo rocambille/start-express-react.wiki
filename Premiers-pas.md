@@ -87,7 +87,7 @@ Maintenant, vous pouvez installer les dépendances dans le dossier `node_modules
 npm install
 ```
 
-### Configuration initiale
+## Configuration initiale
 
 Selon l'environnement d'exécution de l'application, vous trouverez utile de disposer de valeurs de configuration différentes.
 
@@ -111,7 +111,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 * Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque développeur/serveur utilisant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si un intrus accédait à votre dépôt, car vos identifiants sensibles seraient exposés.
 
-### Démarrer l'application
+## Démarrer l'application
 
 Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.
 
