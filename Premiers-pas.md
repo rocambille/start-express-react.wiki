@@ -44,6 +44,61 @@ Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/e
 
 Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
 
+1. Sur GitHub, accédez à la page principale de votre dépôt.
+
+2. Au-dessus de la liste des fichiers, cliquez sur <kbd><> Code</kbd>.
+
+    <img src="https://docs.github.com/assets/cb-13128/mw-1440/images/help/repository/code-button.webp" alt="" width="401">
+
+3. Copiez l'URL du dépôt sous "HTTPS", "SSH" ou "GitHub CLI" selon votre habitude.
+
+    <img src="https://docs.github.com/assets/cb-60499/mw-1440/images/help/repository/https-url-clone-cli.webp" alt="" width="463">
+
+4. Ouvrez le terminal sur votre machine.
+
+5. Changez le répertoire de travail actuel vers l’emplacement où vous souhaitez cloner votre dépôt.
+
+6. Tapez `git clone`, puis collez l’URL que vous avez copiée précédemment.
+
+    ```
+    git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
+    ```
+
+7. Appuyez sur <kbd>Entrée</kbd> pour créer votre clone local.
+
+    ```
+    $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
+    > Cloning into `Spoon-Knife`...
+    > remote: Counting objects: 10, done.
+    > remote: Compressing objects: 100% (8/8), done.
+    > remove: Total 10 (delta 1), reused 10 (delta 1)
+    > Unpacking objects: 100% (10/10), done.
+    ```
+
+8. Changez le répertoire de travail actuel vers votre clone local.
+
+    ```
+    cd YOUR-REPOSITORY
+    ```
+
+Maintenant, vous pouvez installer les dépendances dans le dossier `node_modules` local.
+
+```
+npm install
+```
+
 ### Configuration initiale
+
+### Démarrer l'application
+
+Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.
+
+```
+docker compose up --build
+```
+
+Une fois le serveur de développement démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
+
+Également, l'outil de gestion de base de données [Adminer](https://www.adminer.org/) sera accessible dans votre navigateur Web à l'adresse http://localhost:8080.
 
 ## Où aller ensuite
