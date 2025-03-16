@@ -81,7 +81,7 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
     cd YOUR-REPOSITORY
     ```
 
-Maintenant, vous pouvez installer les dépendances dans le dossier `node_modules` local.
+Maintenant, vous pouvez installer les dépendances dans le répertoire `node_modules` local.
 
 ```
 npm install
@@ -127,6 +127,6 @@ Une fois le serveur de développement démarré, votre application sera accessib
 
 Maintenant que vous avez créé votre application StartEr, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
 
-* [[Structure des dossiers]]
+* [[Structure des répertoires]]
 * [[React]]
 * [[Express]]
