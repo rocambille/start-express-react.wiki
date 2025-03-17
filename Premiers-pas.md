@@ -42,6 +42,8 @@ Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/e
 
 6. Cliquez sur <kbd>Create repository</kbd>.
 
+---
+
 Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
 
 1. Sur GitHub, accédez à la page principale de votre dépôt.
@@ -105,11 +107,15 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 | MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
 | MYSQL_DATABASE      | Nom de la base de données de votre application                         |
 
+---
+
 **À retenir**
 
 * Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
 
 * Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque développeur/serveur utilisant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si un intrus accédait à votre dépôt, car vos identifiants sensibles seraient exposés.
+
+---
 
 ## Démarrer l'application
 
