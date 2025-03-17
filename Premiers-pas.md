@@ -129,5 +129,5 @@ Maintenant que vous avez créé votre application StartEr, vous vous demandez pe
 
 * [[Un serveur unique]]
 * [[Structure des répertoires]]
-* [[React]]
 * [[Express]]
+* [[React]]
