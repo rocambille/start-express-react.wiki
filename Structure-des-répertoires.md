@@ -62,17 +62,19 @@ Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire
 
 ### Les fichiers Docker
 
-D'après la [documentation de Docker](https://docs.docker.com/get-started/docker-overview/) :
+D'après la [documentation officielle](https://docs.docker.com/get-started/docker-overview/) :
 
-> Docker permet de packager et d'exécuter une application dans un environnement faiblement isolé appelé conteneur. L'isolation et la sécurité permettent d'exécuter plusieurs conteneurs simultanément sur un hôte donné.
->
-> Les conteneurs sont légers et contiennent tout le nécessaire à l'exécution de l'application ; vous n'avez donc pas besoin de dépendre de ce qui est installé sur l'hôte. Vous pouvez partager des conteneurs pendant que vous travaillez et vous assurer que toutes les personnes avec qui vous les partagez disposent du même conteneur, fonctionnant de la même manière.
+> Docker permet de packager et d'exécuter une application dans un environnement isolé appelé conteneur.
 
-Dockerfile
+> Un conteneur est une instance exécutable d'une image.
 
-compose.prod.yaml	
+> Docker peut créer des images automatiquement en lisant les instructions d'un fichier `Dockerfile`.
+
+En complément, un fichier `compose.yaml` peut être utilisé pour configurer les services, les réseaux, les volumes... d'une application Docker.
 
 compose.yaml
+
+compose.prod.yaml	
 
 ### Le fichier `server.ts`
 
