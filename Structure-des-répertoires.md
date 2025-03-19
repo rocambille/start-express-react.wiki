@@ -87,6 +87,8 @@ CMD npm run dev
 
 Notez que le fichier `.dockerignore` permet d'ignorer les fichiers non pertinents pour la copie dans l'image (`README`, `LICENSE`...).
 
+---
+
 En complément, un fichier `compose.yaml` permet de définir une application multi-conteneurs. Dans un réseau isolé, le fichier `compose.yaml` de StartER définit :
 
 * un conteneur `server` pour votre application,
