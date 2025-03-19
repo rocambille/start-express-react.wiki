@@ -64,17 +64,54 @@ Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire
 
 D'après la [documentation officielle](https://docs.docker.com/get-started/docker-overview/) :
 
-> Docker permet de packager et d'exécuter une application dans un environnement isolé appelé conteneur.
+> Docker permet de packager et d'exécuter une application dans un environnement isolé appelé conteneur.  
+[...] Un conteneur est une instance exécutable d'une image.  
+[...] Docker peut créer des images automatiquement en lisant les instructions d'un fichier `Dockerfile`.
 
-> Un conteneur est une instance exécutable d'une image.
+Un fichier `Dockerfile` définit le contenu et le comportement au démarrage d'un conteneur unique. L'image d'une application StartER est basée sur une image [d'Alpine Linux](https://www.alpinelinux.org/about/) avec la dernière version LTS de Node.js pré-installée.
 
-> Docker peut créer des images automatiquement en lisant les instructions d'un fichier `Dockerfile`.
+```docker
+ARG NODE_VERSION=22.14.0
 
-En complément, un fichier `compose.yaml` peut être utilisé pour configurer les services, les réseaux, les volumes... d'une application Docker.
+FROM node:${NODE_VERSION}-alpine as base
+```
 
-compose.yaml
+Le fichier `Dockerfile` copie les sources de votre application dans cette image, installe les dépendances et lance la commande `npm run dev`.
 
-compose.prod.yaml	
+```docker
+COPY . .
+
+# Run the application.
+CMD npm run dev
+```
+
+Notez que le fichier `.dockerignore` permet d'ignorer les fichiers non pertinents pour la copie dans l'image (`README`, `LICENSE`...).
+
+En complément, un fichier `compose.yaml` permet de définir une application multi-conteneurs. Dans un réseau isolé, le fichier `compose.yaml` de StartER définit :
+
+* un conteneur `server` pour votre application,
+* un conteneur `database` pour fournir un serveur MySQL à votre application,
+* un conteneur `adminer` pour fournir une interface graphique de gestion de base de données avec [Adminer](https://www.adminer.org/).
+
+Pour démarrer l'application en mode développement, lancez la commande :
+
+```
+docker compose up --build
+```
+
+Des options supplémentaires sont disponibles dans la [documentation de `docker compose up`](https://docs.docker.com/reference/cli/docker/compose/up/).
+
+Le fichier `compose.prod.yaml` spécialise votre application pour la production :
+
+* La variable d'environnement `NODE_ENV` est définit avec la valeur `production`.
+* Le conteneur `server` est lancé avec la commande `npm run build && npm run start` plutôt que `npm run dev`.
+* Le conteneur `adminer` n'est pas fourni.
+
+Pour démarrer l'application en mode production, lancez la commande :
+
+```
+docker compose -f compose.prod.yaml up --build
+```
 
 ### Le fichier `server.ts`
 
