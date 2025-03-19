@@ -117,6 +117,17 @@ docker compose -f compose.prod.yaml up --build
 
 ### Le fichier `server.ts`
 
+Construit sur les guides de [Vite](https://vite.dev/guide/ssr.html) et [React Router](https://reactrouter.com/start/data/custom).
+
+```
+/
+├── src/
+|   ├── entry-client.tsx
+|   └── entry-server.tsx
+├── index.html
+└── server.ts
+```
+
 ### Le fichier `index.html`
 
 ## Le répertoire `src`
