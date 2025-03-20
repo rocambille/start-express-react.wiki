@@ -121,6 +121,43 @@ Le fichier `server.ts` est le point d'entrée du framework. Son code fait la lia
 
 ### Le fichier `index.html`
 
+Le fichier `index.html` référence `entry-client.js` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[un serveur unique]] pour plus de détails).
+
+Également, le fichier `index.html` est le point d'ancrage pour [Pico CSS](https://picocss.com/). Il lie la bibliothèque et ajuste des premierères variables.
+
+```html
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start Express React</title>
+    <link
+      rel="shortcut icon"
+      href="/src/react/assets/images/favicon.png"
+      type="image/png"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    />
+    <style>
+      :root {
+        --pico-border-radius: 2rem;
+        --pico-form-element-spacing-vertical: 0.5rem;
+        --pico-form-element-spacing-horizontal: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="root"><!--ssr-outlet--></div>
+    <script type="module" src="/src/entry-client"></script>
+  </body>
+</html>
+```
+
+Référez-vous à la [documentation de Pico CSS](https://picocss.com/docs/css-variables) pour la liste des variables disponibles.
+
 ## Le répertoire `src`
 
 La majeure partie de votre application est hébergée dans le répertoire `src`. Par défaut, le répertoire `src` contient les répertoires :
