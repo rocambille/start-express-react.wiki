@@ -117,16 +117,7 @@ docker compose -f compose.prod.yaml up --build
 
 ### Le fichier `server.ts`
 
-Construit sur les guides de [Vite](https://vite.dev/guide/ssr.html) et [React Router](https://reactrouter.com/start/data/custom).
-
-```
-/
-├── src/
-|   ├── entry-client.tsx
-|   └── entry-server.tsx
-├── index.html
-└── server.ts
-```
+Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre votre application express et un serveur Vite pour créer [[un serveur unique]].
 
 ### Le fichier `index.html`
 
