@@ -117,7 +117,7 @@ docker compose -f compose.prod.yaml up --build
 
 ### Le fichier `server.ts`
 
-Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre votre application express et un serveur Vite pour créer [[un serveur unique]].
+Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre votre application Express et un serveur Vite pour créer [[un serveur unique]].
 
 ### Le fichier `index.html`
 
