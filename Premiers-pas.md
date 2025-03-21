@@ -133,7 +133,5 @@ Une fois le serveur de développement démarré, votre application sera accessib
 
 Maintenant que vous avez créé votre application StartEr, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
 
-* [[Un serveur unique]]
-* [[Structure des répertoires]]
-* [[Express]]
-* [[React]]
+* [[Structure des répertoires]] (débutant)
+* [[Un serveur unique]] (confirmé)
