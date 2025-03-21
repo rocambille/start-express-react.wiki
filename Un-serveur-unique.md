@@ -265,7 +265,7 @@ Notez l'option `--ssr` qui indique qu'il s'agit d'un *build* SSR, suivie de l'en
 
 Le reste de la magie se passe dans `server.ts` où nous implémentons une logique spécifique à la production en vérifiant `process.env.NODE_ENV`.
 
-Voir les codes complets :
+Voir les codes complets pour les détails :
 
 * [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts)
 * [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx)
