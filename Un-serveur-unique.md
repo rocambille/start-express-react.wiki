@@ -78,29 +78,22 @@ L'étape suivante consiste à implémenter le gestionnaire `*` (`/(.*)/` à part
 app.use(/(.*)/, async (req, res, next) => {
   const url = req.originalUrl;
 
-  try {
-    const indexHtml = fs.readFileSync("index.html", "utf-8");
+  const indexHtml = fs.readFileSync("index.html", "utf-8");
 
-    // 1. Apply Vite HTML transforms. This injects the Vite HMR client,
-    //    and also applies HTML transforms from Vite plugins, e.g. global
-    //    preambles from @vitejs/plugin-react
-    const template = await vite.transformIndexHtml(url, indexHtml);
+  // 1. Apply Vite HTML transforms. This injects the Vite HMR client,
+  //    and also applies HTML transforms from Vite plugins, e.g. global
+  //    preambles from @vitejs/plugin-react
+  const template = await vite.transformIndexHtml(url, indexHtml);
 
-    // 2. Load the server entry. ssrLoadModule automatically transforms
-    //    ESM source code to be usable in Node.js! There is no bundling
-    //    required, and provides efficient invalidation similar to HMR.
-    const { render } = await vite.ssrLoadModule("/src/entry-server");
+  // 2. Load the server entry. ssrLoadModule automatically transforms
+  //    ESM source code to be usable in Node.js! There is no bundling
+  //    required, and provides efficient invalidation similar to HMR.
+  const { render } = await vite.ssrLoadModule("/src/entry-server");
 
-    // 3. render the app HTML. This assumes entry-server.js's exported
-    //     `render` function calls appropriate framework SSR APIs,
-    //    e.g. ReactDOMServer.renderToString()
-    await render(template, req, res);
-  } catch (error) {
-    // If an error is caught, let Vite fix the stack trace so it maps back
-    // to your actual source code.
-    maybeVite?.ssrFixStacktrace(error as Error);
-    next(error);
-  }
+  // 3. render the app HTML. This assumes entry-server.js's exported
+  //     `render` function calls appropriate framework SSR APIs,
+  //    e.g. ReactDOMServer.renderToString()
+  await render(template, req, res);
 });
 ```
 
@@ -189,6 +182,7 @@ export const render = async (template: string, req: Request, res: Response) => {
 
   const html = template.replace("<!--ssr-outlet-->", () => appHtml);
 
+  // 4. send a response
   res.status(200).set("Content-Type", "text/html; charset=utf-8").end(html);
 }
 ```
@@ -222,6 +216,7 @@ export const render = async (template: string, req: Request, res: Response) => {
     <StaticRouterProvider router={router} context={context} />
   );
 
+  // 4. send a response
   res.status(200).set("Content-Type", "text/html; charset=utf-8");
 
   const [htmlStart, htmlEnd] = template.split("<!--ssr-outlet-->");
