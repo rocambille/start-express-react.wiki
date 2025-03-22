@@ -173,4 +173,9 @@ Le répertoire `database` contient votre schéma de base de données ainsi qu'un
 
 Le répertoire `types` contient les définitions de types TypeScript partagées par l'ensemble de votre application.
 
-Référez-vous aux pages [[Express]] et [[React]] pour plus de détails.
+Référez-vous aux pages suivantes pour plus de détails :
+
+* [[Express]]
+* [[React]]
+* [[Database]]
+* [[Types]]
