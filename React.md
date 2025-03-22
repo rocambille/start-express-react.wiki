@@ -1,1 +1,165 @@
 Que vous débutiez avec React ou non, nous vous recommandons de relire [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
+
+## Faire un CRUD
+
+```plaintext
+└── src/
+    └── react/
+        ├── components/
+        |   ├── ItemContext.tsx
+        |   ├── ItemDeleteForm.tsx
+        │   └── ItemForm.tsx
+        ├── pages/
+        |   ├── ItemEdit.tsx
+        |   ├── ItemIndex.tsx
+        |   ├── ItemNew.tsx
+        │   └── ItemShow.tsx
+        └── routes.tsx
+```
+
+```tsx
+import { Link } from "react-router";
+
+import { useItems } from "../components/ItemContext";
+
+function ItemIndex() {
+  const { items } = useItems();
+
+  return (
+    <>
+      <h1>Items</h1>
+      <Link to="/items/new">Ajouter</Link>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link to={`/items/${item.id}`}>{item.title}</Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default ItemIndex;
+```
+
+```tsx
+import { useItems } from "../components/ItemContext";
+import ItemForm from "../components/ItemForm";
+
+function ItemNew() {
+  const { addItem } = useItems();
+
+  const newItem = {
+    title: "",
+  };
+
+  return (
+    <ItemForm defaultValue={newItem} action={addItem}>
+      <button type="submit">Ajouter</button>
+    </ItemForm>
+  );
+}
+
+export default ItemNew;
+```
+
+```tsx
+import { type ReactNode, useId } from "react";
+
+interface ItemFormProps {
+  children: ReactNode;
+  defaultValue: Omit<Item, "id" | "user_id">;
+  action: (partialItem: Omit<Item, "id" | "user_id">) => void;
+}
+
+function ItemForm({ children, defaultValue, action }: ItemFormProps) {
+  const titleId = useId();
+
+  return (
+    <form
+      action={(formData) => {
+        const title = formData.get("title") as string;
+
+        action({ title });
+      }}
+    >
+      <p>
+        <label htmlFor={titleId}>title</label>
+        <input
+          id={titleId}
+          type="text"
+          name="title"
+          defaultValue={defaultValue.title}
+        />
+      </p>
+
+      {children}
+    </form>
+  );
+}
+
+export default ItemForm;
+```
+
+```tsx
+import { Link } from "react-router";
+
+import { useItems } from "../components/ItemContext";
+import ItemDeleteForm from "../components/ItemDeleteForm";
+
+function ItemShow() {
+  const { item } = useItems();
+
+  if (item == null) {
+    throw new Error();
+  }
+
+  return (
+    <>
+      <h1>{item.title}</h1>
+      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
+      <ItemDeleteForm />
+    </>
+  );
+}
+
+export default ItemShow;
+```
+
+```tsx
+import { useItems } from "../components/ItemContext";
+import ItemForm from "../components/ItemForm";
+
+function ItemEdit() {
+  const { item, editItem } = useItems();
+
+  if (item == null) {
+    throw new Error();
+  }
+
+  return (
+    <ItemForm defaultValue={item} action={editItem}>
+      <button type="submit">Modifier</button>
+    </ItemForm>
+  );
+}
+
+export default ItemEdit;
+```
+
+```tsx
+import { useItems } from "./ItemContext";
+
+function ItemDeleteForm() {
+  const { deleteItem } = useItems();
+
+  return (
+    <form action={deleteItem}>
+      <button type="submit">Supprimer</button>
+    </form>
+  );
+}
+
+export default ItemDeleteForm;
+```
