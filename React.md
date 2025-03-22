@@ -173,3 +173,127 @@ function ItemDeleteForm() {
 
 export default ItemDeleteForm;
 ```
+
+### Contexte
+
+```tsx
+import { ItemProvider } from "./components/ItemContext";
+
+// ...
+
+export default [
+  {
+    path: "/items",
+    element: (
+      <Suspense fallback={<p>loading items...</p>}>
+        <ItemProvider>
+          <Outlet />
+        </ItemProvider>
+      </Suspense>
+    ),
+    children: [
+      // ...
+    ],
+  },
+];
+```
+
+
+```tsx
+import { createContext } from "react";
+
+interface ItemContextType {
+  // we will tackle this later
+}
+
+const ItemContext = createContext(null as ItemContextType | null);
+```
+
+```tsx
+import { type ReactNode, createContext } from "react";
+
+// ...
+
+interface ItemProviderProps {
+  children: ReactNode;
+}
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  return (
+    <ItemContext.Provider value={/* wait for it */}>
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+```tsx
+import { type ReactNode, createContext, useContext } from "react";
+
+// ...
+
+export const useItems = () => {
+  const value = useContext(ItemContext);
+
+  if (value == null) {
+    throw new Error("useItems has to be used within <ItemProvider />");
+  }
+
+  return value;
+};
+```
+
+
+```tsx
+import { type ReactNode, createContext, use, useContext } from "react";
+
+import { get } from "./utils";
+
+interface ItemContextType {
+  items: Item[];
+}
+
+// ...
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  const items = use(get("/api/items")) as Item[];
+
+  return (
+    <ItemContext.Provider value={{ items }}>
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+```tsx
+import { type ReactNode, createContext, use, useContext } from "react";
+
+import { get, invalidateCache } from "./utils";
+
+// ...
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  const items = use(get("/api/items")) as Item[];
+
+  const addItem = (partialItem: Omit<Item, "id" | "user_id">) => {
+    // ...
+
+    invalidateCache("/api/items");
+  };
+
+  return (
+    <ItemContext.Provider
+      value={{ items, addItem }}
+    >
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+Voir les codes complets pour les détails :
+
+* [ItemContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/ItemContext.tsx)
+* [utils.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.tsx)
+* [routes.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/routes.tsx)
