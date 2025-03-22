@@ -174,7 +174,7 @@ function ItemDeleteForm() {
 export default ItemDeleteForm;
 ```
 
-### Contexte
+## Donner du Context
 
 ```tsx
 import { ItemProvider } from "./components/ItemContext";
