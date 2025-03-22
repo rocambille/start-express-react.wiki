@@ -17,6 +17,8 @@ Que vous débutiez avec React ou non, nous vous recommandons de relire [les 80% 
         └── routes.tsx
 ```
 
+### Index
+
 ```tsx
 import { Link } from "react-router";
 
@@ -42,6 +44,8 @@ function ItemIndex() {
 
 export default ItemIndex;
 ```
+
+### New
 
 ```tsx
 import { useItems } from "../components/ItemContext";
@@ -102,6 +106,8 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
 export default ItemForm;
 ```
 
+### Show
+
 ```tsx
 import { Link } from "react-router";
 
@@ -127,6 +133,8 @@ function ItemShow() {
 export default ItemShow;
 ```
 
+### Edit
+
 ```tsx
 import { useItems } from "../components/ItemContext";
 import ItemForm from "../components/ItemForm";
@@ -147,6 +155,8 @@ function ItemEdit() {
 
 export default ItemEdit;
 ```
+
+### Delete
 
 ```tsx
 import { useItems } from "./ItemContext";
