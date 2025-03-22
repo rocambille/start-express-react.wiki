@@ -1,5 +1,7 @@
 Que vous débutiez avec React ou non, nous vous recommandons de relire [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
 
+## Créer des routes
+
 ## Faire un CRUD
 
 ```plaintext
