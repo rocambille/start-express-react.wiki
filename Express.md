@@ -6,4 +6,6 @@
 
 ### Valider les entrées
 
-### Communiquer avec la base de données
+Voir aussi :
+
+* [[Database]]
