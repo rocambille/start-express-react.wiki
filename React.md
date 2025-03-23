@@ -17,7 +17,101 @@ Sinon, nous vous recommandons de revoir [les 80% de concepts React](https://fr.r
 
 ## Créer des routes
 
+Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d’URL à comparer à l’URL courante dans le navigateur et un élément à afficher quand le modèle matche.
+
+Si vous souhaitez réaliser une <abbr title="Single Page Application">SPA</abbr>, votre fichier `routes.tsx` devrait ressembler à :
+
+```tsx
+import App from "./components/App";
+
+export default [
+  {
+    path: "/",
+    element: <App />
+  },
+];
+```
+
+Où `App` est le composant racine de votre SPA.
+
+Dans le cas d'une <abbr title="Multi-Page Application">MPA</abbr>, votre fichier `routes.tsx` devrait exporter un tableau qui définit plusieurs routes. Un usage courant est d'ajouter un sytème de "layout" pour les éléments communs entre les pages : l'élément `<Outlet />` permet l'injection de la partie qui varie d'une page à une autre.
+
+```tsx
+export default [
+  {
+    path: "/",
+    element: (
+      <>
+        <h1>hello, world!</h1>
+        <main>
+          <Outlet />
+          {/* <Home /> or <About /> is injected in place of <Outlet />,
+              depending on the URL in the browser */}
+        </main>
+      </>
+    ),
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "/about",
+        element: <About />,
+      },
+    ],
+  },
+];
+```
+
+
 ## Faire un CRUD
+
+Par défaut, StartER implémente plusieurs pages pour fournir un exemple complet de CRUD sur une ressource "item".
+
+```tsx
+export default [
+  {
+    path: "/",
+    element: (
+      <Layout>
+        <Outlet />
+      </Layout>
+    ),
+    children: [
+      // ...
+      {
+        path: "/items",
+        element: (
+          <Suspense fallback={<p>loading items...</p>}>
+            <ItemProvider>
+              <Outlet />
+            </ItemProvider>
+          </Suspense>
+        ),
+        children: [
+          {
+            index: true,
+            element: <ItemIndex />,
+          },
+          {
+            path: "/items/:id",
+            element: <ItemShow />,
+          },
+          {
+            path: "/items/:id/edit",
+            element: <ItemEdit />,
+          },
+          {
+            path: "/items/new",
+            element: <ItemNew />,
+          },
+        ],
+      },
+    ],
+  },
+];
+```
 
 ```plaintext
 └── src/
