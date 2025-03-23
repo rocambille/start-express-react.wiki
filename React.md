@@ -1,4 +1,4 @@
-Que vous débutiez avec React ou non, nous vous recommandons de relire [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
+React est une bibliothèque JavaScript permettant de créer des interfaces utilisateur. Voici un exemple de code pour mesurer si vous êtes à l'aise avec l'outil :
 
 ```jsx
 import { createRoot } from "react-dom/client";
@@ -10,6 +10,10 @@ function HelloMessage({ who }) {
 const root = createRoot(document.getElementById("container"));
 root.render(<HelloMessage who="world" />);
 ```
+
+Si vous visualisez le message *"hello, world!"* affiché dans un conteneur, vous maitrisez les bases de la bibliothèque.
+
+Sinon, nous vous recommandons de revoir [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
 
 ## Créer des routes
 
