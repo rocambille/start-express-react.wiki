@@ -169,13 +169,13 @@ La majeure partie de votre application est hébergée dans le répertoire `src`.
 
 Les répertoires `express` et `react` sont expliqués plus en détail dans leurs pages respectives, mais considérez-les comme le cœur de votre application. Le répertoire `express` contient toutes vos routes backend, tandis que le répertoire `react` contient toutes vos routes frontend.
 
-Le répertoire `database` contient votre schéma de base de données ainsi qu'un code client pour se connecter au service "database" dans le réseau Docker de votre application.
+Le répertoire `database` contient votre schéma de base de données ainsi que la déclaration d'un client pour se connecter au service "database" dans le réseau Docker de votre application.
 
 Le répertoire `types` contient les définitions de types TypeScript partagées par l'ensemble de votre application.
 
 Référez-vous aux pages suivantes pour plus de détails :
 
+* [[Database]]
 * [[Express]]
 * [[React]]
-* [[Database]]
 * [[Types]]
