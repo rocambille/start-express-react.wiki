@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="" height="120">
+![](https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp)
 
 ---
 
