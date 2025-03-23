@@ -1,5 +1,16 @@
 Que vous débutiez avec React ou non, nous vous recommandons de relire [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
 
+```jsx
+import { createRoot } from "react-dom/client";
+
+function HelloMessage({ who }) {
+  return <h1>hello, {who}!</h1>;
+}
+
+const root = createRoot(document.getElementById("container"));
+root.render(<HelloMessage who="world" />);
+```
+
 ## Créer des routes
 
 ## Faire un CRUD
