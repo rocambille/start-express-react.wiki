@@ -111,6 +111,8 @@ export default [
 ];
 ```
 
+Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et `components` du dossier `src/react`.
+
 ```plaintext
 └── src/
     └── react/
@@ -283,49 +285,9 @@ function ItemDeleteForm() {
 export default ItemDeleteForm;
 ```
 
-## Donner du Context
+### Context
 
-Dans les sections précédentes, les pages et composants du CRUD sur les items utilisent un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context) pour centraliser les données et leurs méthodes. Cet `ItemContext` est fourni dans `routes.tsx`.
-
-```tsx
-import { ItemProvider } from "./components/ItemContext";
-
-// ...
-
-export default [
-  // ...
-  {
-    path: "/items",
-    element: (
-      <Suspense fallback={<p>loading items...</p>}>
-        <ItemProvider>
-          <Outlet />
-        </ItemProvider>
-      </Suspense>
-    ),
-    children: [
-      {
-        index: true,
-        element: <ItemIndex />,
-      },
-      {
-        path: "/items/new",
-        element: <ItemNew />,
-      },
-      {
-        path: "/items/:id",
-        element: <ItemShow />,
-      },
-      {
-        path: "/items/:id/edit",
-        element: <ItemEdit />,
-      },
-    ],
-  },
-];
-```
-
-
+Dans le code de base, les pages et composants du CRUD utilisent un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context) pour centraliser les données et les méthodes des items.
 
 ```tsx
 import { createContext } from "react";
