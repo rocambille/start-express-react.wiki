@@ -79,42 +79,32 @@ Par défaut, StartER implémente plusieurs pages pour fournir un exemple complet
 
 ```tsx
 export default [
+  // ...
   {
-    path: "/",
+    path: "/items",
     element: (
-      <Layout>
-        <Outlet />
-      </Layout>
+      <Suspense fallback={<p>loading items...</p>}>
+        <ItemProvider>
+          <Outlet />
+        </ItemProvider>
+      </Suspense>
     ),
     children: [
-      // ...
       {
-        path: "/items",
-        element: (
-          <Suspense fallback={<p>loading items...</p>}>
-            <ItemProvider>
-              <Outlet />
-            </ItemProvider>
-          </Suspense>
-        ),
-        children: [
-          {
-            index: true,
-            element: <ItemIndex />,
-          },
-          {
-            path: "/items/:id",
-            element: <ItemShow />,
-          },
-          {
-            path: "/items/:id/edit",
-            element: <ItemEdit />,
-          },
-          {
-            path: "/items/new",
-            element: <ItemNew />,
-          },
-        ],
+        index: true,
+        element: <ItemIndex />,
+      },
+      {
+        path: "/items/new",
+        element: <ItemNew />,
+      },
+      {
+        path: "/items/:id",
+        element: <ItemShow />,
+      },
+      {
+        path: "/items/:id/edit",
+        element: <ItemEdit />,
       },
     ],
   },
@@ -295,12 +285,15 @@ export default ItemDeleteForm;
 
 ## Donner du Context
 
+Dans les sections précédentes, les pages et composants du CRUD sur les items utilisent un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context) pour centraliser les données et leurs méthodes. Cet `ItemContext` est fourni dans `routes.tsx`.
+
 ```tsx
 import { ItemProvider } from "./components/ItemContext";
 
 // ...
 
 export default [
+  // ...
   {
     path: "/items",
     element: (
@@ -311,11 +304,27 @@ export default [
       </Suspense>
     ),
     children: [
-      // ...
+      {
+        index: true,
+        element: <ItemIndex />,
+      },
+      {
+        path: "/items/new",
+        element: <ItemNew />,
+      },
+      {
+        path: "/items/:id",
+        element: <ItemShow />,
+      },
+      {
+        path: "/items/:id/edit",
+        element: <ItemEdit />,
+      },
     ],
   },
 ];
 ```
+
 
 
 ```tsx
