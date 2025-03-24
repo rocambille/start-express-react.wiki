@@ -10,7 +10,7 @@
 
 &emsp;[[Un serveur unique]]
 
-**Les basiques**
+**Les bases**
 
 &emsp;[[Database]]
 
