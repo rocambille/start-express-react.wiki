@@ -128,7 +128,15 @@ Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et
         └── routes.tsx
 ```
 
+L'essentiel de la logique est centralisé dans `ItemContext.tsx`. Le reste des pages et composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
+
 ### Index
+
+Objectifs :
+
+* Afficher la liste des items.
+* Fournir un lien d'accès vers le *"Show"* de chaque item.
+* Fournir un lien d'accès vers le *"New"*.
 
 ```tsx
 import { Link } from "react-router";
@@ -158,6 +166,10 @@ export default ItemIndex;
 
 ### New
 
+Objectifs :
+
+* Afficher le formulaire.
+
 ```tsx
 import { useItems } from "../components/ItemContext";
 import ItemForm from "../components/ItemForm";
@@ -178,6 +190,8 @@ function ItemNew() {
 
 export default ItemNew;
 ```
+
+Le formulaire.
 
 ```tsx
 import { type ReactNode, useId } from "react";
@@ -218,6 +232,12 @@ export default ItemForm;
 ```
 
 ### Show
+
+Objectifs :
+
+* Afficher les détails de l'item courant (ici, uniquement son titre).
+* Fournir un lien d'accès vers le *"Edit"* de l'item courant.
+* Afficher le formulaire de suppression de l'item courant.
 
 ```tsx
 import { Link } from "react-router";
