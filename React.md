@@ -143,7 +143,117 @@ Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et
         └── routes.tsx
 ```
 
-L'essentiel de la logique est centralisé dans `ItemContext.tsx`. Le reste des pages et composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
+### Context
+
+Le fichier `ItemContext.tsx` déclare un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context).
+
+```tsx
+import { createContext } from "react";
+
+interface ItemContextType {
+  // we will tackle this later
+}
+
+const ItemContext = createContext(null as ItemContextType | null);
+```
+
+Ce contexte nous permet de construire un *provider* `ItemProvider` pour fournir une *value* au reste de l'application.
+
+```tsx
+import { type ReactNode, createContext } from "react";
+
+// ...
+
+interface ItemProviderProps {
+  children: ReactNode;
+}
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  return (
+    <ItemContext.Provider value={/* wait for it */}>
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+Pour utiliser la valeur, le fichier exporte un hook personnalisé : ce hook est appelé dans les pages et les composants des items.
+
+```tsx
+import { type ReactNode, createContext, useContext } from "react";
+
+// ...
+
+export const useItems = () => {
+  const value = useContext(ItemContext);
+
+  if (value == null) {
+    throw new Error("useItems has to be used within <ItemProvider />");
+  }
+
+  return value;
+};
+```
+
+Reste à remplir la valeur fournie par le contexte. C'est là que le contexte commence à jouer son rôle : récupérer les données.
+
+```tsx
+import { type ReactNode, createContext, use, useContext } from "react";
+
+import { get } from "./utils";
+
+interface ItemContextType {
+  items: Item[];
+}
+
+// ...
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  const items = use(get("/api/items")) as Item[];
+
+  return (
+    <ItemContext.Provider value={{ items }}>
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+La fonction utilitaire `get` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use`.
+
+Également, `ItemProvider` fournit des fonctions de rappel pour mettre à jour les items : ces fonctions ont la charge d'invalider explicitement le cache.
+
+```tsx
+import { type ReactNode, createContext, use, useContext } from "react";
+
+import { get, invalidateCache } from "./utils";
+
+// ...
+
+export function ItemProvider({ children }: ItemProviderProps) {
+  const items = use(get("/api/items")) as Item[];
+
+  const addItem = (partialItem: Omit<Item, "id" | "user_id">) => {
+    // ...
+
+    invalidateCache("/api/items");
+  };
+
+  return (
+    <ItemContext.Provider
+      value={{ items, addItem }}
+    >
+      {children}
+    </ItemContext.Provider>
+  );
+}
+```
+
+Voir le code complet pour les détails :
+
+* [ItemContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/ItemContext.tsx)
+
+De cette façon, l'essentiel de la logique est centralisé dans `ItemContext.tsx`. Le reste des pages et composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
 
 ### List
 
@@ -319,106 +429,3 @@ function ItemDeleteForm() {
 
 export default ItemDeleteForm;
 ```
-
-### Context
-
-Dans le code de base, les pages et composants du CRUD utilisent un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context) pour centraliser les données et les méthodes des items.
-
-```tsx
-import { createContext } from "react";
-
-interface ItemContextType {
-  // we will tackle this later
-}
-
-const ItemContext = createContext(null as ItemContextType | null);
-```
-
-```tsx
-import { type ReactNode, createContext } from "react";
-
-// ...
-
-interface ItemProviderProps {
-  children: ReactNode;
-}
-
-export function ItemProvider({ children }: ItemProviderProps) {
-  return (
-    <ItemContext.Provider value={/* wait for it */}>
-      {children}
-    </ItemContext.Provider>
-  );
-}
-```
-
-```tsx
-import { type ReactNode, createContext, useContext } from "react";
-
-// ...
-
-export const useItems = () => {
-  const value = useContext(ItemContext);
-
-  if (value == null) {
-    throw new Error("useItems has to be used within <ItemProvider />");
-  }
-
-  return value;
-};
-```
-
-
-```tsx
-import { type ReactNode, createContext, use, useContext } from "react";
-
-import { get } from "./utils";
-
-interface ItemContextType {
-  items: Item[];
-}
-
-// ...
-
-export function ItemProvider({ children }: ItemProviderProps) {
-  const items = use(get("/api/items")) as Item[];
-
-  return (
-    <ItemContext.Provider value={{ items }}>
-      {children}
-    </ItemContext.Provider>
-  );
-}
-```
-
-```tsx
-import { type ReactNode, createContext, use, useContext } from "react";
-
-import { get, invalidateCache } from "./utils";
-
-// ...
-
-export function ItemProvider({ children }: ItemProviderProps) {
-  const items = use(get("/api/items")) as Item[];
-
-  const addItem = (partialItem: Omit<Item, "id" | "user_id">) => {
-    // ...
-
-    invalidateCache("/api/items");
-  };
-
-  return (
-    <ItemContext.Provider
-      value={{ items, addItem }}
-    >
-      {children}
-    </ItemContext.Provider>
-  );
-}
-```
-
-Voir les codes complets pour les détails :
-
-* [ItemContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/ItemContext.tsx)
-* [utils.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.tsx)
-* [routes.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/routes.tsx)
