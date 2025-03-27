@@ -74,14 +74,16 @@ export default [
 
 ## Faire un CRUD
 
-StartER propose des pages de base pour manipuler des "items" :
+StartER propose des pages et des composants de base pour manipuler des "items" :
 
-* Une page de liste.
-* Une page en lecture seule affichant les détails d'un item avec l'option de le supprimer.
-* Une page d'édition, permettant de mettre à jour un item via un formulaire.
-* Une page de création via un formulaire.
+* `<ItemList>` affiche une liste d'items,
+* `<ItemShow>` affiche un item en lecture seule et un formulaire de suppression `<ItemDeleteForm>`,
+* `<ItemEdit>` affiche un formulaire `<ItemForm>` pour modifier un item,
+* `<ItemCreate>` affiche un formulaire `<ItemForm>` pour créer un item.
 
 Cet ensemble de pages forme un <abbr title="Create Read Update Delete">CRUD</abbr> pour les items, car il fournit les interfaces graphiques pour créer, lire, mettre à jour et supprimer des items.
+
+Chaque composant utilise les données fournies par un `Provider` qui est lié à un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context). Le fichier `routes.tsx` définit les pages du contexte des items.
 
 ```tsx
 export default [
