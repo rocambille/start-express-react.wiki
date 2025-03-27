@@ -91,20 +91,20 @@ export default [
     ),
     children: [
       {
-        index: true,
-        element: <ItemIndex />,
-      },
-      {
         path: "/items/new",
-        element: <ItemNew />,
-      },
-      {
-        path: "/items/:id",
-        element: <ItemShow />,
+        element: <ItemCreate />,
       },
       {
         path: "/items/:id/edit",
         element: <ItemEdit />,
+      },
+      {
+        index: true,
+        element: <ItemList />,
+      },
+      {
+        path: "/items/:id",
+        element: <ItemShow />,
       },
     ],
   },
@@ -121,16 +121,16 @@ Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et
         |   ├── ItemDeleteForm.tsx
         │   └── ItemForm.tsx
         ├── pages/
+        |   ├── ItemCreate.tsx
         |   ├── ItemEdit.tsx
-        |   ├── ItemIndex.tsx
-        |   ├── ItemNew.tsx
+        |   ├── ItemList.tsx
         │   └── ItemShow.tsx
         └── routes.tsx
 ```
 
 L'essentiel de la logique est centralisé dans `ItemContext.tsx`. Le reste des pages et composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
 
-### Index
+### List
 
 Objectifs :
 
@@ -143,7 +143,7 @@ import { Link } from "react-router";
 
 import { useItems } from "../components/ItemContext";
 
-function ItemIndex() {
+function ItemList() {
   const { items } = useItems();
 
   return (
@@ -161,10 +161,10 @@ function ItemIndex() {
   );
 }
 
-export default ItemIndex;
+export default ItemList;
 ```
 
-### New
+### Create
 
 Objectifs :
 
@@ -174,7 +174,7 @@ Objectifs :
 import { useItems } from "../components/ItemContext";
 import ItemForm from "../components/ItemForm";
 
-function ItemNew() {
+function ItemCreate() {
   const { addItem } = useItems();
 
   const newItem = {
@@ -188,7 +188,7 @@ function ItemNew() {
   );
 }
 
-export default ItemNew;
+export default ItemCreate;
 ```
 
 Le formulaire.
