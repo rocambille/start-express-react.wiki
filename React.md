@@ -158,9 +158,9 @@ const ItemContext = createContext(null);
 Ce contexte nous permet de construire un *provider* `ItemProvider` pour fournir une *value* au reste de l'application.
 
 ```tsx
-import { type ReactNode, createContext } from "react";
+import { createContext } from "react";
 
-// ...
+const ItemContext = createContext(null);
 
 export function ItemProvider({ children }) {
   return (
@@ -174,7 +174,9 @@ export function ItemProvider({ children }) {
 Pour utiliser la valeur, le fichier exporte un hook personnalisé : ce hook est appelé dans les pages et les composants des items.
 
 ```tsx
-import { type ReactNode, createContext, useContext } from "react";
+import { createContext, useContext } from "react";
+
+const ItemContext = createContext(null);
 
 // ...
 
