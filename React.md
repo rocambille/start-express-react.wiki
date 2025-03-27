@@ -162,11 +162,7 @@ import { type ReactNode, createContext } from "react";
 
 // ...
 
-interface ItemProviderProps {
-  children: ReactNode;
-}
-
-export function ItemProvider({ children }: ItemProviderProps) {
+export function ItemProvider({ children }) {
   return (
     <ItemContext.Provider value={/* wait for it */}>
       {children}
@@ -200,7 +196,7 @@ import { get } from "./utils";
 
 // ...
 
-export function ItemProvider({ children }: ItemProviderProps) {
+export function ItemProvider({ children }) {
   const items = use(get("/api/items")) as Item[];
 
   return (
@@ -220,7 +216,7 @@ import { get, invalidateCache } from "./utils";
 
 // ...
 
-export function ItemProvider({ children }: ItemProviderProps) {
+export function ItemProvider({ children }) {
   const items = use(get("/api/items")) as Item[];
 
   const addItem = (partialItem: Omit<Item, "id" | "user_id">) => {
