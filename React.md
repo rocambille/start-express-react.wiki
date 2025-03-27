@@ -143,6 +143,8 @@ Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et
         └── routes.tsx
 ```
 
+C'est une manière de faire proposée en exemple : vous êtes libres de l'adapter ou d'organiser vos pages/composants d'une manière complètement différente.
+
 ### Context
 
 Le fichier `ItemContext.tsx` déclare un [contexte React](https://fr.react.dev/learn/passing-data-deeply-with-context).
@@ -195,16 +197,10 @@ export const useItems = () => {
 };
 ```
 
-Reste à remplir la valeur fournie par le contexte. C'est là que le contexte commence à jouer son rôle : récupérer les données.
+Reste à remplir la valeur fournie. C'est là que le contexte commence à jouer son rôle : récupérer les données.
 
 ```tsx
-import { type ReactNode, createContext, use, useContext } from "react";
-
 import { get } from "./utils";
-
-interface ItemContextType {
-  items: Item[];
-}
 
 // ...
 
@@ -224,8 +220,6 @@ La fonction utilitaire `get` permet de fetcher les données avec une mise en cac
 Également, `ItemProvider` fournit des fonctions de rappel pour mettre à jour les items : ces fonctions ont la charge d'invalider explicitement le cache.
 
 ```tsx
-import { type ReactNode, createContext, use, useContext } from "react";
-
 import { get, invalidateCache } from "./utils";
 
 // ...
@@ -260,8 +254,8 @@ De cette façon, l'essentiel de la logique est centralisé dans `ItemContext.tsx
 Objectifs :
 
 * Afficher la liste des items.
-* Fournir un lien d'accès vers le *"Show"* de chaque item.
-* Fournir un lien d'accès vers le *"New"*.
+* Fournir un lien d'accès vers la page *Show* de chaque item.
+* Fournir un lien d'accès vers la page *Create*.
 
 ```tsx
 import { Link } from "react-router";
@@ -289,11 +283,70 @@ function ItemList() {
 export default ItemList;
 ```
 
-### Create
+### Show
 
 Objectifs :
 
+* Afficher les détails de l'item courant (le titre).
+* Fournir un lien d'accès vers la page *"Edit"* pour l'item.
+* Afficher le formulaire de suppression.
+
+```tsx
+import { Link } from "react-router";
+
+import { useItems } from "../components/ItemContext";
+import ItemDeleteForm from "../components/ItemDeleteForm";
+
+function ItemShow() {
+  const { item } = useItems();
+
+  if (item == null) {
+    throw new Error();
+  }
+
+  return (
+    <>
+      <h1>{item.title}</h1>
+      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
+      <ItemDeleteForm />
+    </>
+  );
+}
+
+export default ItemShow;
+```
+
+Note : `ItemProvider` lit l'id dans l'URL et fournit l'item correspondant via `useItems`.
+
+### Delete
+
+Objectifs :
+
+* Afficher le formulaire de suppression.
+* Déclencher l'action de suppression à la soumission.
+
+```tsx
+import { useItems } from "./ItemContext";
+
+function ItemDeleteForm() {
+  const { deleteItem } = useItems();
+
+  return (
+    <form action={deleteItem}>
+      <button type="submit">Supprimer</button>
+    </form>
+  );
+}
+
+export default ItemDeleteForm;
+```
+
+### Create & Edit
+
+Objectifs pour la page *"Create"* :
+
 * Afficher le formulaire.
+* Créer un nouvel item "vide".
 
 ```tsx
 import { useItems } from "../components/ItemContext";
@@ -316,7 +369,36 @@ function ItemCreate() {
 export default ItemCreate;
 ```
 
-Le formulaire.
+Objectifs pour la page *"Edit"* :
+
+* Afficher le formulaire.
+* Passer l'item existant fourni par `ItemProvider`.
+
+```tsx
+import { useItems } from "../components/ItemContext";
+import ItemForm from "../components/ItemForm";
+
+function ItemEdit() {
+  const { item, editItem } = useItems();
+
+  if (item == null) {
+    throw new Error();
+  }
+
+  return (
+    <ItemForm defaultValue={item} action={editItem}>
+      <button type="submit">Modifier</button>
+    </ItemForm>
+  );
+}
+
+export default ItemEdit;
+```
+
+Le même composant `ItemForm` est utilisé pour les 2 pages. Les props permettent de :
+
+* l'alimenter avec un nouvel item ou un item existant,
+* choisir l'action à déclencher à la soumission.
 
 ```tsx
 import { type ReactNode, useId } from "react";
@@ -354,78 +436,4 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
 }
 
 export default ItemForm;
-```
-
-### Show
-
-Objectifs :
-
-* Afficher les détails de l'item courant (ici, uniquement son titre).
-* Fournir un lien d'accès vers le *"Edit"* de l'item courant.
-* Afficher le formulaire de suppression de l'item courant.
-
-```tsx
-import { Link } from "react-router";
-
-import { useItems } from "../components/ItemContext";
-import ItemDeleteForm from "../components/ItemDeleteForm";
-
-function ItemShow() {
-  const { item } = useItems();
-
-  if (item == null) {
-    throw new Error();
-  }
-
-  return (
-    <>
-      <h1>{item.title}</h1>
-      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
-      <ItemDeleteForm />
-    </>
-  );
-}
-
-export default ItemShow;
-```
-
-### Edit
-
-```tsx
-import { useItems } from "../components/ItemContext";
-import ItemForm from "../components/ItemForm";
-
-function ItemEdit() {
-  const { item, editItem } = useItems();
-
-  if (item == null) {
-    throw new Error();
-  }
-
-  return (
-    <ItemForm defaultValue={item} action={editItem}>
-      <button type="submit">Modifier</button>
-    </ItemForm>
-  );
-}
-
-export default ItemEdit;
-```
-
-### Delete
-
-```tsx
-import { useItems } from "./ItemContext";
-
-function ItemDeleteForm() {
-  const { deleteItem } = useItems();
-
-  return (
-    <form action={deleteItem}>
-      <button type="submit">Supprimer</button>
-    </form>
-  );
-}
-
-export default ItemDeleteForm;
 ```
