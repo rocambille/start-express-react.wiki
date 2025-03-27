@@ -72,10 +72,16 @@ export default [
 ];
 ```
 
-
 ## Faire un CRUD
 
-Par défaut, StartER implémente plusieurs pages pour fournir un exemple complet de CRUD sur une ressource "item".
+StartER propose des pages de base pour manipuler des "items" :
+
+* Une page de liste.
+* Une page en lecture seule affichant les détails d'un item avec l'option de le supprimer.
+* Une page d'édition, permettant de mettre à jour un item via un formulaire.
+* Une page de création via un formulaire.
+
+Cet ensemble de pages forme un <abbr title="Create Read Update Delete">CRUD</abbr> pour les items, car il fournit les interfaces graphiques pour créer, lire, mettre à jour et supprimer des items.
 
 ```tsx
 export default [
