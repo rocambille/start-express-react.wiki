@@ -211,7 +211,7 @@ export function ItemProvider({ children }: ItemProviderProps) {
 }
 ```
 
-La fonction utilitaire `get` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use`.
+La fonction utilitaire `get` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use` de React.
 
 Également, `ItemProvider` fournit des fonctions de rappel pour mettre à jour les items : ces fonctions ont la charge d'invalider explicitement le cache.
 
