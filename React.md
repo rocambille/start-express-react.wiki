@@ -221,7 +221,7 @@ import { get, invalidateCache } from "./utils";
 export function ItemProvider({ children }) {
   const items = use(get("/api/items")) as Item[];
 
-  const addItem = (partialItem: Omit<Item, "id" | "user_id">) => {
+  const addItem = (partialItem: Omit<Item, "id">) => {
     // ...
 
     invalidateCache("/api/items");
