@@ -152,11 +152,7 @@ Le fichier `ItemContext.tsx` déclare un [contexte React](https://fr.react.dev/l
 ```tsx
 import { createContext } from "react";
 
-interface ItemContextType {
-  // we will tackle this later
-}
-
-const ItemContext = createContext(null as ItemContextType | null);
+const ItemContext = createContext(null);
 ```
 
 Ce contexte nous permet de construire un *provider* `ItemProvider` pour fournir une *value* au reste de l'application.
@@ -202,10 +198,6 @@ Reste à remplir la valeur fournie. C'est là que le contexte commence à jouer 
 ```tsx
 import { get } from "./utils";
 
-interface ItemContextType {
-  items: Item[];
-}
-
 // ...
 
 export function ItemProvider({ children }: ItemProviderProps) {
@@ -225,11 +217,6 @@ La fonction utilitaire `get` permet de fetcher les données avec une mise en cac
 
 ```tsx
 import { get, invalidateCache } from "./utils";
-
-interface ItemContextType {
-  items: Item[];
-  addItem: (partialItem: Omit<Item, "id" | "user_id">) => void;
-}
 
 // ...
 
