@@ -202,6 +202,10 @@ Reste à remplir la valeur fournie. C'est là que le contexte commence à jouer 
 ```tsx
 import { get } from "./utils";
 
+interface ItemContextType {
+  items: Item[];
+}
+
 // ...
 
 export function ItemProvider({ children }: ItemProviderProps) {
@@ -221,6 +225,11 @@ La fonction utilitaire `get` permet de fetcher les données avec une mise en cac
 
 ```tsx
 import { get, invalidateCache } from "./utils";
+
+interface ItemContextType {
+  items: Item[];
+  addItem: (partialItem: Omit<Item, "id" | "user_id">) => void;
+}
 
 // ...
 
