@@ -19,6 +19,67 @@ app.listen(port, () => {
 
 ## Faire un module
 
+Utiliser les routes d'un module dans `src/express/routes.ts` :
+
+```typescript
+// ...
+
+import itemRoutes from "./modules/item/itemRoutes";
+
+router.use(itemRoutes);
+
+// ...
+```
+
+Créer une route dans `src/express/modules/itemRoutes.ts` :
+
+```typescript
+// ...
+
+import itemActions from "./modules/item/itemActions";
+
+const BASE_PATH = "/api/items";
+
+router.get(BASE_PATH, itemActions.browse);
+
+// ...
+```
+
+Définir une action dans `src/express/modules/item/itemActions.ts` :
+
+```typescript
+import type { RequestHandler } from "express";
+
+import itemRepository from "./itemRepository";
+
+const browse: RequestHandler = async (_req, res) => {
+  const items = await itemRepository.readAll();
+
+  res.json(items);
+};
+
+export default { browse };
+```
+
+Accéder aux données dans `src/express/modules/item/itemRepository.ts` :
+
+```typescript
+import databaseClient, {
+  type Result,
+  type Rows,
+} from "../../../database/client";
+
+class ItemRepository {
+  async readAll() {
+    const [rows] = await databaseClient.query<Rows>("select * from item");
+
+    return rows as Item[];
+  }
+}
+
+export default new ItemRepository();
+```
+
 ### Convertir des paramètres
 
 ### Valider les entrées
