@@ -2,6 +2,32 @@
 
 La structure par défaut d'une application StartER est un point de départ. Vous êtes libre d'organiser votre application comme bon vous semble. StartER n'impose aucune contrainte quant à l'emplacement d'un élément, tant que vous adaptez le code à votre organisation : vous avez la main !
 
+```
+.
+├── .env
+├── .env.sample
+├── compose.yaml
+├── compose.prod.yaml
+├── Dockerfile
+├── index.html
+├── server.ts
+└── src
+    ├── database
+    │   └── schema.sql
+    ├── express
+    │   ├── modules
+    │   │   └── ...
+    │   └── routes.ts
+    ├── react
+    │   ├── components
+    │   │   └── ...
+    │   ├── pages
+    │   │   └── ...
+    │   └── routes.tsx
+    └── types
+        └── index.d.ts
+```
+
 ## Le répertoire racine
 
 ### Les fichiers `.env`
@@ -115,10 +141,6 @@ Pour démarrer l'application en mode production, lancez la commande :
 docker compose -f compose.prod.yaml up --build
 ```
 
-### Le fichier `server.ts`
-
-Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre votre application Express et un serveur Vite pour créer [[un serveur unique]].
-
 ### Le fichier `index.html`
 
 Le fichier `index.html` référence `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[un serveur unique]] pour plus les détails avancées).
@@ -157,6 +179,10 @@ Le fichier `index.html` référence `entry-client` et inclut un marqueur `<!--ss
 ```
 
 Référez-vous à la [documentation de Pico CSS](https://picocss.com/docs/css-variables) pour la liste des variables disponibles.
+
+### Le fichier `server.ts`
+
+Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre votre application Express et un serveur Vite pour créer [[un serveur unique]].
 
 ## Le répertoire `src`
 
