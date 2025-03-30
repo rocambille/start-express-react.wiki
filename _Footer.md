@@ -1,2 +1,2 @@
-[![rocambille - start-express-react](https://img.shields.io/static/v1?label=rocambille&message=start-express-react&color=blue&logo=github)](https://github.com/rocambille/start-express-react "Go to GitHub repo")
+[![rocambille - start-express-react](https://img.shields.io/static/v1?label=rocambille&message=start-express-react&color=white&logo=github)](https://github.com/rocambille/start-express-react "Go to GitHub repo")
 [![stars - start-express-react](https://img.shields.io/github/stars/rocambille/start-express-react?style=social)](https://github.com/rocambille/start-express-react)
