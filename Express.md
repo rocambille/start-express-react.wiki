@@ -17,7 +17,49 @@ app.listen(port, () => {
 
 ## Créer des routes
 
-## Faire un module
+La création du [[serveur unique|Un serveur unique]] de StartER utilise les routes définies dans le fichier `src/express/routes.ts`.
+
+```typescript
+const app = express();
+
+// ...
+
+app.use((await import("./src/express/routes")).default);
+
+// ...
+```
+
+Le fichier `src/express/routes.ts` déclare et exporte une instance de `express.Router`.
+
+```typescript
+import { Router } from "express";
+
+const router = Router();
+
+// ...
+
+export default router;
+```
+
+Vous pouvez définir des routes sur cet mini-application `router` comme s'il s'agissait de l'application principale.
+
+```typescript
+import { Router } from "express";
+
+const router = Router();
+
+/* ************************************************************************ */
+
+router.get("/", (_req, res) => {
+  res.send("hello, world!");
+});
+
+/* ************************************************************************ */
+
+export default router;
+```
+
+## Créer un module
 
 Utiliser les routes d'un module dans `src/express/routes.ts` :
 
