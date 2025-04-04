@@ -41,7 +41,18 @@ const router = Router();
 export default router;
 ```
 
-Vous pouvez définir des routes sur cet mini-application `router` comme s'il s'agissait de l'application principale.
+Vous pouvez définir des routes avec cet mini-application `router` comme s'il s'agissait de l'application principale.
+
+Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel.
+
+```typescript
+router.get("/api", (req, res) => { /* ... */ });
+/*      ↓     ↓         ↓
+     method  path    callback
+*/
+```
+
+Par exemple :
 
 ```typescript
 import { Router } from "express";
@@ -50,7 +61,7 @@ const router = Router();
 
 /* ************************************************************************ */
 
-router.get("/", (_req, res) => {
+router.get("/api", (req, res) => {
   res.send("hello, world!");
 });
 
