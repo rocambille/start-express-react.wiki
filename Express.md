@@ -43,7 +43,7 @@ export default router;
 
 Vous pouvez définir des routes avec cet mini-application `router` comme s'il s'agissait de l'application principale.
 
-Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel.
+Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (un *callback* en anglais).
 
 ```typescript
 router.get("/api", (req, res) => { /* ... */ });
@@ -52,7 +52,13 @@ router.get("/api", (req, res) => { /* ... */ });
 */
 ```
 
-Par exemple :
+Le callback `(req, res) => { /* ... */ }` est une fonction ayant accès à l'objet requête (`req`) et à l'objet réponse (`res`) dans le cycle requête-réponse de l'application. Cette fonction peut :
+
+* Exécuter du code,
+* Apporter des modifications aux objets requête et réponse,
+* Terminer le cycle requête-réponse.
+
+Par exemple, pour terminer le cycle en envoyant une réponse "hello, world!" :
 
 ```typescript
 import { Router } from "express";
