@@ -17,13 +17,14 @@ La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ss
 Si nous isolons les éléments clés du SSR dans StartER, la structure des fichiers source est la suivante :
 
 ```
-├── src/
-|   ├── react/
-|   |   └── routes.tsx    # Point d'entrée du code React, indépendant de l'environnement client/server
-|   ├── entry-client.tsx  # Monte l'application sur un élément DOM
-|   └── entry-server.tsx  # Rend l'application en utilisant l'API SSR de Vite
+.
 ├── index.html
-└── server.ts             # Serveur d'application principal
+├── server.ts             # Serveur d'application principal
+└── src
+    ├── entry-client.tsx  # Monte l'application sur un élément DOM
+    ├── entry-server.tsx  # Rend l'application en utilisant l'API SSR de Vite
+    └── react
+        └── routes.tsx    # Point d'entrée du code React, indépendant de l'environnement client/server
 ```
 
 Le fichier `index.html` référence `entry-client` et inclut un marqueur où le balisage rendu par le serveur est injecté :
