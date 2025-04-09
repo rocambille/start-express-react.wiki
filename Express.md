@@ -165,11 +165,43 @@ router.get("/api", sendHelloWorld);
 export default router;
 ```
 
-C'est le fondement de la création de modules dans la partie Express de StartER.
+C'est le fondement de la construction de modules dans la partie Express de StartER.
 
 ## Créer un module
 
-Utiliser les routes d'un module dans `src/express/routes.ts` :
+Express est un framework minimaliste qui n'impose pas d'organisation particulière des fichiers. Dans StartER, nous avons choisi de cadrer la partie Express avec une **architecture modulaire**.
+
+---
+
+L'architecture modulaire vise à créer des parties distinctes d'une application avec des fonctionnalités isolées. Notre critère pour isoler les fonctionnalités est de les regrouper par *thématique*.
+
+---
+
+Le plus souvent, une thématique correspond à une **ressource servie par l'API web**. Par exemple, créons un module pour une ressource imaginaire `item`. La première étape est de créer un dossier `item` dans le sous-dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
+
+```
+.
+└── src
+    └── express
+        ├── routes.ts
+        └── modules
+            └── item
+                └── itemRoutes.ts
+```
+
+Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items". Quelque chose comme ça :
+
+```typescript
+import { Router } from "express";
+
+const itemRouter = Router();
+
+// ...
+
+export default itemRouter;
+```
+
+Vous pouvez alors utiliser ce module `item` dans `src/express/routes.ts` :
 
 ```typescript
 // ...
@@ -181,6 +213,31 @@ router.use(itemRoutes);
 // ...
 ```
 
+À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
+
+```
+item
+├── itemActions.ts
+├── itemParamConverter.ts
+├── itemRepository.ts
+├── itemRoutes.ts
+└── itemValidator.ts
+```
+
+La manière "libre" dépend de vos propres pratiques et habitudes, et un module n'est pas obligé de ressembler à un autre. Quelques habitudes qui peuvent justifier d'ajouter un fichier dans un module (liste non-exhaustive) :
+
+* Un fichier = une responsabilité. C'est le principe de base qui pourra vous guider dans vos choix.
+* Isoler une fonctionnalité réutilisable entre plusieurs modules.
+* Répéter une construction d'un module similaire.
+
+---
+
+Faites des modules jusqu'à trouver une organisation qui vous parle.
+
+Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres. [Give it five minutes](https://signalvnoise.com/posts/3124-give-it-five-minutes) !
+
+---
+
 Créer une route dans `src/express/modules/itemRoutes.ts` :
 
 ```typescript
@@ -190,7 +247,7 @@ import itemActions from "./modules/item/itemActions";
 
 const BASE_PATH = "/api/items";
 
-router.get(BASE_PATH, itemActions.browse);
+itemRouter.get(BASE_PATH, itemActions.browse);
 
 // ...
 ```
