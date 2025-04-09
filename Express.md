@@ -1,4 +1,4 @@
-Express est un framework web minimaliste et versatile. Dans StartER, Express sert de support pour créer une API web.
+Express est un framework web minimaliste et versatile. Voici un exemple de code pour mesurer si vous êtes à l'aise avec l'outil :
 
 ```js
 import express from "express";
@@ -15,9 +15,13 @@ app.listen(port, () => {
 });
 ```
 
+Si vous visualisez le message "hello, world!" retourné dans une réponse HTTP, vous maitrisez les bases du framework.
+
+Sinon, nous vous recommandons de revoir la [documentation d'Express](https://expressjs.com/fr/starter/hello-world.html) avant d'aller plus loin. Plus particulièrement, assurez-vous d'être à l'aise sur [le routage dans Express](https://expressjs.com/fr/starter/basic-routing.html).
+
 ## Créer des routes
 
-La création du [[serveur unique|Un serveur unique]] de StartER utilise les routes définies dans le fichier `src/express/routes.ts`.
+Dans le code proposé de base, la création du [[serveur unique|Un serveur unique]] de StartER utilise les routes définies dans le fichier `src/express/routes.ts`.
 
 ```typescript
 const app = express();
