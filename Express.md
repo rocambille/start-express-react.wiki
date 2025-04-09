@@ -1,4 +1,4 @@
-Express est un framework web minimaliste et versatile. Voici un exemple de code pour mesurer si vous êtes à l'aise avec l'outil :
+Express est un framework web minimaliste et versatile permettant le développement de serveurs. Voici un exemple de code pour mesurer si vous êtes à l'aise avec l'outil :
 
 ```js
 import express from "express";
