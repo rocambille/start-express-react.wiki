@@ -142,7 +142,7 @@ import routes from "./react/routes";
 const { query, dataRoutes } = createStaticHandler(routes);
 
 export const render = async (template: string, req: Request, res: Response) => {
-  // 1. run actions/loaders to get the routing context with `query`
+  // 1. Run actions/loaders to get the routing context with `query`
   const context = await query(
     new Request(`${req.protocol}://${req.get("host")}${req.originalUrl}`),
   );
@@ -183,7 +183,7 @@ export const render = async (template: string, req: Request, res: Response) => {
 
   const html = template.replace("<!--ssr-outlet-->", () => appHtml);
 
-  // 4. send a response
+  // 4. Send a response
   res.status(200).set("Content-Type", "text/html; charset=utf-8").end(html);
 }
 ```
@@ -205,7 +205,7 @@ import routes from "./react/routes";
 const { query, dataRoutes } = createStaticHandler(routes);
 
 export const render = async (template: string, req: Request, res: Response) => {
-  // 1. run actions/loaders to get the routing context with `query`
+  // 1. Run actions/loaders to get the routing context with `query`
 
   // ...
 
@@ -217,7 +217,7 @@ export const render = async (template: string, req: Request, res: Response) => {
     <StaticRouterProvider router={router} context={context} />
   );
 
-  // 4. send a response
+  // 4. Send a response
   res.status(200).set("Content-Type", "text/html; charset=utf-8");
 
   const [htmlStart, htmlEnd] = template.split("<!--ssr-outlet-->");
