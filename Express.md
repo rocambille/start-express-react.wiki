@@ -169,15 +169,15 @@ C'est le fondement de la construction de modules dans la partie Express de Start
 
 ## Créer un module
 
-Express est un framework minimaliste qui n'impose pas d'organisation particulière des fichiers. Dans StartER, nous avons choisi de cadrer la partie Express avec une **architecture modulaire**.
+Express est un framework minimaliste qui n'impose pas d'organisation particulière des fichiers. Dans StartER, nous avons choisi de cadrer la partie Express avec une *architecture modulaire*.
 
 ---
 
-L'architecture modulaire vise à créer des parties distinctes d'une application avec des fonctionnalités isolées. Notre critère pour isoler les fonctionnalités est de les regrouper par *thématique*.
+**L'architecture modulaire vise à créer des parties distinctes d'une application avec des fonctionnalités isolées. Dans StartER, notre critère pour isoler les fonctionnalités est de les regrouper par "thématique".**
 
 ---
 
-Le plus souvent, une thématique correspond à une **ressource servie par l'API web**. Par exemple, créons un module pour une ressource imaginaire `item`. La première étape est de créer un dossier `item` dans le sous-dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
+Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, créons un module pour une ressource imaginaire `item`. La première étape est de créer un dossier `item` dans le sous-dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
 
 ```
 .
@@ -194,11 +194,11 @@ Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déc
 ```typescript
 import { Router } from "express";
 
-const itemRouter = Router();
+const itemRoutes = Router();
 
 // ...
 
-export default itemRouter;
+export default itemRoutes;
 ```
 
 Vous pouvez alors utiliser ce module `item` dans `src/express/routes.ts` :
@@ -232,9 +232,9 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 ---
 
-Faites des modules jusqu'à trouver une organisation qui vous parle.
+**Faites des modules jusqu'à trouver une organisation qui vous parle.**
 
-Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres. [Give it five minutes](https://signalvnoise.com/posts/3124-give-it-five-minutes) !
+**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres. [Give it five minutes](https://signalvnoise.com/posts/3124-give-it-five-minutes) !**
 
 ---
 
