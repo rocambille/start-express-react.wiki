@@ -8,6 +8,8 @@
 
 **Architecture**
 
+&emsp;[[Le cycle requête-réponse]]
+
 &emsp;[[Un serveur unique]]
 
 **Les bases**
