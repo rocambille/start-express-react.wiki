@@ -234,7 +234,7 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 **Faites des modules jusqu'à trouver une organisation qui vous parle.**
 
-**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres !**
+**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les vôtres !**
 
 ---
 
