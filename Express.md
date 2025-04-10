@@ -234,7 +234,7 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 **Faites des modules jusqu'à trouver une organisation qui vous parle.**
 
-**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres. [Give it five minutes](https://signalvnoise.com/posts/3124-give-it-five-minutes) !**
+**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les votres !**
 
 ---
 
