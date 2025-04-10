@@ -238,35 +238,49 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 ---
 
-Créer une route dans `src/express/modules/itemRoutes.ts` :
+### Isoler des actions
+
+Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les callbacks utilisés par les routes des "items".
 
 ```typescript
-// ...
-
-import itemActions from "./modules/item/itemActions";
-
-const BASE_PATH = "/api/items";
-
-itemRouter.get(BASE_PATH, itemActions.browse);
-
-// ...
-```
-
-Définir une action dans `src/express/modules/item/itemActions.ts` :
-
-```typescript
-import type { RequestHandler } from "express";
-
-import itemRepository from "./itemRepository";
-
-const browse: RequestHandler = async (_req, res) => {
-  const items = await itemRepository.readAll();
+const browse = (req, res) => {
+  const items = /* we will tackle this next */;
 
   res.json(items);
 };
 
 export default { browse };
 ```
+
+L'action `browse` est un callback importable et utilisable dans `itemRoutes.ts` :
+
+```typescript
+// ...
+
+import itemActions from "./modules/item/itemActions";
+
+itemRoutes.get("/api/items", itemActions.browse);
+
+// ...
+```
+
+Un mot sur TypeScript : pour permettre l'inférence de type sur les objets `req` et `res`, nous vous recommandons de typer votre callback avec le type `RequestHandler` d'Express.
+
+```typescript
+import type { RequestHandler } from "express";
+
+const browse: RequestHandler = (req, res) => {
+  const items = /* we will tackle this next */;
+
+  res.json(items);
+};
+
+export default { browse };
+```
+
+### Fournir un accès aux données
+
+Toujours en suivant notre logique, 
 
 Accéder aux données dans `src/express/modules/item/itemRepository.ts` :
 
@@ -285,6 +299,20 @@ class ItemRepository {
 }
 
 export default new ItemRepository();
+```
+
+```typescript
+import type { RequestHandler } from "express";
+
+import itemRepository from "./itemRepository";
+
+const browse: RequestHandler = async (_req, res) => {
+  const items = await itemRepository.readAll();
+
+  res.json(items);
+};
+
+export default { browse };
 ```
 
 ### Convertir des paramètres
