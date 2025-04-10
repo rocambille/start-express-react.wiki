@@ -194,12 +194,12 @@ export const useItems = () => {
 Reste à remplir la valeur fournie. C'est là que le contexte commence à jouer son rôle : récupérer les données.
 
 ```tsx
-import { get } from "./utils";
+import { cache } from "./utils";
 
 // ...
 
 export function ItemProvider({ children }) {
-  const items = use(get("/api/items")) as Item[];
+  const items = use(cache("/api/items")) as Item[];
 
   return (
     <ItemContext.Provider value={{ items }}>
@@ -209,17 +209,17 @@ export function ItemProvider({ children }) {
 }
 ```
 
-La fonction utilitaire `get` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use` de React.
+La fonction utilitaire `cache` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use` de React.
 
 Également, `ItemProvider` fournit des fonctions de rappel pour mettre à jour les items : ces fonctions ont la charge d'invalider explicitement le cache.
 
 ```tsx
-import { get, invalidateCache } from "./utils";
+import { cache, invalidateCache } from "./utils";
 
 // ...
 
 export function ItemProvider({ children }) {
-  const items = use(get("/api/items")) as Item[];
+  const items = use(cache("/api/items")) as Item[];
 
   const addItem = (partialItem: Omit<Item, "id">) => {
     // ...
