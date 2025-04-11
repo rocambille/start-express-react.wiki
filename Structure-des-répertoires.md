@@ -60,7 +60,7 @@ ou `MYSQL_RANDOM_ROOT_PASSWORD`. Référez-vous à la [documentation de l'image 
 
 * Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
 
-* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque développeur/serveur utilisant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si un intrus accédait à votre dépôt, car vos identifiants sensibles seraient exposés.
+* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque poste (machine locale ou serveur) exécutant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si des intrus accédaient à votre dépôt, car vos identifiants sensibles seraient exposés.
 
 ---
 
