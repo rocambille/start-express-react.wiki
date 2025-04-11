@@ -47,7 +47,7 @@ export default router;
 
 Vous pouvez définir des routes avec cet mini-application `router` comme s'il s'agissait de l'application principale.
 
-Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (un *callback* en anglais).
+Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (*callback* en anglais).
 
 ```typescript
 router.get("/api", (req, res) => { /* ... */ });
@@ -165,7 +165,7 @@ router.get("/api", sendHelloWorld);
 export default router;
 ```
 
-C'est le fondement de la construction de modules dans la partie Express de StartER.
+Cette pratique est le fondement de la construction de modules dans la partie Express de StartER.
 
 ## Créer un module
 
@@ -177,7 +177,7 @@ Express est un framework minimaliste qui n'impose pas d'organisation particuliè
 
 ---
 
-Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, créons un module pour une ressource imaginaire `item`. La première étape est de créer un dossier `item` dans le sous-dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
+Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, recréons ensemble un module pour une ressource `item` (dans cet exemple, un *item* est un objet fictif avec un titre : le module `item` est proposé de base dans le code de StartER). La première étape est de créer un dossier `item` dans le dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
 
 ```
 .
@@ -189,7 +189,7 @@ Le plus souvent, une thématique correspond à une *ressource servie par l'API w
                 └── itemRoutes.ts
 ```
 
-Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items". Quelque chose comme ça :
+Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items".
 
 ```typescript
 import { Router } from "express";
@@ -255,16 +255,23 @@ export default { browse };
 L'action `browse` est un callback importable et utilisable dans `itemRoutes.ts` :
 
 ```typescript
-// ...
+import { Router } from "express";
+
+const itemRoutes = Router();
+
+/* ************************************************************************ */
 
 import itemActions from "./modules/item/itemActions";
 
 itemRoutes.get("/api/items", itemActions.browse);
 
-// ...
+
+/* ************************************************************************ */
+
+export default itemRoutes;
 ```
 
-Un mot sur TypeScript : pour permettre l'inférence de type sur les objets `req` et `res`, nous vous recommandons de typer votre callback avec le type `RequestHandler` d'Express.
+Un mot sur TypeScript : pour permettre l'inférence de type sur les objets `req` et `res`, nous vous recommandons de typer votre action avec le type `RequestHandler` d'Express.
 
 ```typescript
 import type { RequestHandler } from "express";
