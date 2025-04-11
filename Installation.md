@@ -1,8 +1,8 @@
 ## Découvrir StartER
 
-StartER est un framework d'applications web à but pédagogique. Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. Sur une base [React](https://react.dev/) / [Express](https://expressjs.com/), StartER s'efforce d'offrir une expérience de développement fluide tout en permettant des fonctionnalités puissantes.
+StartER est un framework d'applications web à but pédagogique. Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. Sur une base [React](https://react.dev/) / [Express](https://expressjs.com/), StartER s'efforce d'offrir une expérience de développement fluide et didactique tout en permettant des fonctionnalités puissantes.
 
-Que vous soyez novices ou que vous ayez des années d'expérience, nous vous accompagnerons dans vos premiers pas avec StartER. Nous avons hâte de voir ce que vous créerez.
+Que vous soyez novice ou novice avec des années d'expérience, nous vous accompagnerons dans vos premiers pas avec StartER.
 
 ### Pourquoi StartER ?
 
@@ -12,7 +12,7 @@ Si vous débutez dans le développement web, ce guide vous aidera à vous famili
 
 Si vous êtes à un stade plus avancé, StartER vous offrira une base solide pour approfondir vos connaissances et un terrain de jeu pour faire vos propres expériences.
 
-StartER combine ce que nous pensons être les meilleurs packages de l'écosystème JS pour construire **un environnement robuste et agréable**. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être deviendrez-vous même contributeur à StartER ?
+StartER combine ce que nous pensons être les meilleurs packages de l'écosystème JS pour construire **un environnement robuste et agréable**. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être rejoindrez-vous l'équipe de développement de StartER ?
 
 ## Créer une application StartER
 
@@ -22,7 +22,7 @@ Avant de créer votre première application StartER, assurez-vous que [Git](http
 
 ### Créer une application
 
-Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template). Pour l'utiliser :
 
 1. Sur GitHub, accédez à la page principale de StartER (<https://github.com/rocambille/start-express-react>).
 
@@ -111,9 +111,9 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 **À retenir**
 
-* Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
+* Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. En ajoutant des entrées dans le fichier `.env.sample`, les autres membres de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
 
-* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque développeur/serveur utilisant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si un intrus accédait à votre dépôt, car vos identifiants sensibles seraient exposés.
+* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque poste (machine locale ou serveur) exécutant votre application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si des intrus accédaient à votre dépôt, car vos identifiants sensibles seraient exposés.
 
 ---
 
@@ -133,5 +133,5 @@ Une fois le serveur de développement démarré, votre application sera accessib
 
 Maintenant que vous avez créé votre application StartEr, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
 
-* [[Structure des répertoires]] (débutant)
-* [[Un serveur unique]] (confirmé)
+* [[Structure des répertoires]] (pour les novices)
+* [[Un serveur unique]] (pour les novices avec des années d'expérience)
