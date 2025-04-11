@@ -143,7 +143,7 @@ docker compose -f compose.prod.yaml up --build
 
 ### Le fichier `index.html`
 
-Le fichier `index.html` référence `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[un serveur unique]] pour plus les détails avancées).
+Le fichier `index.html` référence `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[le serveur unique|un serveur unique]] de StartER pour les détails avancées).
 
 Également, le fichier `index.html` est le point d'ancrage pour [Pico CSS](https://picocss.com/) en liant la bibliothèque et en ajustant des premierères variables.
 
