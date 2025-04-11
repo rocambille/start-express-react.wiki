@@ -355,6 +355,11 @@ const browse = (req, res) => {
 export default { browse };
 ```
 
+Toutes les actions des items et le repository complet (lié à la base de données) sont disponibles dans les fichiers suivants :
+
+* [itemActions.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemActions.ts)
+* [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+
 Voir aussi :
 
 * [[Database]]
