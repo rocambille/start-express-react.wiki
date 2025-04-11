@@ -287,34 +287,67 @@ export default { browse };
 
 ### Fournir un accès aux données
 
-Toujours en suivant notre logique, 
-
-Accéder aux données dans `src/express/modules/item/itemRepository.ts` :
+Pour poursuivre la construction du module `item`, nous devons compléter l'action `browse` vu précédemment avec des données "items".
 
 ```typescript
-import databaseClient, {
-  type Result,
-  type Rows,
-} from "../../../database/client";
+const browse = (req, res) => {
+  const items = /* time to get data */;
 
+  res.json(items);
+};
+```
+
+Une première approche "basique" serait d'écrire directement les données dans `browse`.
+
+```typescript
+const browse = (req, res) => {
+  const items = [
+    { id: 1, title: "Stuff" },
+    { id: 2, title: "Doodads" },
+  ];
+
+  res.json(items);
+};
+```
+
+Cela peut être une étape dans votre prototypage. Dans notre logique, l'accès aux données doit être isolée des actions : un fichier = une responsabilité.
+
+C'est pourquoi nous avons créé un fichier `itemRepository.ts` dans le dossier `src/express/modules/item` pour contenir [la couche d'accès aux données](https://fr.wikipedia.org/wiki/Architecture_trois_tiers) pour nos items. Le mot "repository" (*dépôt* en français) est couramment utilisé dans ce contexte. Selon la [documentation de Symfony](https://symfony.com/doc/current/doctrine.html#fetching-objects-from-the-database) :
+
+> Lorsque vous recherchez un type d'objet particulier, vous utilisez toujours ce que l'on appelle son "repository". Un repository peut être considéré comme une classe [...] dont la seule fonction est de vous aider à récupérer les entités d'une classe donnée.
+
+Pour varier les styles d'écriture, nous avons pris cet extrait au pied de la lettre et avons construit [une classe](https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Classes) dans le fichier `itemRepository.ts`.
+
+```typescript
 class ItemRepository {
-  async readAll() {
-    const [rows] = await databaseClient.query<Rows>("select * from item");
+  // ...
+}
 
-    return rows as Item[];
+export default new ItemRepository();
+```
+
+Dans cette classe, nous fournirons les méthodes pour récupérer et modifier les données des items. Une première méthode pour récupérer tous les items :
+
+```typescript
+class ItemRepository {
+  readAll() {
+    return [
+      { id: 1, title: "Stuff" },
+      { id: 2, title: "Doodads" },
+    ];
   }
 }
 
 export default new ItemRepository();
 ```
 
-```typescript
-import type { RequestHandler } from "express";
+Nous pouvons maintenant utiliser notre *repository* dans le reste du module `item` :
 
+```typescript
 import itemRepository from "./itemRepository";
 
-const browse: RequestHandler = async (_req, res) => {
-  const items = await itemRepository.readAll();
+const browse = (req, res) => {
+  const items = itemRepository.readAll();
 
   res.json(items);
 };
@@ -322,10 +355,10 @@ const browse: RequestHandler = async (_req, res) => {
 export default { browse };
 ```
 
-### Convertir des paramètres
-
-### Valider les entrées
-
 Voir aussi :
 
 * [[Database]]
+
+### Convertir des paramètres
+
+### Valider les entrées
