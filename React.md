@@ -17,7 +17,7 @@ Sinon, nous vous recommandons de revoir [les 80% de concepts React](https://fr.r
 
 ## Créer des routes
 
-Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d’URL à comparer à l’URL courante dans le navigateur et un élément à afficher quand le modèle matche.
+Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d’URL et un élément à afficher quand le modèle matche avec l’URL courante dans la barre d'URL du navigateur.
 
 Si vous souhaitez réaliser une <abbr title="Single Page Application">SPA</abbr>, votre fichier `routes.tsx` devrait ressembler à :
 
@@ -98,11 +98,9 @@ export default [
   {
     path: "/items",
     element: (
-      <Suspense fallback={<p>loading items...</p>}>
-        <ItemProvider>
-          <Outlet />
-        </ItemProvider>
-      </Suspense>
+      <ItemProvider>
+        <Outlet />
+      </ItemProvider>
     ),
     children: [
       {
@@ -128,7 +126,8 @@ export default [
 
 Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et `components` du dossier `src/react`.
 
-```plaintext
+```
+.
 └── src/
     └── react/
         ├── routes.tsx
@@ -295,7 +294,7 @@ function ItemShow() {
   const { item } = useItems();
 
   if (item == null) {
-    throw new Error();
+    throw 404;
   }
 
   return (
@@ -376,7 +375,7 @@ function ItemEdit() {
   const { item, editItem } = useItems();
 
   if (item == null) {
-    throw new Error();
+    throw 404;
   }
 
   return (
