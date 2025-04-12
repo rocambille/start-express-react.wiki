@@ -193,7 +193,7 @@ export default About;
 
 Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "Hello World!" récupéré depuis votre API.
 
-Félicitations !
+## Félicitations !
 
 Vous avez complété les exercices d'introduction à StartER ! Vous avez appris à :
 
@@ -202,3 +202,10 @@ Vous avez complété les exercices d'introduction à StartER ! Vous avez appris 
 3. Connecter votre frontend React à votre backend Express
 
 Ces compétences de base vous permettront d'explorer davantage le framework et de construire des fonctionnalités plus complexes.
+
+Référez-vous aux pages suivantes pour plus de détails :
+
+* [[Database]]
+* [[Express]]
+* [[React]]
+* [[Types]]
