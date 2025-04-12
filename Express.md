@@ -366,4 +366,143 @@ Voir aussi :
 
 ### Convertir des paramètres
 
+Dans StartER, nous utilisons le mécanisme de "param converters" d'Express pour transformer des paramètres d'URL en objets métier. Cette approche a deux avantages :
+
+* Les ID invalides sont détectés immédiatement.
+* Pas besoin de charger l'entité dans chaque route.
+
+Le fichier [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) montre comment implémenter cette fonctionnalité :
+
+```typescript
+import type { RequestHandler } from "express";
+
+import itemRepository from "./itemRepository";
+
+const convert: RequestHandler = (req, res, next) => {
+  const item = itemRepository.read(req.params.itemId);
+
+  if (item == null) {
+    res.sendStatus(404);
+  } else {
+    req.item = item; // Store item in req to use it next
+
+    next();
+  }
+};
+
+export default { convert };
+```
+
+Un mot sur TypeScript : le type `Request` de base dans Express ne définit pas de typage pour les propriétés "custom" comme `req.item`. Pour compléter le typage avec vos propriétés, nous vous recommandons d'étendre le type `Request` d'Express en utilisant la "fusion de déclarations" (*declaration merging* en anglais dans [le manuel](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
+
+```typescript
+import type { RequestHandler } from "express";
+
+import itemRepository from "./itemRepository";
+
+/* ************************************************************************ */
+
+declare global {
+  namespace Express {
+    interface Request {
+      item: Item; // Extends Request interface of Express
+    }
+  }
+}
+
+/* ************************************************************************ */
+
+const convert: RequestHandler = (req, res, next) => {
+  // ...
+};
+
+export default { convert };
+```
+
+Pour utiliser le convertisseur, nous l'associons au paramètre `itemId` dans `itemRoutes.ts` :
+
+```typescript
+import itemParamConverter from "./itemParamConverter";
+
+itemRoutes.param("itemId", itemParamConverter.convert);
+```
+
+Ensuite, toute route contenant `:itemId` dans son chemin activera automatiquement le convertisseur. Par exemple :
+
+```typescript
+import itemParamConverter from "./itemParamConverter";
+
+itemRoutes.param("itemId", itemParamConverter.convert);
+
+/* ************************************************************************ */
+
+itemRoutes.get("/api/items/:itemId", itemActions.read);
+
+/* ************************************************************************ */
+```
+
+L'action `read` and `itemActions.ts` peut alors accéder directement à l'objet `item` sans se soucier de la récupération ou de la validation :
+
+```typescript
+const read: RequestHandler = (req, res) => {
+  res.json(req.item); // item is fetched and valid
+};
+```
+
 ### Valider les entrées
+
+La validation des données est cruciale pour toute application web robuste. Dans StartER, nous utilisons [zod](https://zod.dev/) pour la validation des entrées.
+
+Le fichier `itemValidator.ts` illustre notre approche :
+
+```typescript
+import type { RequestHandler } from "express";
+import { type ZodError, z } from "zod";
+
+/* ************************************************************************ */
+
+// Validation schema
+
+const itemDTOSchema = z.object({
+  id: z.number().optional(),
+  title: z.string().max(255),
+  user_id: z.number(),
+});
+
+/* ************************************************************************ */
+
+// Validation middleware
+
+const validate: RequestHandler = (req, res, next) => {
+  try {
+    // Valider et transformer les données d'entrée
+    req.body = itemDTOSchema.parse({
+      ...req.body,
+      user_id: Number(req.auth.sub),
+    });
+
+    next();
+  } catch (err) {
+    res.status(400).json((err as ZodError).issues);
+  }
+};
+
+/* ************************************************************************ */
+
+export default { validate };
+```
+
+Le middleware `validate` est ensuite utilisé dans les routes qui nécessitent une validation :
+
+```typescript
+import itemValidator from "./itemValidator";
+
+itemRoutes.post(
+  "/api/items",
+  itemValidator.validate, itemActions.add
+);
+itemRoutes.put(
+  "/api/items/:itemId",
+  itemValidator.validate, itemActions.edit
+);
+```
