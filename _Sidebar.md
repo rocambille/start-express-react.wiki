@@ -6,6 +6,8 @@
 
 &emsp;[[Structure des répertoires]]
 
+&emsp;[[Premiers exercices]]
+
 **Architecture**
 
 &emsp;[[Le cycle requête-réponse]]
