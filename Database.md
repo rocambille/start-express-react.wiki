@@ -7,7 +7,7 @@ StartER intègre une base de données MySQL pour le stockage persistant des donn
 StartER utilise des variables d'environnement pour la configuration de la base de données. Vous pouvez définir ces variables dans le fichier `.env` à la racine de votre projet.
 
 ```env
-# Required variables for the database
+# Database Configuration
 MYSQL_ROOT_PASSWORD=YOUR_MYSQL_ROOT_PASSWORD
 MYSQL_DATABASE=YOUR_MYSQL_DATABASE_NAME
 ```
@@ -31,6 +31,8 @@ const client = mysql.createPool(
 
 // Ready to export
 export default client;
+
+/* ************************************************************************ */
 
 // Types export
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
