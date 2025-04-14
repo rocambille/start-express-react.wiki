@@ -127,7 +127,13 @@ docker compose up --build
 
 Une fois le serveur de développement démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
 
-Également, l'outil de gestion de base de données [Adminer](https://www.adminer.org/) sera accessible dans votre navigateur Web à l'adresse http://localhost:8080.
+Également, l'outil de gestion de base de données [Adminer](https://www.adminer.org/) sera accessible dans votre navigateur Web à l'adresse http://localhost:8080. Connectez-vous avec les identifiants suivants :
+
+- Système : MySQL
+- Serveur : database
+- Utilisateur : root
+- Mot de passe : (valeur de `MYSQL_ROOT_PASSWORD` dans votre fichier `.env`)
+- Base de données : (valeur de `MYSQL_DATABASE` dans votre fichier `.env`)
 
 ## Où aller ensuite
 
