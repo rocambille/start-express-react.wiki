@@ -127,19 +127,17 @@ export default [
 Les pages et composants de ce CRUD se trouvent dans les sous-dossiers `pages` et `components` du dossier `src/react`.
 
 ```
-.
-└── src/
-    └── react/
-        ├── routes.tsx
-        ├── components/
-        |   ├── ItemContext.tsx
-        |   ├── ItemDeleteForm.tsx
-        │   └── ItemForm.tsx
-        └── pages/
-            ├── ItemCreate.tsx
-            ├── ItemEdit.tsx
-            ├── ItemList.tsx
-            └── ItemShow.tsx
+src/react
+├── routes.tsx
+├── components
+|   ├── ItemContext.tsx
+|   ├── ItemDeleteForm.tsx
+│   └── ItemForm.tsx
+└── pages
+    ├── ItemCreate.tsx
+    ├── ItemEdit.tsx
+    ├── ItemList.tsx
+    └── ItemShow.tsx
 ```
 
 C'est une manière de faire proposée en exemple : vous êtes libres de l'adapter ou d'organiser vos pages/composants d'une manière complètement différente.
