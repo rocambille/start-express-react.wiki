@@ -15,15 +15,15 @@ La structure par défaut d'une application StartER est un point de départ. Vous
     ├── database
     │   └── schema.sql
     ├── express
-    │   ├── modules
-    │   │   └── ...
-    │   └── routes.ts
+    │   ├── routes.ts
+    │   └── modules
+    │       └── ...
     ├── react
+    │   ├── routes.tsx
     │   ├── components
     │   │   └── ...
-    │   ├── pages
-    │   │   └── ...
-    │   └── routes.tsx
+    │   └── pages
+    │       └── ...
     └── types
         └── index.d.ts
 ```

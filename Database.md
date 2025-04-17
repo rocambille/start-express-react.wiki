@@ -102,10 +102,6 @@ Le schéma de la base de données est défini dans le fichier `src/database/sche
 Dans le code de base proposé, le schéma déclare des tables `user` et `item` avec des premières lignes insérées :
 
 ```sql
-drop database if exists starter;
-create database starter;
-use starter;
-
 create table user (
   id int unsigned primary key auto_increment not null,
   email varchar(255) not null unique,
@@ -135,7 +131,15 @@ values
   (2, "Doodads", 1);
 ```
 
-Ce fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, une solution pratique est d'importer le schéma depuis l'interface du service Adminer fourni dans StartER.
+Ce fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
+
+```bash
+docker compose run --build --rm server npm run database:sync
+```
+
+**Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle à jour par rapport au contenu du fichier `src/database/schema.sql`.
+
+Une autre solution est d'importer le schéma depuis l'interface du service Adminer fourni dans StartER.
 
 ### Adminer
 

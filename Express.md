@@ -180,13 +180,11 @@ Express est un framework minimaliste qui n'impose pas d'organisation particuliè
 Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, recréons ensemble un module pour une ressource `item` (dans cet exemple, un *item* est un objet fictif avec un titre : le module `item` est proposé de base dans le code de StartER). La première étape est de créer un dossier `item` dans le dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
 
 ```
-.
-└── src
-    └── express
-        ├── routes.ts
-        └── modules
-            └── item
-                └── itemRoutes.ts
+src/express
+├── routes.ts
+└── modules
+    └── item
+        └── itemRoutes.ts
 ```
 
 Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items".
@@ -216,12 +214,15 @@ router.use(itemRoutes);
 À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
 
 ```
-item
-├── itemActions.ts
-├── itemParamConverter.ts
-├── itemRepository.ts
-├── itemRoutes.ts
-└── itemValidator.ts
+src/express
+├── routes.ts
+└── modules
+    └── item
+        ├── itemActions.ts
+        ├── itemParamConverter.ts
+        ├── itemRepository.ts
+        ├── itemRoutes.ts
+        └── itemValidator.ts
 ```
 
 La manière "libre" dépend de vos propres pratiques et habitudes, et un module n'est pas obligé de ressembler à un autre. Quelques habitudes qui peuvent justifier d'ajouter un fichier dans un module (liste non-exhaustive) :
