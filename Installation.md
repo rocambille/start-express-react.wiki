@@ -137,7 +137,7 @@ Une fois le serveur de développement démarré, votre application sera accessib
 
 ## Où aller ensuite
 
-Maintenant que vous avez créé votre application StartEr, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
+Maintenant que vous avez créé votre application StartER, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de vous familiariser avec le fonctionnement de StartER en consultant la documentation suivante :
 
 * [[Structure des répertoires]] (pour les novices qui aiment lire)
 * [[Premiers exercices]] (pour les novices qui aiment faire)
