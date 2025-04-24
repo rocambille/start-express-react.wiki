@@ -161,9 +161,9 @@ const ItemContext = createContext(null);
 
 export function ItemProvider({ children }) {
   return (
-    <ItemContext.Provider value={/* wait for it */}>
+    <ItemContext value={/* wait for it */}>
       {children}
-    </ItemContext.Provider>
+    </ItemContext>
   );
 }
 ```
@@ -199,9 +199,9 @@ export function ItemProvider({ children }) {
   const items = use(cache("/api/items")) as Item[];
 
   return (
-    <ItemContext.Provider value={{ items }}>
+    <ItemContext value={{ items }}>
       {children}
-    </ItemContext.Provider>
+    </ItemContext>
   );
 }
 ```
@@ -225,11 +225,9 @@ export function ItemProvider({ children }) {
   };
 
   return (
-    <ItemContext.Provider
-      value={{ items, addItem }}
-    >
+    <ItemContext value={{ items, addItem }}>
       {children}
-    </ItemContext.Provider>
+    </ItemContext>
   );
 }
 ```
