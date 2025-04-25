@@ -99,7 +99,7 @@ Un fichier `Dockerfile` définit le contenu et le comportement au démarrage d'u
 ```docker
 ARG NODE_VERSION=22.14.0
 
-FROM node:${NODE_VERSION}-alpine as base
+FROM node:${NODE_VERSION}-alpine
 ```
 
 Le fichier `Dockerfile` copie les sources de votre application dans cette image, installe les dépendances et lance la commande `npm run dev`.
@@ -108,7 +108,7 @@ Le fichier `Dockerfile` copie les sources de votre application dans cette image,
 COPY . .
 
 # Run the application.
-CMD npm run dev
+CMD ["npm", "run", "dev"]
 ```
 
 Notez que le fichier `.dockerignore` permet d'ignorer les fichiers non pertinents pour la copie dans l'image (`README`, `LICENSE`...).
@@ -131,7 +131,7 @@ Des options supplémentaires sont disponibles dans la [documentation de `docker 
 
 Le fichier `compose.prod.yaml` spécialise votre application pour la production :
 
-* La variable d'environnement `NODE_ENV` est définit avec la valeur `production`.
+* La variable d'environnement `NODE_ENV` est définie avec la valeur `production`.
 * Le conteneur `server` est lancé avec la commande `npm run build && npm run start` plutôt que `npm run dev`.
 * Le conteneur `adminer` n'est pas fourni.
 
