@@ -1,5 +1,5 @@
 [![en-US](https://img.shields.io/badge/lang-en--US-green.svg)](home-en-US)
-[![fr-FR](https://img.shields.io/badge/lang-fr--FR-white.svg)](home)
+[![fr-FR](https://img.shields.io/badge/lang-fr--FR-white.svg)](Home-en-US.md)
 
 <a href="home-en-US"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
