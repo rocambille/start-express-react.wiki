@@ -140,5 +140,5 @@ Also, the database management tool [Adminer](https://www.adminer.org/) will be a
 Now that you've created your StartER application, you might be wondering what you need to learn next. We strongly recommend that you familiarize yourself with how StartER works by consulting the following documentation:
 
 * [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
-* [[First exercises|first-exercices-en-US]] (for beginners who enjoy doing)
+* [[First exercises|first-exercises-en-US]] (for beginners who enjoy doing)
 * [[One server|one-server-en-US]] (for experienced beginners)
