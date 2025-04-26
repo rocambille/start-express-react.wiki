@@ -72,15 +72,15 @@ De cette manière, chaque module déclare uniquement les extensions dont il a be
 
 ## Bonnes pratiques
 
-1. **Gardez les types centraux dans `index.d.ts`** : Les types qui sont utilisés par Express et React doivent être définis dans ce fichier.
+1. **Gardez les types centraux dans `index.d.ts` :** Les types qui sont utilisés par Express et React doivent être définis dans ce fichier.
 
-2. **Une déclaration par propriété** : Chaque extension de l'interface `Request` devrait être faite dans le module qui la concerne.
+2. **Une déclaration par propriété :** Chaque extension de l'interface `Request` devrait être faite dans le module qui la concerne.
 
-3. **Nommage cohérent** : Les propriétés ajoutées à `Request` devraient suivre une convention de nommage cohérente.
+3. **Nommage cohérent :** Les propriétés ajoutées à `Request` devraient suivre une convention de nommage cohérente.
 
-4. **Évitez les collisions** : Assurez-vous que différents modules n'utilisent pas le même nom de propriété.
+4. **Évitez les collisions :** Assurez-vous que différents modules n'utilisent pas le même nom de propriété.
 
-5. **Documentez l'intention** : Ajoutez des commentaires expliquant pourquoi et comment une propriété est ajoutée à `Request`.
+5. **Documentez l'intention :** Ajoutez des commentaires expliquant pourquoi une propriété est ajoutée à `Request`.
 
 ---
 
