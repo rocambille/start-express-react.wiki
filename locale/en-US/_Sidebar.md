@@ -23,7 +23,7 @@
 
 &emsp;[[Express|express-en-US]]
 
-&emsp;[[React|react-en-US]]
+&emsp;[[React-en-US|react-en-US]]
 
 &emsp;[[Types|types-en-US]]
 
