@@ -9,7 +9,7 @@
 
 &emsp;[[Directory structure|directory-structure-en-US]]
 
-&emsp;[[First exercices|first-exercices-en-US]]
+&emsp;[[First exercises|first-exercises-en-US]]
 
 **Architecture**
 

@@ -244,7 +244,7 @@ export const render = async (template: string, req: Request, res: Response) => {
 Pour déployer un projet SSR en production, nous devons :
 
 * Produire un *build* client comme d'habitude ;
-* Produire un *build* SSR, qui peut être chargée directement via import() afin d'éviter de passer par le module `ssrLoadModule` de Vite ;
+* Produire un *build* SSR, qui peut être chargée directement via `import()` afin d'éviter de passer par le module `ssrLoadModule` de Vite.
 
 Les scripts de *build* dans `package.json` ressemble à ceci :
 

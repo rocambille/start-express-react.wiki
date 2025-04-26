@@ -191,7 +191,7 @@ export default About;
 
 **Étape 2 : Tester l'intégration**
 
-Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "Hello World!" récupéré depuis votre API.
+Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "hello, world!" récupéré depuis votre API.
 
 ## Félicitations !
 
