@@ -442,7 +442,7 @@ itemRoutes.get("/api/items/:itemId", itemActions.read);
 /* ************************************************************************ */
 ```
 
-L'action `read` and `itemActions.ts` peut alors accéder directement à l'objet `item` sans se soucier de la récupération ou de la validation :
+L'action `read` dans `itemActions.ts` peut alors accéder directement à l'objet `item` sans se soucier de la récupération ou de la validation :
 
 ```typescript
 const read: RequestHandler = (req, res) => {
