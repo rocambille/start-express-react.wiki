@@ -202,5 +202,5 @@ Refer to the following pages for more details:
 
 * [[Database|database-en-US]]
 * [[Express|express-en-US]]
-* [[React-en-US|react-en-US]]
+* [[React|react-en-US]]
 * [[Types|types-en-US]]
