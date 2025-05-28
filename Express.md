@@ -367,7 +367,7 @@ Voir aussi :
 
 ### Convertir des paramètres
 
-Dans StartER, nous utilisons le mécanisme de "param converters" d'Express pour transformer des paramètres d'URL en objets métier. Cette approche a deux avantages :
+Dans StartER, nous utilisons le mécanisme de ["param converters" d'Express](https://expressjs.com/fr/5x/api.html#app.param) pour transformer des paramètres d'URL en objets métier. Cette approche a deux avantages :
 
 * Les ID invalides sont détectés immédiatement.
 * Pas besoin de charger l'entité dans chaque route.
@@ -375,12 +375,12 @@ Dans StartER, nous utilisons le mécanisme de "param converters" d'Express pour 
 Le fichier [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) montre comment implémenter cette fonctionnalité :
 
 ```typescript
-import type { RequestHandler } from "express";
+import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
-const convert: RequestHandler = (req, res, next) => {
-  const item = itemRepository.read(req.params.itemId);
+const convert: RequestParamHandler = (req, res, next, id) => {
+  const item = itemRepository.read(+id);
 
   if (item == null) {
     res.sendStatus(404);
@@ -397,7 +397,7 @@ export default { convert };
 Un mot sur TypeScript : le type `Request` de base dans Express ne définit pas de typage pour les propriétés "custom" comme `req.item`. Pour compléter le typage avec vos propriétés, nous vous recommandons d'étendre le type `Request` d'Express en utilisant la "fusion de déclarations" (*declaration merging* en anglais dans [le manuel](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
 
 ```typescript
-import type { RequestHandler } from "express";
+import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
@@ -413,7 +413,7 @@ declare global {
 
 /* ************************************************************************ */
 
-const convert: RequestHandler = (req, res, next) => {
+const convert: RequestParamHandler = (req, res, next, id) => {
   // ...
 };
 

@@ -367,7 +367,7 @@ See also:
 
 ### Param converter
 
-In StartER, we use Express's "param converter" mechanism to transform URL parameters into entity objects. This approach has two advantages:
+In StartER, we use [Express's "param converter"](https://expressjs.com/en/5x/api.html#app.param) mechanism to transform URL parameters into entity objects. This approach has two advantages:
 
 * Invalid IDs are detected immediately.
 * No need to load the entity in each route.
@@ -375,12 +375,12 @@ In StartER, we use Express's "param converter" mechanism to transform URL parame
 The [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) file shows how to implement this functionality:
 
 ```typescript
-import type { RequestHandler } from "express";
+import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
-const convert: RequestHandler = (req, res, next) => {
-  const item = itemRepository.read(req.params.itemId);
+const convert: RequestParamHandler = (req, res, next, id) => {
+  const item = itemRepository.read(+id);
 
   if (item == null) {
     res.sendStatus(404);
@@ -397,7 +397,7 @@ export default { convert };
 A TypeScript word: The base `Request` type in Express does not define typing for custom properties like `req.item`. To complete typing with your properties, we recommend extending Express's `Request` type using declaration merging (see [the manual](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
 
 ```typescript
-import type { RequestHandler } from "express";
+import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
@@ -413,7 +413,7 @@ declare global {
 
 /* ************************************************************************ */
 
-const convert: RequestHandler = (req, res, next) => {
+const convert: RequestParamHandler = (req, res, next, id) => {
   // ...
 };
 
