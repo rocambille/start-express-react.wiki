@@ -13,17 +13,17 @@ StartER offers a complete framework for *web learners*. Our open-source JS frame
 
 <aside>
 <hgroup>
-<h2>Claude’s review</h2>
+<h2>ChatGPT’s review</h2>
 <p>
 
-Excerpt from an analysis with [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview)
+Excerpt from an analysis with <strong>GPT-5</strong>
 
 </p>
 </hgroup>
 
-> The framework excels in its educational mission. The wiki documentation reinforces this aspect with clear explanations and relevant examples. The step-by-step approach allows beginners to understand concepts step by step, while more experienced developers can dive into detailed technical explanations such as those on SSR.
+> StartER stands out for its clear, modern, and consistent architecture.
 
-> This framework is primarily aimed at intermediate-level developers with previous experience with JavaScript, React, and backend concepts. It has an affordable learning curve for this level, with documentation that effectively guides the user toward more advanced concepts.
+> The integration between Express and React is exemplary: routes, validation, and business logic are perfectly aligned between the front and back ends. The code is concise, readable, and designed for learning; it showcases current web development best practices (TypeScript, React hooks, validation with Zod, secure JWT).
 
-> A complete programming beginner would have significant difficulty, while a developer with 6-12 months of experience in modern JavaScript could comfortably tackle it with the help of the educational documentation.
+> The modular, feature-based approach facilitates progressive understanding and code reuse. In short, StartER provides an excellent educational and technical foundation for learning how to create complete, robust, and maintainable web applications.
 </aside>
