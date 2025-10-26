@@ -1,10 +1,10 @@
-StartER intègre une base de données MySQL pour le stockage persistant des données. Cette page explique comment configurer, utiliser et étendre la base de données dans votre application.
+StartER repose sur une base de données MySQL pour assurer le stockage persistant des données de l’application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l’étendre selon vos besoins.
 
 ## Configuration
 
 ### Variables d'environnement
 
-StartER utilise des variables d'environnement pour la configuration de la base de données. Vous pouvez définir ces variables dans le fichier `.env` à la racine de votre projet.
+StartER utilise des variables d'environnement pour la configuration de la base de données. Ces paramètres sont définis dans le fichier `.env` à la racine du projet.
 
 ```env
 # Database Configuration
@@ -46,7 +46,7 @@ type Rows = RowDataPacket[];
 export type { DatabaseClient, Result, Rows };
 ```
 
-Le client utilise [mysql2](https://sidorares.github.io/node-mysql2/docs) avec prise en charge des promesses pour une intégration fluide avec les fonctions asynchrones de JavaScript.
+Le client repose sur le [package `mysql2`](https://sidorares.github.io/node-mysql2/docs), dont l’API basée sur les promesses s’intègre naturellement avec `async`/`await`.
 
 StartER vérifie au démarrage la connexion à la base de données via le fichier `src/database/checkConnection.ts` :
 
@@ -70,7 +70,7 @@ client
   });
 ```
 
-Importée dans `server.ts`, cette vérification permet de détecter rapidement les problèmes de configuration.
+Cette vérification, importée dans `server.ts`, permet de détecter dès le démarrage toute erreur de configuration.
 
 ```typescript
 import fs from "node:fs";
@@ -99,7 +99,7 @@ createServer().then((server) => {
 
 Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`.
 
-Dans le code de base proposé, le schéma déclare des tables `user` et `item` avec des premières lignes insérées :
+Voici un exemple de schéma minimal fourni avec StartER :
 
 ```sql
 create table user (
@@ -131,11 +131,15 @@ values
   (2, "Doodads", 1);
 ```
 
+Ce schéma définit deux tables (`user` et `item`) avec leurs relations et quelques enregistrements d’exemple.
+
 Ce fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
 
 ```bash
 docker compose run --build --rm server npm run database:sync
 ```
+
+Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre.
 
 **Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle à jour par rapport au contenu du fichier `src/database/schema.sql`.
 
@@ -154,16 +158,18 @@ StartER inclut [Adminer](https://www.adminer.org/), une interface web légère p
    - Mot de passe : (valeur de `MYSQL_ROOT_PASSWORD` dans votre fichier `.env`)
    - Base de données : (valeur de `MYSQL_DATABASE` dans votre fichier `.env`)
 
-Pour importer votre schéma de base de données, cliquez sur "Importer" (ou tentez [ce lien](http://localhost:8080/?server=database&username=root&db=starter&import=)) et importez le fichier `src/database/schema.sql`.
+Pour importer le schéma, cliquez sur "Importer", ou utilisez ce [lien direct](http://localhost:8080/?server=database&username=root&db=starter&import=)), et importez le fichier `src/database/schema.sql`.
 
 ### Bonnes pratiques
 
-Nous vous recommandons d'inclure les champs suivants dans chaque table (quand le bon sens vous dicte que c'est pertinent) :
+Nous vous recommandons d’inclure les champs suivants dans chaque table, lorsque cela est pertinent :
 
 - `id` : Identifiant unique et auto-incrémenté
 - `created_at` : Date et heure de création
 - `updated_at` : Date et heure de la dernière mise à jour
 - `deleted_at` : Date et heure de suppression (pour la [suppression douce](https://www.yieldstudio.fr/blog/hard-delete-vs-soft-delete-un-choix-essentiel))
+
+Ces conventions assurent la cohérence et la traçabilité de vos données dans toute l’application.
 
 Utilisez des clés étrangères avec contraintes d'intégrité référentielle pour maintenir la cohérence des données :
 
@@ -171,9 +177,11 @@ Utilisez des clés étrangères avec contraintes d'intégrité référentielle p
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-## Repository pattern
+## Le pattern Repository
 
-Pour accéder à la base de données depuis votre application, nous vous recommandons d'utiliser le pattern Repository comme démontré dans `src/express/modules/item/itemRepository.ts`. Ce pattern encapsule la logique d'accès aux données et fournit une interface claire pour les opérations CRUD.
+Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD. Cela permet de séparer le code SQL du reste de l’application et de faciliter la maintenance, les tests et l’évolution du modèle.
+
+Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`.
 
 ```typescript
 import databaseClient, {
@@ -208,8 +216,16 @@ class ItemRepository {
 export default new ItemRepository();
 ```
 
+Ainsi, chaque module Express peut disposer de son propre repository, ce qui garantit une organisation claire et extensible du code.
+
 Un mot sur TypeScript : la méthode `databaseClient.query` est générique pour toutes les requêtes SQL. Pour permettre à TypeScript d'inférer le type du retour, vous devez préciser si votre requête produit des lignes (requête avec `select` : utilisez `databaseClient.query<Rows>`) ou un résultat d'opération (requête avec `insert`, `update` ou `delete` : utilisez `databaseClient.query<Result>`).
 
 Voir le code complet pour les détails :
 
 * [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+
+---
+
+Votre base de données est désormais prête et utilisable dans Express. Dans la page suivante, nous verrons comment exposer ces données à travers des routes API structurées et typées.
+
+* [[Express]]

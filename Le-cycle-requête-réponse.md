@@ -1,12 +1,13 @@
-Le cycle requête-réponse est le fondement de toute application web. Dans StartER, ce cycle est géré par une architecture qui combine Express pour l'API et React pour l'interface utilisateur, le tout avec [[un serveur unique]].
+Le cycle requête-réponse est au cœur de toute application web.
+Dans StartER, il est pris en charge par une architecture unifiée combinant Express (API) et React (interface), le tout géré par [[un serveur unique]].
 
 ## Vue d'ensemble
 
-Lorsqu'un utilisateur interagit avec l'application StartER, voici ce qui se passe :
+Lorsqu’un utilisateur interagit avec StartER, chaque action suit un enchaînement précis : de la requête du navigateur à la réponse rendue par le serveur.
 
 1. Le navigateur envoie une **requête HTTP** au serveur unique (GET, POST, PUT, DELETE...)
-2. Le serveur Express traite cette requête à travers différents middlewares
-3. Le contenu résultat de la requête est généré selon le chemin déterminé (des données pour un appel d'API ou du contenu HTML pour une requête de page)
+2. Le serveur Express analyse et traite cette requête à travers une série de middlewares
+3. Le contenu est généré selon le chemin correspondant : données JSON pour une API ou page HTML rendue côté serveur
 4. Le serveur envoie une **réponse HTTP** au navigateur (contenant les données formatées en JSON ou la page HTML rendue)
 5. Le client React s'hydrate (pour les pages web) et devient interactif
 
@@ -26,11 +27,16 @@ Lorsqu'un utilisateur interagit avec l'application StartER, voici ce qui se pass
 └──────────────┘                      └─────────────┘
 ```
 
+Ce schéma illustre la circulation des données entre le navigateur, le serveur Express, la base de données et le moteur React SSR.
+
 Ce cycle peut varier selon le type de requête (API ou page) et l'état d'authentification de l'utilisateur.
 
 ## Architecture du serveur
 
-Le point d'entrée de l'application est le fichier `server.ts`, qui configure un serveur Express unique pour gérer à la fois l'API vers les données et le rendu des pages.
+Le fichier `server.ts` est le point d’entrée de l’application. Il configure un serveur Express unique, chargé à la fois de :
+
+* servir les routes API
+* rendre les pages React via le Server-Side Rendering (SSR).
 
 ```typescript
 const app = express();
@@ -46,7 +52,8 @@ app.use(/(.*)/, async (req, res, next) => {
 
 ## Traitement des requêtes API
 
-Les requêtes adressées à l'API (commençant par `/api`) sont traitées par Express à travers un système de routage modulaire.
+Les requêtes adressées à l’API (préfixées par `/api`) sont traitées par Express via un système de routage modulaire.
+Chaque module est isolé dans `src/express/modules`, ce qui rend l’architecture facile à étendre.
 
 ### Routage
 
@@ -93,6 +100,14 @@ router.route(ITEM_PATH)
 
 ### Middlewares intermédiaires
 
+Avant d’arriver à leur gestionnaire final, les requêtes traversent une chaine de middlewares :
+
+* Limitation de débit (rate limiting) par IP
+* Analyse JSON (`express.json()`)
+* Vérification d’authentification via JWT
+* Validation des données avec `Zod`
+* ...
+
 Les requêtes API traversent plusieurs middlewares avant d'atteindre leur gestionnaire final, dont :
 
 * Middleware de **rate limiting** pour limiter le nombre de requêtes par IP
@@ -125,7 +140,7 @@ Les réponses à une requête d'API peuvent être :
 
 ## Traitement des requêtes de pages
 
-Pour les requêtes qui ne correspondent pas à des routes API, StartER utilise le Server-Side Rendering (SSR) de React pour générer les pages HTML.
+Pour toutes les autres requêtes (celles qui ne visent pas `/api`), StartER utilise React en mode Server-Side Rendering (SSR) pour générer le HTML initial des pages.
 
 ### Processus du SSR
 
@@ -160,13 +175,15 @@ Le processus se déroule en 4 étapes dans `entry-server.tsx` :
    pipe(transformStream);
    ```
 
+Ces quatre étapes aboutissent à une page HTML complète envoyée au navigateur, prête à être "réhydratée" côté client.
+
 Voir le code complet pour les détails :
 
 * [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx)
 
 ### Hydratation côté client
 
-Une fois que le navigateur a reçu le HTML initial, le JavaScript client prend le relais pour "hydrater" l'application et la rendre interactive :
+Une fois le HTML initial chargé, le JavaScript client prend le relais : il réactive les composants React déjà présents dans la page et rend l’interface interactive.
 
 ```typescript
 hydrateRoot(
@@ -185,7 +202,7 @@ Voir le code complet pour les détails :
 
 ## Où aller ensuite
 
-Référez-vous aux pages suivantes pour les aspects plus pratiques du framework :
+Pour approfondir les aspects techniques du framework, consultez les pages suivantes :
 
 * [[Database]]
 * [[Express]]

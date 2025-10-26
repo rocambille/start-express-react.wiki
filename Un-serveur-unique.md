@@ -8,7 +8,7 @@ Dans StartER, nous avons choisi d'implémenter un **serveur unique** en attachan
 
 ---
 
-En "bonus", ce serveur unique nous permet de proposer du <abbr title="Server-Side Rendering">SSR</abbr>. Le SSR fait référence à l'exécution d'une application dans Node.js, son pré-rendu en HTML et enfin son hydratation sur le client.
+En complément, cette architecture à serveur unique nous permet d’activer le rendu côté serveur (<abbr title="Server-Side Rendering">SSR</abbr>) de manière fluide. Le SSR fait référence à l'exécution d'une application dans Node.js, son pré-rendu en HTML et enfin son hydratation sur le client.
 
 La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ssr.html). Cette page reprend les étapes implémentées dans StartER et les complète avec des éléments spécifiques à React Router.
 
@@ -26,6 +26,8 @@ Si nous isolons les éléments clés du SSR dans StartER, la structure des fichi
     └── react
         └── routes.tsx    # Point d'entrée du code React, indépendant de l'environnement client/server
 ```
+
+Cette organisation sépare clairement les responsabilités entre le client, le serveur et les routes partagées.
 
 Le fichier `index.html` référence `entry-client` et inclut un marqueur où le balisage rendu par le serveur est injecté :
 
@@ -73,7 +75,7 @@ if (isProduction === false) {
 
 Ici, `vite` est une instance de `ViteDevServer`. `vite.middlewares` est une instance de [`Connect`](https://github.com/senchalabs/connect) qui peut être utilisée comme middleware dans notre application Express.
 
-L'étape suivante consiste à implémenter le gestionnaire `*` (`/(.*)/` à partir d'Express 5) pour servir le code HTML généré par le serveur :
+L'étape suivante consiste à implémenter le gestionnaire `*` (`/(.*)/` à partir d'Express 5) pour servir le code HTML rendu par le serveur :
 
 ```typescript
 app.use(/(.*)/, async (req, res, next) => {
@@ -126,7 +128,7 @@ import routes from "./react/routes";
 const { query, dataRoutes } = createStaticHandler(routes);
 ```
 
-L'étape suivante est d'obtenir le contexte de routage et d'effectuer le rendu.
+L'étape suivante est d'obtenir le contexte de routage et d'effectuer le rendu. Voyons maintenant comment la fonction `render` combine ces éléments pour produire le HTML envoyé au navigateur.
 
 ```typescript
 import type { Request, Response } from "express";
@@ -259,7 +261,7 @@ Les scripts de *build* dans `package.json` ressemble à ceci :
 
 Notez l'option `--ssr` qui indique qu'il s'agit d'un *build* SSR, suivie de l'entrée SSR `src/entry-server`.
 
-Le reste de la magie se passe dans `server.ts` où nous implémentons une logique spécifique à la production en vérifiant `process.env.NODE_ENV`.
+Le reste de la logique de déploiement se trouve dans `server.ts`, où StartER adapte son comportement selon `process.env.NODE_ENV`.
 
 Voir les codes complets pour les détails :
 

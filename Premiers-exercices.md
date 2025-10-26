@@ -1,8 +1,9 @@
-Pour vous familiariser avec le framework et vérifier votre configuration, voici quelques exercices simples à réaliser après l'installation. Ces exercices progressifs vous permettront de comprendre les principes fondamentaux de StartER.
+Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l’installation.
+Ils vous permettront de vérifier que votre environnement est fonctionnel et d’expérimenter les principes essentiels du framework, du routage Express à l’intégration React.
 
 ## Exercice 1 : Hello World API
 
-Créons ensemble un *endpoint* qui renvoie "hello, world!". Cela nous permettra de vérifier que votre installation fonctionne correctement et que vous comprenez les bases du routage Express.
+Commençons par un *endpoint* minimaliste qui renvoie le message "hello, world!". Cet exercice valide votre installation et introduit les bases du routage avec Express.
 
 **Étape 1 : Créer un nouveau module**
 
@@ -41,20 +42,7 @@ import express, { Router } from "express";
 
 const router = Router().use(express.json());
 
-/* ************************************************************************ */
-
-import authRoutes from "./modules/auth/authRoutes";
-router.use(authRoutes);
-
-/* ************************************************************************ */
-
-import itemRoutes from "./modules/item/itemRoutes";
-router.use(itemRoutes);
-
-/* ************************************************************************ */
-
-import userRoutes from "./modules/user/userRoutes";
-router.use(userRoutes);
+// ...
 
 /* ************************************************************************ */
 
@@ -70,13 +58,15 @@ export default router;
 
 Redémarrez votre serveur si nécessaire et visitez http://localhost:5173/api/hello dans votre navigateur ou utilisez un outil comme cURL ou Postman. Vous devriez voir la réponse JSON avec le message "hello, world!".
 
+🎉 Si tout fonctionne, félicitations : votre première route Express est opérationnelle !
+
 ## Exercice 2 : Créer une page "À propos"
 
-Maintenant, créons une page React qui affichera un message et nous permettra de comprendre le routage côté client.
+Passons maintenant au côté client : nous allons créer une page et la relier au système de routage de React Router.
 
 **Étape 1 : Créer un composant de page**
 
-Créez un fichier `About.tsx` dans le dossier `src/react/pages` :
+Créez un fichier `About.tsx` dans le dossier `src/react/components` :
 
 ```typescript
 function About() {
@@ -96,20 +86,13 @@ export default About;
 Modifiez le fichier `src/react/routes.tsx` pour intégrer votre nouvelle page :
 
 ```typescript
-import { Suspense } from "react";
-import { Outlet } from "react-router";
-
-import { ItemProvider } from "./components/ItemContext";
-import Layout from "./components/Layout";
-
-import About from "./pages/About";
-import Home from "./pages/Home";
-import ItemCreate from "./pages/ItemCreate";
+import { Outlet, type RouteObject } from "react-router";
+import About from "./components/About";
 // ...
 
 import "./index.css";
 
-export default [
+const routes: RouteObject[] = [
   {
     path: "/",
     element: (
@@ -130,6 +113,8 @@ export default [
     ],
   },
 ];
+
+export default routes;
 ```
 
 **Étape 3 : Mettre à jour la navigation**
@@ -140,13 +125,15 @@ Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ou
 
 Visitez http://localhost:5173/about dans votre navigateur. Vous devriez voir votre nouvelle page.
 
+🎉 Si la page s’affiche correctement, vous venez de valider le routage côté client et l’intégration d’un composant autonome.
+
 ## Exercice 3 : Connecter le frontend au backend
 
-Pour notre dernier exercice, connectons notre frontend à l'API backend que nous avons créée à l'exercice 1.
+Dans ce dernier exercice, nous allons relier le frontend et le backend : la page React affichera le message renvoyé par votre API Express.
 
 **Étape 1 : Ajouter la fonctionnalité de fetch à `About.tsx`**
 
-Modifiez le fichier `About.tsx` :
+Modifiez le composant `About.tsx` pour y ajouter un appel à l’API `/api/hello` :
 
 ```typescript
 import { useState, useEffect } from "react";
@@ -156,20 +143,18 @@ function About() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchHello = async () => {
-      try {
-        const response = await fetch("/api/hello");
-        const data = await response.json();
+    fetch("/api/hello")
+      .then((response) => response.json())
+      .then((data) => {
         setMessage(data.message);
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error("Erreur lors de la récupération du message:", error);
         setMessage("Erreur de chargement");
-      } finally {
+      })
+      .finally(() => {
         setLoading(false);
-      }
-    };
-
-    fetchHello();
+      });
   }, []);
 
   return (
@@ -193,17 +178,20 @@ export default About;
 
 Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "hello, world!" récupéré depuis votre API.
 
+🎉 Si vous voyez le message “hello, world!” dans votre navigateur, votre intégration est réussie.
+Vous venez de réaliser une boucle complète entre le client React et le serveur Express !
+
 ## Félicitations !
 
-Vous avez complété les exercices d'introduction à StartER ! Vous avez appris à :
+Vous avez complété les exercices d’introduction à StartER ! Vous savez désormais :
 
 1. Créer un endpoint API avec Express
-2. Créer une page React avec routage
-3. Connecter votre frontend React à votre backend Express
+2. Créer une page React et la relier au routeur
+3. Connecter le frontend au backend pour afficher des données dynamiques
 
-Ces compétences de base vous permettront d'explorer davantage le framework et de construire des fonctionnalités plus complexes.
+Ces bases vous permettront d’explorer les aspects plus avancés du framework et de développer vos propres fonctionnalités.
 
-Référez-vous aux pages suivantes pour plus de détails :
+Consultez ensuite les pages suivantes :
 
 * [[Database]]
 * [[Express]]

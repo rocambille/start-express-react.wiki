@@ -18,7 +18,7 @@ StartER combine ce que nous pensons être les meilleurs packages de l'écosystè
 
 ### Pré-requis
 
-Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/fr/download) et [Docker Engine](https://docs.docker.com/engine/install/) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt de StartEr comme template.
+Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/fr/download) et [Docker Engine](https://docs.docker.com/engine/install/) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt StartER comme modèle (template).
 
 ### Créer une application
 
@@ -83,7 +83,7 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
     cd YOUR-REPOSITORY
     ```
 
-Maintenant, vous pouvez installer les dépendances dans le répertoire `node_modules` local.
+Maintenant, vous pouvez installer les dépendances dans le répertoire local `node_modules` de votre projet.
 
 ```
 npm install
@@ -142,3 +142,7 @@ Maintenant que vous avez créé votre application StartER, vous vous demandez pe
 * [[Structure des répertoires]] (pour les novices qui aiment lire)
 * [[Premiers exercices]] (pour les novices qui aiment faire)
 * [[Un serveur unique]] (pour les novices avec de l'expérience)
+
+---
+
+L'aventure StartER peut commencer ! À présent, choisissez votre voie d’apprentissage et plongez dans la création d’applications modernes.

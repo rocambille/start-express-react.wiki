@@ -1,4 +1,4 @@
-Express est un framework web minimaliste et versatile permettant le développement de serveurs. Voici un exemple de code pour mesurer si vous êtes à l'aise avec l'outil :
+Express est un framework web minimaliste et flexible, idéal pour créer rapidement des serveurs HTTP ou des API. Voici un petit exemple pour vérifier si vous maîtrisez les bases du framework :
 
 ```js
 import express from "express";
@@ -21,7 +21,7 @@ Sinon, nous vous recommandons de revoir la [documentation d'Express](https://exp
 
 ## Créer des routes
 
-Dans le code proposé de base, la création du [[serveur unique|Un serveur unique]] de StartER utilise les routes définies dans le fichier `src/express/routes.ts`.
+Dans StartER, la création du [[serveur unique|Un serveur unique]] s’appuie sur les routes définies dans `src/express/routes.ts`.
 
 ```typescript
 const app = express();
@@ -45,7 +45,7 @@ const router = Router();
 export default router;
 ```
 
-Vous pouvez définir des routes avec cet mini-application `router` comme s'il s'agissait de l'application principale.
+Vous pouvez définir des routes avec cette mini-application `router`, exactement comme avec l’application principale.
 
 Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (*callback* en anglais).
 
@@ -173,7 +173,7 @@ Express est un framework minimaliste qui n'impose pas d'organisation particuliè
 
 ---
 
-**L'architecture modulaire vise à créer des parties distinctes d'une application avec des fonctionnalités isolées. Dans StartER, notre critère pour isoler les fonctionnalités est de les regrouper par "thématique".**
+**L’architecture modulaire consiste à regrouper les fonctionnalités par thématique, chaque module étant autonome et dédié à une ressource précise.**
 
 ---
 
@@ -235,11 +235,21 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 **Faites des modules jusqu'à trouver une organisation qui vous parle.**
 
-**Faites confiance à votre logique. Donnez une chance à des logiques qui ne sont pas les vôtres !**
+**Faites confiance à votre logique — et laissez-vous inspirer par celles des autres.**
 
 ---
 
+💡 Pour créer un nouveau module Express à partir du module `item`, utilisez le script de clonage :
+
+```bash
+npm run make:clone src/express/modules/item src/express/modules/post Item Post
+```
+
+Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un module Express complet prêt à personnaliser.
+
 ### Isoler des actions
+
+Une fois les routes en place, il est temps d’isoler la logique métier dans des actions réutilisables.
 
 Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les callbacks utilisés par les routes des "items".
 
@@ -271,6 +281,8 @@ itemRoutes.get("/api/items", itemActions.browse);
 
 export default itemRoutes;
 ```
+
+Cette approche rend votre code plus lisible et facilite le test des actions indépendamment des routes.
 
 Un mot sur TypeScript : pour permettre l'inférence de type sur les objets `req` et `res`, nous vous recommandons de typer votre action avec le type `RequestHandler` d'Express.
 
@@ -311,7 +323,9 @@ const browse = (req, res) => {
 };
 ```
 
-Cela peut être une étape dans votre prototypage. Dans notre logique, l'accès aux données doit être isolée des actions : un fichier = une responsabilité.
+C’est une étape acceptable pour un prototype, mais pas idéale à long terme.
+
+Dans notre logique, l'accès aux données doit être isolé des actions : un fichier = une responsabilité.
 
 C'est pourquoi nous avons créé un fichier `itemRepository.ts` dans le dossier `src/express/modules/item` pour contenir [la couche d'accès aux données](https://fr.wikipedia.org/wiki/Architecture_trois_tiers) pour nos items. Le mot "repository" (*dépôt* en français) est couramment utilisé dans ce contexte. Selon la [documentation de Symfony](https://symfony.com/doc/current/doctrine.html#fetching-objects-from-the-database) :
 
@@ -367,7 +381,7 @@ Voir aussi :
 
 ### Convertir des paramètres
 
-Dans StartER, nous utilisons le mécanisme de ["param converters" d'Express](https://expressjs.com/fr/5x/api.html#app.param) pour transformer des paramètres d'URL en objets métier. Cette approche a deux avantages :
+StartER utilise les ["param converters" d’Express](https://expressjs.com/fr/5x/api.html#app.param), un mécanisme pratique pour transformer des identifiants d’URL en objets métier. Cette approche a deux avantages :
 
 * Les ID invalides sont détectés immédiatement.
 * Pas besoin de charger l'entité dans chaque route.
@@ -420,7 +434,7 @@ const convert: RequestParamHandler = (req, res, next, id) => {
 export default { convert };
 ```
 
-Pour utiliser le convertisseur, nous l'associons au paramètre `itemId` dans `itemRoutes.ts` :
+Pour activer le convertisseur, il suffit de l’associer au paramètre `itemId` dans `itemRoutes.ts` :
 
 ```typescript
 import itemParamConverter from "./itemParamConverter";
@@ -452,7 +466,7 @@ const read: RequestHandler = (req, res) => {
 
 ### Valider les entrées
 
-La validation des données est cruciale pour toute application web robuste. Dans StartER, nous utilisons [zod](https://zod.dev/) pour la validation des entrées.
+Avant d’enregistrer ou de modifier des données, il est essentiel de vérifier leur conformité. StartER s’appuie sur [Zod](https://zod.dev/) pour effectuer cette validation côté serveur.
 
 Le fichier `itemValidator.ts` illustre notre approche :
 
@@ -507,3 +521,12 @@ itemRoutes.put(
   itemValidator.validate, itemActions.edit
 );
 ```
+
+Cette étape garantit que les données traitées par votre API sont cohérentes, sûres et conformes au modèle attendu.
+
+---
+
+À ce stade, la base Express de votre application est complète : modules, routes, actions et validations sont en place.
+Dans la section suivante, vous verrez comment connecter cette API à la partie React de StartER pour créer une application unifiée.
+
+* [[React]]
