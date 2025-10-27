@@ -21,7 +21,7 @@ Otherwise, we recommend reviewing the [Express documentation](https://expressjs.
 
 ## Creating routes
 
-In StartER, the creation of the [[one server|one-server-en-US]] relies on the routes defined in `src/express/routes.ts`.
+In StartER, the creation of the [["one server"|one-server-en-US]] relies on the routes defined in `src/express/routes.ts`.
 
 ```typescript
 const app = express();
