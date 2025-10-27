@@ -2,23 +2,23 @@
 
 StartER is a web application framework for educational purposes. A web framework provides a structure and starting point for creating an application, allowing you to focus on completing a project. Based on [React](https://react.dev/) / [Express](https://expressjs.com/), StartER strives to provide a seamless and educational development experience while still enabling powerful features.
 
-Whether you're a beginner or a novice with experience, we'll guide you through your first steps with StartER.
+Whether you are a complete novice or a novice with experience, we will guide you through your first steps with StartER.
 
 ### Why StartER?
 
-Many tools and frameworks exist for creating a web application. However, we believe StartER is a good choice for prototyping modern, full-stack web applications while remaining a learning tool.
+There are many tools and frameworks available for building a web application. However, we believe StartER is a good choice for **prototyping** modern, full-stack web applications while remaining a great **learning tool**.
 
-If you're new to web development, this guide will help you get familiar with the tools without feeling overwhelmed.
+If you're new to web development, this guide will help you get familiar with the ins and outs of the tool without feeling overwhelmed.
 
-If you're at a more advanced stage, StartER will provide you with a solid foundation to deepen your knowledge and a playground for your own experiments.
+If you're at a more advanced stage, StartER will provide a solid foundation for deepening your knowledge and a playground for your own experiments.
 
-StartER combines what we believe to be the best packages in the JS ecosystem to build a robust and enjoyable environment. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
+StartER combines what we believe to be the best packages in the JS ecosystem to build **a robust and enjoyable environment**. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
 
 ## Create a StartER application
 
 ### Requirements
 
-Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/fr/download), and [Docker Engine](https://docs.docker.com/engine/install/) installed on your local machine. You must also have a GitHub account to use the StartER repository as a template.
+Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download) and [Docker Engine](https://docs.docker.com/engine/install/) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
 
 ### Creating an application
 
@@ -83,7 +83,7 @@ $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
 cd YOUR-REPOSITORY
 ```
 
-Now you can install the dependencies into the local `node_modules` directory.
+Now you can install the dependencies into your project's local `node_modules` directory.
 
 ```
 npm install
@@ -142,3 +142,7 @@ Now that you've created your StartER application, you might be wondering what yo
 * [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
 * [[First exercises|first-exercises-en-US]] (for beginners who enjoy doing)
 * [[One server|one-server-en-US]] (for experienced beginners)
+
+---
+
+The StartER adventure can begin! Now, choose your learning path and dive into building modern applications.

@@ -1,4 +1,4 @@
-Express is a minimalist and versatile web framework for server-side development. Here's a sample code sample to gauge your comfort level with the tool:
+Express is a minimalist and flexible web framework, ideal for quickly building HTTP servers or APIs. Here is a small example to check if you have mastered the basics of the framework:
 
 ```js
 import express from "express";
@@ -15,13 +15,13 @@ app.listen(port, () => {
 });
 ```
 
-If you see the "hello, world!" message returned in an HTTP response, you've mastered the basics of the framework.
+If you see the message "hello, world!" returned in an HTTP response, you have mastered the basics of the framework.
 
-Otherwise, we recommend that you review the [Express documentation](https://expressjs.com/fr/starter/hello-world.html) before going any further. In particular, make sure you are comfortable with [routing in Express](https://expressjs.com/en/starter/basic-routing.html).
+Otherwise, we recommend reviewing the [Express documentation](https://expressjs.com/en/starter/hello-world.html) before proceeding further. In particular, make sure you're comfortable with [routing in Express](https://expressjs.com/en/starter/basic-routing.html).
 
 ## Creating routes
 
-In the proposed base code, the creation of the StartER [[one server|one-server-en-US]] uses the routes defined in the `src/express/routes.ts` file.
+In StartER, the creation of the [[one server|one-server-en-US]] relies on the routes defined in `src/express/routes.ts`.
 
 ```typescript
 const app = express();
@@ -45,7 +45,7 @@ const router = Router();
 export default router;
 ```
 
-You can define routes with this `router` mini-app as if it were the main application.
+You can define routes with this `router` mini-application, just like with the main application.
 
 A "simple" Express route combines an HTTP method (get, post, etc.), a URL path, and a callback function.
 
@@ -173,7 +173,7 @@ Express is a minimalist framework that doesn't impose any particular file organi
 
 ---
 
-**Modular architecture aims to create distinct parts of an application with isolated functionalities. In StartER, our criterion for isolating functionalities is to group them by "theme."**
+**Modular architecture consists of grouping functionalities by theme, each module being autonomous and dedicated to a specific resource.**
 
 ---
 
@@ -235,11 +235,21 @@ The "free" approach depends on your own practices and habits, and one module doe
 
 **Do modules until you find an organization that resonates with you.**
 
-**Trust your logic. Give a chance to logics that are not yours!**
+**Trust your logic — and be inspired by others'.**
 
 ---
 
+💡 To create a new Express module from the `item` module, use the clone script:
+
+```bash
+npm run make:clone src/express/modules/item src/express/modules/post Item Post
+```
+
+This script duplicates all module files and automatically replaces the `Item` identifiers with `Post`. This gives you a complete Express module ready to customize.
+
 ### Isolating actions
+
+Once the routes are in place, it's time to isolate the business logic into reusable actions.
 
 To share our logic with you, when we built our `item` module, we created a first file alongside `itemRoutes.ts`: an `itemActions.ts` file to declare the callbacks used by the item routes.
 
@@ -272,7 +282,9 @@ itemRoutes.get("/api/items", itemActions.browse);
 export default itemRoutes;
 ```
 
-A TypeScript word: To enable type inference on `req` and `res` objects, we recommend typing your action with Express's `RequestHandler` type.
+This approach makes your code more readable and makes it easier to test actions independently of routes.
+
+A TypeScript word: To enable type inference on `req` and `res` objects, we recommend typing your action with Express `RequestHandler` type.
 
 ```typescript
 import type { RequestHandler } from "express";
@@ -311,7 +323,9 @@ const browse = (req, res) => {
 };
 ```
 
-This can be a step in your prototyping. Our logic is that data access should be isolated from actions: one file = one responsibility.
+This is an acceptable step for a prototype, but not ideal in the long term.
+
+In our logic, data access must be isolated from actions: one file = one responsibility.
 
 This is why we created an `itemRepository.ts` file in the `src/express/modules/item` folder to contain [the data access layer](https://en.wikipedia.org/wiki/Multitier_architecture#Three-tier_architecture) for our items. The word "repository" is commonly used in this context. According to [Symfony documentation](https://symfony.com/doc/current/doctrine.html#fetching-objects-from-the-database):
 
@@ -367,7 +381,7 @@ See also:
 
 ### Param converter
 
-In StartER, we use [Express's "param converter"](https://expressjs.com/en/5x/api.html#app.param) mechanism to transform URL parameters into entity objects. This approach has two advantages:
+StartER uses [Express param converters](https://expressjs.com/en/5x/api.html#app.param), a convenient mechanism for transforming URL identifiers into business objects. This approach has two advantages:
 
 * Invalid IDs are detected immediately.
 * No need to load the entity in each route.
@@ -394,7 +408,7 @@ const convert: RequestParamHandler = (req, res, next, id) => {
 export default { convert };
 ```
 
-A TypeScript word: The base `Request` type in Express does not define typing for custom properties like `req.item`. To complete typing with your properties, we recommend extending Express's `Request` type using declaration merging (see [the manual](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
+A TypeScript word: The base `Request` type in Express does not define typing for custom properties like `req.item`. To complete typing with your properties, we recommend extending Express `Request` type using declaration merging (see [the manual](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
 
 ```typescript
 import type { RequestParamHandler } from "express";
@@ -420,7 +434,7 @@ const convert: RequestParamHandler = (req, res, next, id) => {
 export default { convert };
 ```
 
-To use the converter, we associate it with the `itemId` parameter in `itemRoutes.ts`:
+To enable the converter, simply associate it with the `itemId` parameter in `itemRoutes.ts`:
 
 ```typescript
 import itemParamConverter from "./itemParamConverter";
@@ -452,7 +466,7 @@ const read: RequestHandler = (req, res) => {
 
 ### Input validation
 
-Data validation is crucial for any robust web application. In StartER, we use [zod](https://zod.dev/) for input validation.
+Before saving or modifying data, it is essential to verify its compliance. StartER relies on [Zod](https://zod.dev/) to perform this validation on server side.
 
 The `itemValidator.ts` file illustrates our approach:
 
@@ -507,3 +521,12 @@ itemRoutes.put(
   itemValidator.validate, itemActions.edit
 );
 ```
+
+This step ensures that the data processed by your API is consistent, secure, and conforms to the expected model.
+
+---
+
+At this point, the Express foundation of your application is complete: modules, routes, actions, and validations are in place.
+In the next section, you will see how to connect this API to the React part of StartER to create a unified application.
+
+* [[React|react-en-us]]

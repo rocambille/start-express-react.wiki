@@ -1,4 +1,4 @@
-StartER repose sur une base de données MySQL pour assurer le stockage persistant des données de l’application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l’étendre selon vos besoins.
+StartER repose sur une base de données MySQL pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
 
 ## Configuration
 
@@ -46,7 +46,7 @@ type Rows = RowDataPacket[];
 export type { DatabaseClient, Result, Rows };
 ```
 
-Le client repose sur le [package `mysql2`](https://sidorares.github.io/node-mysql2/docs), dont l’API basée sur les promesses s’intègre naturellement avec `async`/`await`.
+Le client repose sur le [package `mysql2`](https://sidorares.github.io/node-mysql2/docs), dont l'API basée sur les promesses s'intègre naturellement avec `async`/`await`.
 
 StartER vérifie au démarrage la connexion à la base de données via le fichier `src/database/checkConnection.ts` :
 
@@ -131,9 +131,9 @@ values
   (2, "Doodads", 1);
 ```
 
-Ce schéma définit deux tables (`user` et `item`) avec leurs relations et quelques enregistrements d’exemple.
+Ce schéma définit deux tables (`user` et `item`) avec leurs relations et quelques enregistrements d'exemple.
 
-Ce fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
+le fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
 
 ```bash
 docker compose run --build --rm server npm run database:sync
@@ -162,14 +162,14 @@ Pour importer le schéma, cliquez sur "Importer", ou utilisez ce [lien direct](h
 
 ### Bonnes pratiques
 
-Nous vous recommandons d’inclure les champs suivants dans chaque table, lorsque cela est pertinent :
+Nous vous recommandons d'inclure les champs suivants dans chaque table, lorsque cela est pertinent :
 
 - `id` : Identifiant unique et auto-incrémenté
 - `created_at` : Date et heure de création
 - `updated_at` : Date et heure de la dernière mise à jour
 - `deleted_at` : Date et heure de suppression (pour la [suppression douce](https://www.yieldstudio.fr/blog/hard-delete-vs-soft-delete-un-choix-essentiel))
 
-Ces conventions assurent la cohérence et la traçabilité de vos données dans toute l’application.
+Ces conventions assurent la cohérence et la traçabilité de vos données dans toute l'application.
 
 Utilisez des clés étrangères avec contraintes d'intégrité référentielle pour maintenir la cohérence des données :
 
@@ -179,7 +179,7 @@ foreign key(user_id) references user(id) on delete cascade
 
 ## Le pattern Repository
 
-Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD. Cela permet de séparer le code SQL du reste de l’application et de faciliter la maintenance, les tests et l’évolution du modèle.
+Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD. Cela permet de séparer le code SQL du reste de l'application et de faciliter la maintenance, les tests et l'évolution du modèle.
 
 Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`.
 

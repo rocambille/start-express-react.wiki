@@ -26,13 +26,13 @@ La structure par défaut d'une application StartER est un point de départ. Vous
         └── index.d.ts
 ```
 
-Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n’impose aucun modèle “opinionated” : il vous sert à répliquer vos propres structures et bonnes pratiques.
+Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle “opinionated” : il vous sert à répliquer vos propres structures et bonnes pratiques.
 
 ## Le répertoire racine
 
 ### Les fichiers `.env`
 
-StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle commun pour partager les variables nécessaires sans exposer d’informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
+StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle commun pour partager les variables nécessaires sans exposer d'informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
 
 ```
 cp .env.sample .env
@@ -111,7 +111,7 @@ COPY . .
 CMD ["npm", "run", "dev"]
 ```
 
-Le fichier `.dockerignore` exclut les fichiers non nécessaires à la construction de l’image (tels que `README`, `LICENSE`...).
+Le fichier `.dockerignore` exclut les fichiers non nécessaires à la construction de l'image (tels que `README`, `LICENSE`...).
 
 ---
 

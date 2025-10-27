@@ -1,4 +1,4 @@
-La cohérence du typage est essentielle pour assurer la robustesse et la fiabilité du code. StartER s’appuie sur TypeScript pour garantir cette cohérence de bout en bout : du client (React) au serveur (Express). Cette page présente deux techniques fondamentales de typage utilisées dans le framework.
+La cohérence du typage est essentielle pour assurer la robustesse et la fiabilité du code. StartER s'appuie sur TypeScript pour garantir cette cohérence de bout en bout : du client (React) au serveur (Express). Cette page présente deux techniques fondamentales de typage utilisées dans le framework.
 
 ## Types partagés : `src/types/index.d.ts`
 
@@ -34,7 +34,7 @@ Dans les composants React, ces types sont utilisés directement. Par exemple, da
 const items = use(cache("/api/items")) as Item[];
 ```
 
-Ici, `Item[]` indique que la variable `items` contient un tableau d’objets conformes au type `Item`.
+Ici, `Item[]` indique que la variable `items` contient un tableau d'objets conformes au type `Item`.
 
 De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
 
@@ -50,9 +50,9 @@ Le même type `Item` est utilisé à la fois dans Express et React, garantissant
 
 ## Fusion de déclaration pour l'interface Request d'Express
 
-Les interfaces dans TypeScript sont *ouvertes*. Si une interface est définie avec le nom d'une interface existante, ses propriétés s'ajoutent à l'original. Cette capacité, appelée *declaration merging*, permet d’ajouter des propriétés à une interface existante sans la redéfinir entièrement. StartER exploite cette technique pour enrichir l’interface `Request` d’Express avec des données spécifiques à chaque module.
+Les interfaces dans TypeScript sont *ouvertes*. Si une interface est définie avec le nom d'une interface existante, ses propriétés s'ajoutent à l'original. Cette capacité, appelée *declaration merging*, permet d'ajouter des propriétés à une interface existante sans la redéfinir entièrement. StartER exploite cette technique pour enrichir l'interface `Request` d'Express avec des données spécifiques à chaque module.
 
-Chaque module Express qui ajoute une propriété à l’objet `Request` le fait via un bloc `declare global`. Par exemple, dans `src/express/modules/item/itemParamConverter.ts` :
+Chaque module Express qui ajoute une propriété à l'objet `Request` le fait via un bloc `declare global`. Par exemple, dans `src/express/modules/item/itemParamConverter.ts` :
 
 ```typescript
 declare global {
@@ -86,4 +86,4 @@ Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de
 
 ---
 
-En combinant la centralisation des types communs et la fusion de déclarations, StartER maintient un typage fort, cohérent et évolutif sur l’ensemble du code.
+En combinant la centralisation des types communs et la fusion de déclarations, StartER maintient un typage fort, cohérent et évolutif sur l'ensemble du code.

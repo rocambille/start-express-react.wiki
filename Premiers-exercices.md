@@ -1,5 +1,5 @@
-Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l’installation.
-Ils vous permettront de vérifier que votre environnement est fonctionnel et d’expérimenter les principes essentiels du framework, du routage Express à l’intégration React.
+Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l'installation.
+Ils vous permettront de vérifier que votre environnement est fonctionnel et d'expérimenter les principes essentiels du framework, du routage Express à l'intégration React.
 
 ## Exercice 1 : Hello World API
 
@@ -11,7 +11,7 @@ Créez un dossier `hello` dans `src/express/modules`.
 
 **Étape 2 : Créer un fichier de routes**
 
-Créez un fichier `helloRoutes.ts` dans ce dossier avec le contenu suivant :
+Créez un fichier `helloRoutes.ts` dans le dossier `src/express/modules/hello` avec le contenu suivant :
 
 ```typescript
 import { type RequestHandler, Router } from "express";
@@ -125,7 +125,7 @@ Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ou
 
 Visitez http://localhost:5173/about dans votre navigateur. Vous devriez voir votre nouvelle page.
 
-🎉 Si la page s’affiche correctement, vous venez de valider le routage côté client et l’intégration d’un composant autonome.
+🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 
 ## Exercice 3 : Connecter le frontend au backend
 
@@ -133,7 +133,7 @@ Dans ce dernier exercice, nous allons relier le frontend et le backend : la page
 
 **Étape 1 : Ajouter la fonctionnalité de fetch à `About.tsx`**
 
-Modifiez le composant `About.tsx` pour y ajouter un appel à l’API `/api/hello` :
+Modifiez le composant `About.tsx` pour y ajouter un appel au endpoint `/api/hello` :
 
 ```typescript
 import { useState, useEffect } from "react";
@@ -183,15 +183,15 @@ Vous venez de réaliser une boucle complète entre le client React et le serveur
 
 ## Félicitations !
 
-Vous avez complété les exercices d’introduction à StartER ! Vous savez désormais :
+Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
 1. Créer un endpoint API avec Express
 2. Créer une page React et la relier au routeur
 3. Connecter le frontend au backend pour afficher des données dynamiques
 
-Ces bases vous permettront d’explorer les aspects plus avancés du framework et de développer vos propres fonctionnalités.
+Ces bases vous permettront d'explorer les aspects plus avancés du framework et de développer vos propres fonctionnalités.
 
-Consultez ensuite les pages suivantes :
+Consultez les pages suivantes pour aller plus loin :
 
 * [[Database]]
 * [[Express]]

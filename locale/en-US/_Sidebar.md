@@ -29,7 +29,7 @@
 
 **Going further**
 
-&emsp;[[Authentication|authentication-en-US]]
+&emsp;[[Authentication-en-US|authentication-en-US]]
 
 &emsp;[[Tests|tests-en-US]]
 

@@ -21,7 +21,7 @@ Sinon, nous vous recommandons de revoir la [documentation d'Express](https://exp
 
 ## Créer des routes
 
-Dans StartER, la création du [[serveur unique|Un serveur unique]] s’appuie sur les routes définies dans `src/express/routes.ts`.
+Dans StartER, la création du [[serveur unique|Un serveur unique]] s'appuie sur les routes définies dans `src/express/routes.ts`.
 
 ```typescript
 const app = express();
@@ -45,7 +45,7 @@ const router = Router();
 export default router;
 ```
 
-Vous pouvez définir des routes avec cette mini-application `router`, exactement comme avec l’application principale.
+Vous pouvez définir des routes avec cette mini-application `router`, exactement comme avec l'application principale.
 
 Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (*callback* en anglais).
 
@@ -173,7 +173,7 @@ Express est un framework minimaliste qui n'impose pas d'organisation particuliè
 
 ---
 
-**L’architecture modulaire consiste à regrouper les fonctionnalités par thématique, chaque module étant autonome et dédié à une ressource précise.**
+**L'architecture modulaire consiste à regrouper les fonctionnalités par thématique, chaque module étant autonome et dédié à une ressource précise.**
 
 ---
 
@@ -249,7 +249,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 ### Isoler des actions
 
-Une fois les routes en place, il est temps d’isoler la logique métier dans des actions réutilisables.
+Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
 
 Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les callbacks utilisés par les routes des "items".
 
@@ -323,7 +323,7 @@ const browse = (req, res) => {
 };
 ```
 
-C’est une étape acceptable pour un prototype, mais pas idéale à long terme.
+C'est une étape acceptable pour un prototype, mais pas idéale à long terme.
 
 Dans notre logique, l'accès aux données doit être isolé des actions : un fichier = une responsabilité.
 
@@ -381,7 +381,7 @@ Voir aussi :
 
 ### Convertir des paramètres
 
-StartER utilise les ["param converters" d’Express](https://expressjs.com/fr/5x/api.html#app.param), un mécanisme pratique pour transformer des identifiants d’URL en objets métier. Cette approche a deux avantages :
+StartER utilise les ["param converters" d'Express](https://expressjs.com/fr/5x/api.html#app.param), un mécanisme pratique pour transformer des identifiants d'URL en objets métier. Cette approche a deux avantages :
 
 * Les ID invalides sont détectés immédiatement.
 * Pas besoin de charger l'entité dans chaque route.
@@ -434,7 +434,7 @@ const convert: RequestParamHandler = (req, res, next, id) => {
 export default { convert };
 ```
 
-Pour activer le convertisseur, il suffit de l’associer au paramètre `itemId` dans `itemRoutes.ts` :
+Pour activer le convertisseur, il suffit de l'associer au paramètre `itemId` dans `itemRoutes.ts` :
 
 ```typescript
 import itemParamConverter from "./itemParamConverter";
@@ -466,7 +466,7 @@ const read: RequestHandler = (req, res) => {
 
 ### Valider les entrées
 
-Avant d’enregistrer ou de modifier des données, il est essentiel de vérifier leur conformité. StartER s’appuie sur [Zod](https://zod.dev/) pour effectuer cette validation côté serveur.
+Avant d'enregistrer ou de modifier des données, il est essentiel de vérifier leur conformité. StartER s'appuie sur [Zod](https://zod.dev/) pour effectuer cette validation côté serveur.
 
 Le fichier `itemValidator.ts` illustre notre approche :
 

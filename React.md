@@ -11,13 +11,13 @@ const root = createRoot(document.getElementById("container"));
 root.render(<HelloMessage who="world" />);
 ```
 
-Si vous visualisez le message *"hello, world!"* affiché dans un conteneur, vous maitrisez les bases de la bibliothèque.
+Si vous visualisez le message "hello, world!" affiché dans un paragraphe, vous maitrisez les bases de la bibliothèque.
 
 Sinon, nous vous recommandons de revoir [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
 
 ## Créer des routes
 
-Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d’URL et un élément à afficher quand le modèle matche avec l’URL courante dans la barre d'URL du navigateur.
+Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d'URL et un élément à afficher quand le modèle matche avec l'URL courante dans la barre d'URL du navigateur.
 
 Si vous souhaitez réaliser une <abbr title="Single Page Application">SPA</abbr>, votre fichier `routes.tsx` devrait ressembler à :
 
@@ -72,7 +72,7 @@ export default [
 ];
 ```
 
-Une fois vos routes définies, vous pouvez leur associer des composants React. StartER fournit un exemple complet autour d’une ressource *item*, illustrant un CRUD complet.
+Une fois vos routes définies, vous pouvez leur associer des composants React. StartER fournit un exemple complet autour d'une ressource *item*, illustrant un CRUD complet.
 
 ## Faire un CRUD
 
@@ -148,7 +148,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 ### Hook personnalisé
 
-Un custom hook est une fonction réutilisable qui encapsule de la logique liée à un besoin spécifique, comme la récupération ou la mise à jour de données.
+Un hook personnalisé est une fonction réutilisable qui encapsule de la logique liée à un besoin spécifique, comme la récupération ou la mise à jour de données.
 
 Le fichier `useItems.ts` déclare un [hook personnalisé](https://fr.react.dev/learn/reusing-logic-with-custom-hooks).
 
@@ -167,7 +167,7 @@ const useItems = () => {
   // do some logic
 
   return {
-    // some values representing the logic
+    // some values resulting from logic
   };
 };
 
@@ -178,8 +178,6 @@ Reste à remplir la valeur retournée par `useItems`. C'est là que le hook pers
 
 ```tsx
 import { cache } from "./utils";
-
-// ...
 
 const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
@@ -198,8 +196,6 @@ La fonction utilitaire `cache` permet de fetcher les données avec une mise en c
 
 ```tsx
 import { cache, invalidateCache } from "../utils";
-
-// ...
 
 const useItems = () => {
   const items = use(cache("/api/items")) as Item[];

@@ -1,14 +1,15 @@
-The request lifecycle is the foundation of any web application. In StartER, this cycle is managed by an architecture that combines Express for the API and React for the user interface, all in [[one server|one-server-en-US]].
+The request-response cycle is at the heart of any web application.
+In StartER, it is supported by a unified architecture combining Express (API) and React (interface), all managed by [[one server|one-server-en-US]].
 
 ## Overview
 
-When a user interacts with the StartER application, here's what happens:
+When a user interacts with StartER, each action follows a precise sequence: from the browser request to the response returned by the server.
 
-1. The browser sends an **HTTP request** to the "one server" (GET, POST, PUT, DELETE, etc.)
-2. The Express server processes this request through various middleware.
-3. The resulting content of the request is generated according to the specified path (data for an API call or HTML content for a page request).
-4. The server sends an **HTTP response** to the browser (containing the data formatted as JSON or the rendered HTML page).
-5. The React client hydrates (for web pages) and becomes interactive.
+1. The browser sends a single **HTTP request** to the server (GET, POST, PUT, DELETE, etc.)
+2. The Express server parses and processes this request through a series of middleware
+3. The content is generated according to the corresponding path: JSON data for an API or a server-rendered HTML page
+4. The server sends an **HTTP response** to the browser (containing the JSON-formatted data or the rendered HTML page)
+5. The React client hydrates (for web pages) and becomes interactive
 
 ```
 ┌──────────────┐     HTTP Request (1) ┌─────────────┐    Data Request     ┌─────────────┐
@@ -26,11 +27,16 @@ When a user interacts with the StartER application, here's what happens:
 └──────────────┘                      └─────────────┘
 ```
 
-This lifecycle can vary depending on the type of request (API or page) and the user's authentication status.
+This diagram illustrates the flow of data between the browser, the Express server, the database, and the React SSR engine.
+
+The cycle may vary depending on the type of request (API or page) and the user's authentication status.
 
 ## Server architecture
 
-The application's entry point is the `server.ts` file, which configures a single Express server to handle both the API to data and page rendering.
+The `server.ts` file is the entry point for the application. It configures a single Express server, responsible for:
+
+* serving API routes
+* rendering React pages via Server-Side Rendering (SSR).
 
 ```typescript
 const app = express();
@@ -46,7 +52,8 @@ app.use(/(.*)/, async (req, res, next) => {
 
 ## API request processing
 
-Requests to the API (starting with `/api`) are processed by Express using a modular routing system.
+Requests to the API (prefixed with `/api`) are handled by Express using a modular routing system.
+Each module is isolated in `src/express/modules`, making the architecture easy to extend.
 
 ### Routing
 
@@ -93,12 +100,12 @@ router.route(ITEM_PATH)
 
 ### Intermediate middleware
 
-API requests pass through several middlewares before reaching their final handler, including:
+Before reaching their final handler, requests pass through a chain of middleware:
 
-* Rate limiting middleware to limit the number of requests per IP
-* `express.json()` to parse the JSON request body
-* Authentication middleware to verify JWT tokens (for protected routes)
-* Validators to validate incoming data with Zod
+* Rate limiting by IP address
+* JSON parsing (`express.json()`)
+* Authentication verification via JWT
+* Data validation with `Zod`
 * ...
 
 ### Actions and responses
@@ -125,7 +132,7 @@ Responses to an API request can be:
 
 ## Page request processing
 
-For requests that don't match API routes, StartER uses React's Server-Side Rendering (SSR) to generate HTML pages.
+For all other requests (those not targeting `/api`), StartER uses React in Server-Side Rendering (SSR) mode to generate the initial HTML of the pages.
 
 ### SSR Process
 
@@ -160,13 +167,15 @@ The process takes place in 4 steps in `entry-server.tsx`:
    pipe(transformStream);
    ```
 
+These four steps result in a complete HTML page sent to the browser, ready to be "rehydrated" on the client side.
+
 See the full code for details:
 
 * [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx)
 
 ### Client-side hydration
 
-Once the browser receives the initial HTML, the client-side JavaScript takes over to *hydrate* the application and make it interactive:
+Once the initial HTML is loaded, the client JavaScript takes over: it reactivates the React components already present in the page and makes the interface interactive.
 
 ```typescript
 hydrateRoot(
@@ -185,7 +194,7 @@ See the full code for details:
 
 ## Where to go next
 
-Refer to the following pages for more practical aspects of the framework:
+To delve deeper into the technical aspects of the framework, see the following pages:
 
 * [[Database|database-en-US]]
 * [[Express|express-en-US]]

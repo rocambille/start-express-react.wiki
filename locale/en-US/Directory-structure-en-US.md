@@ -20,19 +20,19 @@ The default structure of a StartER application is a starting point. You are free
     │       └── ...
     ├── react
     │   ├── routes.tsx
-    │   ├── components
-    │   │   └── ...
-    │   └── pages
+    │   └── components
     │       └── ...
     └── types
         └── index.d.ts
 ```
 
+You can use the `make:clone` script provided with StartER to duplicate this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
+
 ## The root directory
 
 ### The `.env` files
 
-StartER uses a `.env` file to separate environment variables from the code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines the current environment variables. After installing StartER, copy this `.env.sample` file under the name `.env`.
+StartER uses a `.env` file to separate environment variables from code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines common environment variables. This file serves as a common template for sharing necessary variables without exposing sensitive information. After installing StartER, copy this `.env.sample` file as `.env`.
 
 ```
 cp .env.sample .env
@@ -46,7 +46,7 @@ Here are the required variables that you must fill in with your own values:
 | MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account |
 | MYSQL_DATABASE | Name of your application's database |
 
-The mysql Docker image allows additional variables such as `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_RANDOM_ROOT_PASSWORD`. Refer to the [mysql image documentation](https://hub.docker.com/_/mysql) for more details.
+The MySQL Docker image allows additional variables such as `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_RANDOM_ROOT_PASSWORD`. Refer to the [mysql image documentation](https://hub.docker.com/_/mysql) for more details.
 
 Also in your `.env` file, you can add:
 
@@ -57,9 +57,9 @@ Also in your `.env` file, you can add:
 
 **Keep in mind**
 
-* You can include additional variables in your application's `.env.sample` file. By adding entries to the `.env.sample` file, other members of your team can clearly identify the environment variables required to run your application.
+* You can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your StartER application.
 
-* Your `.env` file should never be added in a Git commit, as each workstation (local machine or server) running your application may require a different environment configuration. Furthermore, this would pose a security issue if intruders accessed your repository, as your sensitive credentials would be exposed.
+* Your `.env` file should never be added in a Git commit, as each workstation (local machine or server) running your StartER application may require a different environment configuration. Furthermore, this would pose a security risk if intruders accessed your repository, as your sensitive credentials would be exposed.
 
 ---
 
@@ -101,7 +101,7 @@ ARG NODE_VERSION=22.14.0
 FROM node:${NODE_VERSION}-alpine
 ```
 
-The Dockerfile copies your application's sources into this image, installs dependencies, and runs the `npm run dev` command.
+The `Dockerfile` copies your StartER application sources into this image, installs dependencies, and runs the `npm run dev` command.
 
 ```docker
 COPY . .
@@ -110,17 +110,17 @@ COPY . .
 CMD ["npm", "run", "dev"]
 ```
 
-Note that the `.dockerignore` file allows you to ignore files that are not relevant for copying to the image (`README`, `LICENSE`, etc.).
+The `.dockerignore` file excludes files not needed to build the image (such as `README`, `LICENSE`...).
 
 ---
 
 Additionally, a `compose.yaml` file allows you to define a multi-container application. In an isolated network, the StartER `compose.yaml` file defines:
 
-* a `server` container for your application,
+* a `server` container for your StartER application,
 * a `database` container to provide a MySQL server for your application,
 * an `adminer` container to provide a graphical database management interface with [Adminer](https://www.adminer.org/).
 
-To start the application in development mode, run the command:
+To create and start the containers in development mode, run the command:
 
 ```
 docker compose up --build
@@ -128,13 +128,13 @@ docker compose up --build
 
 More options are available in the [`docker compose up` documentation](https://docs.docker.com/reference/cli/docker/compose/up/).
 
-The `compose.prod.yaml` file specializes your application for production:
+The `compose.prod.yaml` file specializes the containers for production:
 
 * The `NODE_ENV` environment variable is set to `production`.
 * The `server` container is started with `npm run build && npm run start`, rather than `npm run dev`.
 * The `adminer` container is not provided.
 
-To start the application in production mode, run the command:
+To create and start the containers in production mode, run the command:
 
 ```
 docker compose -f compose.prod.yaml up --build
@@ -142,9 +142,9 @@ docker compose -f compose.prod.yaml up --build
 
 ### The `index.html` file
 
-The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see [[One server|one-server-en-US]] for advanced details).
+The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see StartER's [[One server|one-server-en-us]] explanation for advanced details).
 
-In addition, the `index.html` file is the anchor point for [Pico CSS](https://picocss.com/) by linking the library and adjusting first variables.
+Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.com/) by linking the library and adjusting some basic variables.
 
 ```html
 <!DOCTYPE html>
@@ -181,24 +181,24 @@ Refer to the [Pico CSS documentation](https://picocss.com/docs/css-variables) fo
 
 ### The `server.ts` File
 
-The `server.ts` file is the entry point for the framework. Its code connects your Express application to a Vite server to create a "one server".
+The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[One server|one-server-en-us]].
 
 ## The `src` Directory
 
-Most of your application is hosted in the `src` directory. By default, the `src` directory contains the following directories:
+Most of your StartER application is hosted in the `src` directory. By default, the `src` directory contains the following directories:
 
 * `database`,
 * `express`,
 * `react`,
 * `types`.
 
-The `express` and `react` directories are explained in more detail on their respective pages, but consider them the heart of your application. The `express` directory contains all your backend routes, while the `react` directory contains all your frontend routes.
+The `express` and `react` directories are explained in more detail on their respective pages, but think of them as the heart of your StartER application. The `express` directory contains all your backend routes, while the `react` directory contains all your frontend routes.
 
-The `database` directory contains your database schema as well as a client declaration to connect to the database service in your application's Docker network.
+The `database` directory contains your database schema as well as a client declaration to connect to the "database" service in your StartER application's Docker network.
 
-The `types` directory contains the TypeScript type definitions shared throughout your application.
+The `types` directory contains the TypeScript type definitions shared throughout your StartER application.
 
-Refer to the following pages for more details:
+These directories form the basis of your StartER application. To understand their roles and interactions, see the following pages:
 
 * [[Database|database-en-US]]
 * [[Express|express-en-US]]

@@ -3,7 +3,7 @@ Dans StartER, il est pris en charge par une architecture unifiée combinant Expr
 
 ## Vue d'ensemble
 
-Lorsqu’un utilisateur interagit avec StartER, chaque action suit un enchaînement précis : de la requête du navigateur à la réponse rendue par le serveur.
+Lorsqu'un utilisateur interagit avec StartER, chaque action suit un enchaînement précis : de la requête du navigateur à la réponse rendue par le serveur.
 
 1. Le navigateur envoie une **requête HTTP** au serveur unique (GET, POST, PUT, DELETE...)
 2. Le serveur Express analyse et traite cette requête à travers une série de middlewares
@@ -29,11 +29,11 @@ Lorsqu’un utilisateur interagit avec StartER, chaque action suit un enchaînem
 
 Ce schéma illustre la circulation des données entre le navigateur, le serveur Express, la base de données et le moteur React SSR.
 
-Ce cycle peut varier selon le type de requête (API ou page) et l'état d'authentification de l'utilisateur.
+Le cycle peut varier selon le type de requête (API ou page) et l'état d'authentification de l'utilisateur.
 
 ## Architecture du serveur
 
-Le fichier `server.ts` est le point d’entrée de l’application. Il configure un serveur Express unique, chargé à la fois de :
+Le fichier `server.ts` est le point d'entrée de l'application. Il configure un serveur Express unique, chargé à la fois de :
 
 * servir les routes API
 * rendre les pages React via le Server-Side Rendering (SSR).
@@ -52,8 +52,8 @@ app.use(/(.*)/, async (req, res, next) => {
 
 ## Traitement des requêtes API
 
-Les requêtes adressées à l’API (préfixées par `/api`) sont traitées par Express via un système de routage modulaire.
-Chaque module est isolé dans `src/express/modules`, ce qui rend l’architecture facile à étendre.
+Les requêtes adressées à l'API (préfixées par `/api`) sont traitées par Express via un système de routage modulaire.
+Chaque module est isolé dans `src/express/modules`, ce qui rend l'architecture facile à étendre.
 
 ### Routage
 
@@ -100,20 +100,12 @@ router.route(ITEM_PATH)
 
 ### Middlewares intermédiaires
 
-Avant d’arriver à leur gestionnaire final, les requêtes traversent une chaine de middlewares :
+Avant d'arriver à leur gestionnaire final, les requêtes traversent une chaine de middlewares :
 
 * Limitation de débit (rate limiting) par IP
-* Analyse JSON (`express.json()`)
-* Vérification d’authentification via JWT
+* Parsing JSON (`express.json()`)
+* Vérification d'authentification via JWT
 * Validation des données avec `Zod`
-* ...
-
-Les requêtes API traversent plusieurs middlewares avant d'atteindre leur gestionnaire final, dont :
-
-* Middleware de **rate limiting** pour limiter le nombre de requêtes par IP
-* `express.json()` pour parser le corps des requêtes JSON
-* Middlewares d'authentification pour vérifier les tokens JWT (pour les routes protégées)
-* Validateurs pour valider les données entrantes avec Zod
 * ...
 
 ### Actions et réponses
@@ -183,7 +175,7 @@ Voir le code complet pour les détails :
 
 ### Hydratation côté client
 
-Une fois le HTML initial chargé, le JavaScript client prend le relais : il réactive les composants React déjà présents dans la page et rend l’interface interactive.
+Une fois le HTML initial chargé, le JavaScript client prend le relais : il réactive les composants React déjà présents dans la page et rend l'interface interactive.
 
 ```typescript
 hydrateRoot(

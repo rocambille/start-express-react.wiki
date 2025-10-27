@@ -1,10 +1,10 @@
-StartER integrates a MySQL database for persistent data storage. This page explains how to configure, use, and extend the database in your application.
+StartER relies on a MySQL database to provide persistent storage of application data. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
 ## Configuration
 
 ### Environment variables
 
-StartER uses environment variables for database configuration. You can define these variables in the `.env` file at the root of your project.
+StartER uses environment variables for database configuration. These settings are defined in the `.env` file at the root of the project.
 
 ```env
 # Database Configuration
@@ -46,7 +46,7 @@ type Rows = RowDataPacket[];
 export type { DatabaseClient, Result, Rows };
 ```
 
-The client uses [mysql2](https://sidorares.github.io/node-mysql2/docs) with promise support for seamless integration with JavaScript asynchronous functions.
+The client is based on the [`mysql2` package](https://sidorares.github.io/node-mysql2/docs), whose promise-based API integrates naturally with `async`/`await`.
 
 StarTER checks the database connection via the `src/database/checkConnection.ts` file at startup:
 
@@ -70,7 +70,7 @@ client
   });
 ```
 
-Imported into `server.ts`, this check allows you to quickly detect configuration problems.
+This check, imported into `server.ts`, allows any configuration error to be detected upon startup.
 
 ```typescript
 import fs from "node:fs";
@@ -99,7 +99,7 @@ createServer().then((server) => {
 
 The database schema is defined in the `src/database/schema.sql` file.
 
-In the proposed codebase, the schema declares `user` and `item` tables with first rows inserted:
+Here is an example of a minimal schema provided with StartER:
 
 ```sql
 create table user (
@@ -131,11 +131,15 @@ values
   (2, "Doodads", 1);
 ```
 
-This file is automatically executed when the MySQL container is first started. After the first startup, you can reload the schema with the following command:
+This schema defines two tables (`user` and `item`) with their relationships and some example records.
+
+The file is automatically executed when the MySQL container is first started. After the first startup, you can reload the schema with the following command:
 
 ```bash
 docker compose run --build --rm server npm run database:sync
 ```
+
+This command is useful during development to easily reset your database to a clean state.
 
 **Warning:** The `database:sync` script deletes the existing database and creates a new one that is up-to-date with the contents of the `src/database/schema.sql` file.
 
@@ -154,16 +158,18 @@ StartER includes [Adminer](https://www.adminer.org/), a lightweight web interfac
    - Password: (value of `MYSQL_ROOT_PASSWORD` in your `.env` file)
    - Database: (value of `MYSQL_DATABASE` in your `.env` file)
 
-To import your database schema, click "Import" (or try [this link](http://localhost:8080/?server=database&username=root&db=starter&import=)) and import the `src/database/schema.sql` file.
+To import the schema, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=)), and import the `src/database/schema.sql` file.
 
 ### Best practices
 
-We recommend including the following fields in each table (when common sense dictates it's relevant):
+We recommend including the following fields in each table, where relevant:
 
 - `id`: Unique, auto-incrementing identifier
 - `created_at`: Creation date and time
 - `updated_at`: Last updated date and time
 - `deleted_at`: Deleted date and time (for soft delete)
+
+These conventions ensure the consistency and traceability of your data throughout the application.
 
 Use foreign keys with referential integrity constraints to maintain data consistency:
 
@@ -173,7 +179,9 @@ foreign key(user_id) references user(id) on delete cascade
 
 ## Repository pattern
 
-To access the database from your application, we recommend using the Repository pattern as demonstrated in `src/express/modules/item/itemRepository.ts`. This pattern encapsulates the data access logic and provides a clear interface for CRUD operations.
+To access the database, StartER adopts the *Repository pattern*. This pattern encapsulates SQL queries in dedicated classes and provides a clear interface for performing CRUD operations. This separates the SQL code from the rest of the application and facilitates maintenance, testing, and model evolution.
+
+A sample implementation is provided in `src/express/modules/item/itemRepository.ts`.
 
 ```typescript
 import databaseClient, {
@@ -208,8 +216,16 @@ class ItemRepository {
 export default new ItemRepository();
 ```
 
+This way, each Express module can have its own repository, ensuring a clear and extensible organization of the code.
+
 A TypeScript word: The `databaseClient.query` method is generic for all SQL queries. To allow TypeScript to infer the return type, you must specify whether your query produces rows (`select` query: use `databaseClient.query<Rows>`) or an operation result (`insert`, `update`, or `delete` query: use `databaseClient.query<Result>`).
 
 See the full code for details:
 
 * [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+
+---
+
+Your database is now ready and usable in Express. In the next page, we will see how to expose this data through structured and typed API routes.
+
+* [[Express|express-en-us]]

@@ -8,7 +8,7 @@ Dans StartER, nous avons choisi d'implémenter un **serveur unique** en attachan
 
 ---
 
-En complément, cette architecture à serveur unique nous permet d’activer le rendu côté serveur (<abbr title="Server-Side Rendering">SSR</abbr>) de manière fluide. Le SSR fait référence à l'exécution d'une application dans Node.js, son pré-rendu en HTML et enfin son hydratation sur le client.
+En complément, cette architecture à serveur unique nous permet d'activer le rendu côté serveur (<abbr title="Server-Side Rendering">SSR</abbr>) de manière fluide. Le SSR fait référence à l'exécution d'une application dans Node.js, son pré-rendu en HTML et enfin son hydratation sur le client.
 
 La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ssr.html). Cette page reprend les étapes implémentées dans StartER et les complète avec des éléments spécifiques à React Router.
 

@@ -1,8 +1,9 @@
-To familiarize yourself with the framework and check your configuration, here are some simple exercises to perform after installation. These step-by-step exercises will help you understand the fundamentals of StartER.
+To get started with StartER, here are some practical exercises to complete after installation.
+They'll allow you to verify that your environment is functional and experiment with the framework's essential principles, from Express routing to React integration.
 
 ## Exercise 1 : Hello World API
 
-Let's create an endpoint that returns "hello, world!" This will allow us to verify that your setup is working properly and that you understand the basics of Express routing.
+Let's start with a minimalist endpoint that returns "hello, world!". This exercise validates your setup and introduces the basics of routing with Express.
 
 **Step 1: Create a new module**
 
@@ -10,7 +11,7 @@ Create a `hello` folder in `src/express/modules`.
 
 **Step 2: Create a routes file**
 
-Create a `helloRoutes.ts` file in this folder with the following contents:
+Create a `helloRoutes.ts` file in the `src/express/modules/hello` folder with the following contents:
 
 ```typescript
 import { type RequestHandler, Router } from "express";
@@ -41,20 +42,7 @@ import express, { Router } from "express";
 
 const router = Router().use(express.json());
 
-/* ************************************************************************ */
-
-import authRoutes from "./modules/auth/authRoutes";
-router.use(authRoutes);
-
-/* ************************************************************************ */
-
-import itemRoutes from "./modules/item/itemRoutes";
-router.use(itemRoutes);
-
-/* ************************************************************************ */
-
-import userRoutes from "./modules/user/userRoutes";
-router.use(userRoutes);
+// ...
 
 /* ************************************************************************ */
 
@@ -68,15 +56,17 @@ export default router;
 
 **Step 4: Test the endpoint**
 
-Restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response with the message "hello, world!"
+Restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response with the message "hello, world!".
+
+🎉 If everything works, congratulations: your first Express route is up and running!
 
 ## Exercise 2: Create an "About" page
 
-Now, let's create a React page that will display a message and allow us to understand client-side routing.
+Now let's move on to the client side: we'll create a page and connect it to React Router's routing system.
 
 **Step 1: Create a page component**
 
-Create an `About.tsx` file in the `src/react/pages` folder:
+Create an `About.tsx` file in the `src/react/components` folder:
 
 ```typescript
 function About() {
@@ -96,20 +86,13 @@ export default About;
 Modify the `src/react/routes.tsx` file to integrate your new page:
 
 ```typescript
-import { Suspense } from "react";
-import { Outlet } from "react-router";
-
-import { ItemProvider } from "./components/ItemContext";
-import Layout from "./components/Layout";
-
-import About from "./pages/About";
-import Home from "./pages/Home";
-import ItemCreate from "./pages/ItemCreate";
+import { Outlet, type RouteObject } from "react-router";
+import About from "./components/About";
 // ...
 
 import "./index.css";
 
-export default [
+const routes: RouteObject[] = [
   {
     path: "/",
     element: (
@@ -130,6 +113,8 @@ export default [
     ],
   },
 ];
+
+export default routes;
 ```
 
 **Step 3: Update the navigation**
@@ -140,13 +125,15 @@ Modify the `NavBar` component to include a link to your new page. Open the `src/
 
 Visit http://localhost:5173/about in your browser. You should see your new page.
 
+🎉 If the page displays correctly, you have successfully validated client-side routing and the integration of a standalone component.
+
 ## Exercise 3: Connecting the frontend to the backend
 
-For our final exercise, let's connect our frontend to the backend API we created in Exercise 1.
+In this last exercise, we will connect the frontend and the backend: the React page will display the message returned by your Express API.
 
 **Step 1: Add the fetch functionality to `About.tsx`**
 
-Modify the `About.tsx` file:
+Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 
 ```typescript
 import { useState, useEffect } from "react";
@@ -156,20 +143,18 @@ function About() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchHello = async () => {
-      try {
-        const response = await fetch("/api/hello");
-        const data = await response.json();
+    fetch("/api/hello")
+      .then((response) => response.json())
+      .then((data) => {
         setMessage(data.message);
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error("Erreur lors de la récupération du message:", error);
         setMessage("Erreur de chargement");
-      } finally {
+      })
+      .finally(() => {
         setLoading(false);
-      }
-    };
-
-    fetchHello();
+      });
   }, []);
 
   return (
@@ -189,21 +174,24 @@ function About() {
 export default About;
 ```
 
-**Step 2: test the integration**
+**Step 2: Test the integration**
 
 Reload the http://localhost:5173/about page. You should now see the "hello, world!" message retrieved from your API.
 
+🎉 If you see the "hello, world!" message in your browser, your integration is successful.
+You've just completed a full loop between the React client and the Express server!
+
 ## Congratulations!
 
-You have completed the introductory exercises for StartER! You have learned how to:
+You have completed the introductory exercises for StartER! You know how to:
 
 1. Create an API endpoint with Express
-2. Create a React page with routing
-3. Connect your React frontend to your Express backend
+2. Create a React page and connect it to the router
+3. Connect the frontend to the backend to display dynamic data
 
-These basic skills will allow you to further explore the framework and build more complex features.
+These basics will allow you to explore more advanced aspects of the framework and develop your own features.
 
-Refer to the following pages for more details:
+Check out the following pages for more information:
 
 * [[Database|database-en-US]]
 * [[Express|express-en-US]]

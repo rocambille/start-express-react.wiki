@@ -11,9 +11,9 @@ const root = createRoot(document.getElementById("container"));
 root.render(<HelloMessage who="world" />);
 ```
 
-If you see the message *"hello, world!"* displayed in a container, you've mastered the basics of the library.
+If you see the message "hello, world!" displayed in a paragrpah, you've mastered the basics of the library.
 
-Otherwise, we recommend reviewing [the 80% of React concepts](https://fr.react.dev/learn) before proceeding further.
+Otherwise, we recommend reviewing [the 80% of React concepts](https://react.dev/learn) before proceeding further.
 
 ## Creating routes
 
@@ -72,150 +72,132 @@ export default [
 ];
 ```
 
+Once your routes are defined, you can associate React components with them. StartER provides a complete example around an *item* resource, illustrating a complete CRUD.
+
 ## Creating a CRUD
 
-StartER provides sample pages and components for manipulating "items" (an *item* is a dummy object with a title):
+StartER provides example components for manipulating items (an *item* is a dummy object with a title):
 
-* `<ItemList>` displays a list of items,
-* `<ItemShow>` displays a read-only item and a `<ItemDeleteForm>` delete form,
-* `<ItemEdit>` displays a `<ItemForm>` form for editing an item,
-* `<ItemCreate>` displays a `<ItemForm>` form for creating an item.
+* The `<ItemList>` component displays a list of items,
+* The `<ItemShow>` component displays a read-only item and a `<ItemDeleteForm>`,
+* The `<ItemEdit>` component displays an `<ItemForm>` for editing an item,
+* The `<ItemCreate>` component displays an `<ItemForm>` for creating an item.
 
-These pages and components form a <abbr title="Create Read Update Delete">CRUD</abbr> for items, as they provide graphical interfaces for creating, reading, updating, and deleting items.
+These components form a <abbr title="Create Read Update Delete">CRUD</abbr> for items, as they provide graphical interfaces for creating, reading, updating, and deleting items.
 
-Each component uses data provided by a `Provider` which is bound to a [React context](https://fr.react.dev/learn/passing-data-deeply-with-context). The `routes.tsx` file defines the routes related to the items' context.
+Each component uses the data and logic provided by a [custom hook](https://react.dev/learn/reusing-logic-with-custom-hooks): in the case of items, this is the `useItems` hook.
+
+Finally, an `index.tsx` file defines the routes related to the items.
 
 ```tsx
-import { ItemProvider } from "./components/ItemContext";
+import type { RouteObject } from "react-router";
 
-import ItemCreate from "./pages/ItemCreate";
-import ItemEdit from "./pages/ItemEdit";
-import ItemList from "./pages/ItemList";
-import ItemShow from "./pages/ItemShow";
+import ItemCreate from "./ItemCreate";
+import ItemEdit from "./ItemEdit";
+import ItemList from "./ItemList";
+import ItemShow from "./ItemShow";
 
-export default [
-  // ...
+export const itemRoutes: RouteObject[] = [
+  {
+    path: "/items/new",
+    element: <ItemCreate />,
+  },
+  {
+    path: "/items/:id/edit",
+    element: <ItemEdit />,
+  },
   {
     path: "/items",
-    element: (
-      <ItemProvider>
-        <Outlet />
-      </ItemProvider>
-    ),
-    children: [
-      {
-        path: "/items/new",
-        element: <ItemCreate />,
-      },
-      {
-        path: "/items/:id/edit",
-        element: <ItemEdit />,
-      },
-      {
-        index: true,
-        element: <ItemList />,
-      },
-      {
-        path: "/items/:id",
-        element: <ItemShow />,
-      },
-    ],
+    element: <ItemList />,
+  },
+  {
+    path: "/items/:id",
+    element: <ItemShow />,
   },
 ];
 ```
 
-The pages and components for this CRUD are located in the `pages` and `components` subfolders of the `src/react` folder.
+The components for this CRUD are located in the `item` subfolders of the `src/react/components` folder.
 
 ```
 src/react
 ├── routes.tsx
-├── components
-|   ├── ItemContext.tsx
-|   ├── ItemDeleteForm.tsx
-│   └── ItemForm.tsx
-└── pages
-    ├── ItemCreate.tsx
-    ├── ItemEdit.tsx
-    ├── ItemList.tsx
-    └── ItemShow.tsx
+└── components
+    └── item
+        ├── index.tsx
+        ├── ItemCreate.tsx
+        ├── ItemDeleteForm.tsx
+        ├── ItemEdit.tsx
+        ├── ItemForm.tsx
+        ├── ItemList.tsx
+        ├── ItemShow.tsx
+        └── useItems.ts
 ```
 
-This is an example of how to do things: you are free to adapt it or organize your pages/components in a completely different way.
+This is an example of how to do things: you are free to adapt it or organize your components in a completely different way.
 
-### Context
+---
 
-The `ItemContext.tsx` file declares a [React context](https://fr.react.dev/learn/passing-data-deeply-with-context).
+💡 To create a new React module from the `item` module, use the clone script:
 
-```tsx
-import { createContext } from "react";
-
-const ItemContext = createContext(null);
+```bash
+npm run make:clone src/react/components/item src/react/components/post Item Post
 ```
 
-This context allows us to build an `ItemProvider` to provide a value to the rest of the application.
+This script duplicates all module files and automatically replaces the `Item` identifiers with `Post`. This gives you a complete React CRUD ready for customization.
+
+### Custom hook
+
+A custom hook is a reusable function that encapsulates logic related to a specific need, such as retrieving or updating data.
+
+The `useItems.ts` file declares a [custom hook](https://react.dev/learn/reusing-logic-with-custom-hooks).
 
 ```tsx
-import { createContext } from "react";
-
-const ItemContext = createContext(null);
-
-export function ItemProvider({ children }) {
-  return (
-    <ItemContext value={/* wait for it */}>
-      {children}
-    </ItemContext>
-  );
-}
-```
-
-To use the value, the file exports a custom hook: this hook is called in the pages and components of the items.
-
-```tsx
-import { createContext, useContext } from "react";
-
-const ItemContext = createContext(null);
-
-// ...
-
-export const useItems = () => {
-  const value = useContext(ItemContext);
-
-  if (value == null) {
-    throw new Error("useItems has to be used within <ItemProvider />");
-  }
-
-  return value;
+const useItems = () => {
+  // do something
 };
+
+export default useItems;
 ```
 
-All that's left is to fill in the provided value. This is where context begins to play its role: retrieving the data.
+This custom hook allows us to encapsulate logic and return a representation of it.
+
+```tsx
+const useItems = () => {
+  // do some logic
+
+  return {
+    // some values resulting from logic
+  };
+};
+
+export default useItems;
+```
+
+All that remains is to fill in the value returned by `useItems`. This is where the custom hook starts to play its role: fetching the data.
 
 ```tsx
 import { cache } from "./utils";
 
-// ...
-
-export function ItemProvider({ children }) {
+const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
-  return (
-    <ItemContext value={{ items }}>
-      {children}
-    </ItemContext>
-  );
-}
+  return {
+    items,
+  };
+};
+
+export default useItems;
 ```
 
-The `cache` utility function allows you to fetch data with caching: this is necessary to avoid an infinite render loop in React's `use` function.
+The `cache` utility function allows you to fetch data with caching: this is necessary to avoid an infinite loop of calls with React's `use` function.
 
-Also, `ItemProvider` provides callback functions to update items: these functions are responsible for explicitly invalidating the cache.
+Also, `useItems` provides callback functions to update items: these functions are responsible for explicitly invalidating the cache.
 
 ```tsx
-import { cache, invalidateCache } from "./utils";
+import { cache, invalidateCache } from "../utils";
 
-// ...
-
-export function ItemProvider({ children }) {
+const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
   const addItem = (partialItem: Omit<Item, "id">) => {
@@ -224,19 +206,20 @@ export function ItemProvider({ children }) {
     invalidateCache("/api/items");
   };
 
-  return (
-    <ItemContext value={{ items, addItem }}>
-      {children}
-    </ItemContext>
-  );
-}
+  return {
+    items,
+    addItem,
+  };
+};
+
+export default useItems;
 ```
 
 See the full code for details:
 
-* [ItemContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/ItemContext.tsx)
+* [useItems.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/useItems.ts)
 
-This way, most of the logic is centralized in `ItemContext.tsx`. The rest of the pages and components perform the minimum display to achieve CRUD functionality and allow navigation between pages.
+This way, most of the logic is centralized in `useItems.ts`. The rest of the components perform the minimum display to perform CRUD functionality and allow navigation between pages.
 
 ### List
 
@@ -249,7 +232,7 @@ Objectives:
 ```tsx
 import { Link } from "react-router";
 
-import { useItems } from "../components/ItemContext";
+import useItems from "./useItems";
 
 function ItemList() {
   const { items } = useItems();
@@ -283,8 +266,8 @@ Objectives:
 ```tsx
 import { Link } from "react-router";
 
-import { useItems } from "../components/ItemContext";
-import ItemDeleteForm from "../components/ItemDeleteForm";
+import ItemDeleteForm from "./ItemDeleteForm";
+import useItems from "./useItems";
 
 function ItemShow() {
   const { item } = useItems();
@@ -305,17 +288,17 @@ function ItemShow() {
 export default ItemShow;
 ```
 
-Note: `ItemProvider` reads the id in the URL and provides the corresponding item via `useItems`.
+Note: `useItems` reads the id in the URL with `useParams` and provides the corresponding item.
 
 ### Delete
 
 Objectives:
 
 * Display the deletion form.
-* Trigger the deletion action upon submission.
-* 
+* Trigger delete action on submission.
+
 ```tsx
-import { useItems } from "./ItemContext";
+import useItems from "./useItems";
 
 function ItemDeleteForm() {
   const { deleteItem } = useItems();
@@ -338,8 +321,8 @@ Objectives for the *Create* page:
 * Create a new "empty" item.
 
 ```tsx
-import { useItems } from "../components/ItemContext";
-import ItemForm from "../components/ItemForm";
+import ItemForm from "./ItemForm";
+import useItems from "./useItems";
 
 function ItemCreate() {
   const { addItem } = useItems();
@@ -361,11 +344,11 @@ export default ItemCreate;
 Objectives for the *Edit* page:
 
 * Display the form.
-* Pass the existing item provided by `ItemProvider`.
+* Pass the existing item provided by `useItems`.
 
 ```tsx
-import { useItems } from "../components/ItemContext";
-import ItemForm from "../components/ItemForm";
+import ItemForm from "./ItemForm";
+import useItems from "./useItems";
 
 function ItemEdit() {
   const { item, editItem } = useItems();
@@ -384,7 +367,7 @@ function ItemEdit() {
 export default ItemEdit;
 ```
 
-The same `ItemForm` component is used for both pages. The props allow you to:
+The same `ItemForm` component is used for both pages. Props allow you to:
 
 * populate it with a new or existing item,
 * choose the action to trigger upon submission.
@@ -425,3 +408,5 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
 
 export default ItemForm;
 ```
+
+This pattern makes the code more reusable: a single component handles input and submission, regardless of the page where it is used.

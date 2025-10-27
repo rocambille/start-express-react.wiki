@@ -2,7 +2,7 @@
 
 StartER est un framework d'applications web à but pédagogique. Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. Sur une base [React](https://react.dev/) / [Express](https://expressjs.com/), StartER s'efforce d'offrir une expérience de développement fluide et didactique tout en permettant des fonctionnalités puissantes.
 
-Que vous soyez novices ou novices avec de l'expérience, nous vous accompagnerons dans vos premiers pas avec StartER.
+Que vous soyez novice ou novice avec de l'expérience, nous vous accompagnerons dans vos premiers pas avec StartER.
 
 ### Pourquoi StartER ?
 
@@ -58,9 +58,9 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
 
 4. Ouvrez le terminal sur votre machine.
 
-5. Changez le répertoire de travail actuel vers l’emplacement où vous souhaitez cloner votre dépôt.
+5. Changez le répertoire de travail actuel vers l'emplacement où vous souhaitez cloner votre dépôt.
 
-6. Tapez `git clone`, puis collez l’URL que vous avez copiée précédemment.
+6. Tapez `git clone`, puis collez l'URL que vous avez copiée précédemment.
 
     ```
     git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
@@ -145,4 +145,4 @@ Maintenant que vous avez créé votre application StartER, vous vous demandez pe
 
 ---
 
-L'aventure StartER peut commencer ! À présent, choisissez votre voie d’apprentissage et plongez dans la création d’applications modernes.
+L'aventure StartER peut commencer ! À présent, choisissez votre voie d'apprentissage et plongez dans la création d'applications modernes.

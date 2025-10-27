@@ -8,7 +8,7 @@ In StartER, we chose to implement **a single server** by attaching a Vite develo
 
 ---
 
-As a bonus, this "one server" allows us to offer Server-Side Rendering (SSR). SSR refers to running an application in Node.js, pre-rendering it to HTML, and finally hydrating it on the client.
+Additionally, this single-server architecture allows us to seamlessly enable server-side rendering (<abbr title="Server-Side Rendering">SSR</abbr>). SSR refers to running an application in Node.js, pre-rendering it to HTML, and finally hydrating it on the client.
 
 The Vite documentation provides a [guide to SSR](https://vite.dev/guide/ssr.html). This page summarizes the steps implemented in StartER and supplements them with elements specific to React Router.
 
@@ -26,6 +26,8 @@ If we isolate the key elements of SSR in StartER, the structure of the source fi
     └── react
         └── routes.tsx    # Entry point for React code, independent of the client/server environment
 ```
+
+This organization clearly separates responsibilities between the client, the server, and the shared routes.
 
 The `index.html` file references `entry-client` and includes a marker where the server-rendered markup is injected:
 
@@ -73,7 +75,7 @@ if (isProduction === false) {
 
 Here, `vite` is an instance of `ViteDevServer`. `vite.middlewares` is an instance of [`Connect`](https://github.com/senchalabs/connect) that can be used as middleware in our Express application.
 
-The next step is to implement the `*` handler (`/(.*)/` as of Express 5) to serve the server-generated HTML:
+The next step is to implement the `*` handler (`/(.*)/` as of Express 5) to serve the server-rendered HTML:
 
 ```typescript
 app.use(/(.*)/, async (req, res, next) => {
@@ -126,7 +128,7 @@ import routes from "./react/routes";
 const { query, dataRoutes } = createStaticHandler(routes);
 ```
 
-The next step is to get the routing context and render.
+The next step is to get the routing context and render. Now let's see how the `render` function combines these elements to produce the HTML sent to the browser.
 
 ```typescript
 import type { Request, Response } from "express";
@@ -259,7 +261,7 @@ The build scripts in `package.json` look like this:
 
 Note the `--ssr` option, which indicates that this is an SSR build, followed by the SSR entry `src/entry-server`.
 
-The rest of the magic happens in `server.ts`, where we implement production-specific logic by checking `process.env.NODE_ENV`.
+The rest of the deployment logic is in `server.ts`, where StartER adapts its behavior according to `process.env.NODE_ENV`.
 
 See the full code for details:
 
