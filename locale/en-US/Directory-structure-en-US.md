@@ -142,7 +142,7 @@ docker compose -f compose.prod.yaml up --build
 
 ### The `index.html` file
 
-The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see StartER's [[One server|one-server-en-us]] explanation for advanced details).
+The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [["one server"|one-server-en-us]] of StartER for advanced details).
 
 Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.com/) by linking the library and adjusting some basic variables.
 
@@ -181,7 +181,7 @@ Refer to the [Pico CSS documentation](https://picocss.com/docs/css-variables) fo
 
 ### The `server.ts` File
 
-The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[One server|one-server-en-us]].
+The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[one server|one-server-en-us]].
 
 ## The `src` Directory
 
