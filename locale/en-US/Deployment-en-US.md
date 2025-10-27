@@ -122,7 +122,7 @@ The `.env` file is automatically read by `npm` scripts and Docker services (`env
 
 [Caddy](https://caddyserver.com/) is a powerful and extensible platform for serving websites, services, and web applications.
 It [automatically manages HTTPS certificates](https://caddyserver.com/docs/automatic-https) and offers a very easy to configure reverse proxy.
-This is the right add-on to finalize the deployment of your StartER application on a server machine.
+This is a right add-on to finalize the deployment of your StartER application on a server machine.
 
 ### Example configuration
 
