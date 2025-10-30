@@ -178,7 +178,7 @@ export default About;
 
 Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "hello, world!" récupéré depuis votre API.
 
-🎉 Si vous voyez le message “hello, world!” dans votre navigateur, votre intégration est réussie.
+🎉 Si vous voyez le message "hello, world!" dans votre navigateur, votre intégration est réussie.
 Vous venez de réaliser une boucle complète entre le client React et le serveur Express !
 
 ## Félicitations !

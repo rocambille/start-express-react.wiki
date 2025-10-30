@@ -26,7 +26,7 @@ La structure par défaut d'une application StartER est un point de départ. Vous
         └── index.d.ts
 ```
 
-Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle “opinionated” : il vous sert à répliquer vos propres structures et bonnes pratiques.
+Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
 
 ## Le répertoire racine
 
