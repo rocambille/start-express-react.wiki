@@ -111,6 +111,7 @@ The variables required for StartER to function are defined in the `.env` file.
 For example:
 
 ```bash
+APP_PORT=5173
 APP_SECRET=my_secret
 MYSQL_ROOT_PASSWORD=123456
 MYSQL_DATABASE=starter
@@ -145,7 +146,7 @@ example.com {
 }
 ```
 
-* `reverse_proxy localhost:5173` redirects all incoming traffic to StartER's Node server (port 5173).
+* `reverse_proxy localhost:5173` redirects all incoming traffic to StartER's Node server (port 5173 by default).
 * `encode zstd gzip` enables HTTP compression on the Caddy side.
 * `log` stores request logs in a local file.
 * HTTPS is configured automatically (no manual certificate management is required).

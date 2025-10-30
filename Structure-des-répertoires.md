@@ -46,6 +46,8 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 | MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
 | MYSQL_DATABASE      | Nom de la base de données de votre application                         |
 
+StartER permet une variable supplémentaire `APP_PORT` pour spécifier le port du serveur (5173 par défaut).
+
 L'image Docker MySQL permet des variables supplémentaires comme `MYSQL_USER`, `MYSQL_PASSWORD`
 ou `MYSQL_RANDOM_ROOT_PASSWORD`. Référez-vous à la [documentation de l'image mysql](https://hub.docker.com/_/mysql) pour plus de détails.
 

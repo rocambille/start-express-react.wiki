@@ -111,6 +111,7 @@ Les variables nécessaires au fonctionnement de StartER sont définies dans le f
 Par exemple :
 
 ```bash
+APP_PORT=5173
 APP_SECRET=my_secret
 MYSQL_ROOT_PASSWORD=123456
 MYSQL_DATABASE=starter
@@ -145,7 +146,7 @@ example.com {
 }
 ```
 
-* `reverse_proxy localhost:5173` redirige tout le trafic entrant vers le serveur Node de StartER (port 5173).
+* `reverse_proxy localhost:5173` redirige tout le trafic entrant vers le serveur Node de StartER (port 5173 par défaut).
 * `encode zstd gzip` active la compression HTTP côté Caddy.
 * `log` stocke les journaux des requêtes dans un fichier local.
 * HTTPS est configuré automatiquement (aucune gestion manuelle de certificat n'est nécessaire).

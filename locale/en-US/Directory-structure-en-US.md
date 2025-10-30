@@ -46,6 +46,8 @@ Here are the required variables that you must fill in with your own values:
 | MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account |
 | MYSQL_DATABASE | Name of your application's database |
 
+StartER allows an additional variable `APP_PORT` to specify server port (5173 by default).
+
 The MySQL Docker image allows additional variables such as `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_RANDOM_ROOT_PASSWORD`. Refer to the [mysql image documentation](https://hub.docker.com/_/mysql) for more details.
 
 Also in your `.env` file, you can add:

@@ -103,6 +103,7 @@ Here are the required variables that you must fill in with your own values:
 
 | Variable | Description |
 |---------------------|------------------------------------------------------------------------|
+| APP_PORT | Server port (5173 by default) |
 | APP_SECRET | Secret key used to generate the signature for authentication |
 | MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account |
 | MYSQL_DATABASE | Name of your application's database |

@@ -103,6 +103,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
+| APP_PORT            | Port serveur (5173 par défaut)                                         |
 | APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
 | MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
 | MYSQL_DATABASE      | Nom de la base de données de votre application                         |
