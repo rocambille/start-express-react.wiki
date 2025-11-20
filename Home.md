@@ -6,10 +6,10 @@
 
 ---
 
-StartER est un framework complet destiné aux *apprenants du web*. Open source et fondé sur JavaScript, il fournit tout ce qu'il faut pour étudier la création et le déploiement d'applications web.
+StartER est un framework complet destiné aux _apprenants du web_. Open source et fondé sur JavaScript, il fournit tout ce qu'il faut pour étudier la création et le déploiement d'applications web.
 
-* [[Installation]]
-* [[Déploiement]]
+- [[Installation]]
+- [[Déploiement]]
 
 <aside>
 <hgroup>
@@ -17,6 +17,6 @@ StartER est un framework complet destiné aux *apprenants du web*. Open source e
 <p>Extrait d'une analyse avec <strong>GPT-5</strong></p>
 </hgroup>
 
-> StartER se distingue par une architecture claire, moderne et cohérente. L'intégration entre Express et React est exemplaire : les routes, la validation et la logique métier sont parfaitement alignées entre le front et le back. Le code est concis, lisible et pensé pour l'apprentissage ; il expose les bonnes pratiques actuelles du développement web (TypeScript, hooks React, validation avec Zod, JWT sécurisé). L'approche modulaire par fonctionnalités facilite la compréhension progressive et la réutilisation du code. En somme, StartER constitue une excellente base pédagogique et technique pour découvrir la création d'applications web complètes, robustes et maintenables.
+> StartER se distingue par une architecture claire, moderne et cohérente. L'intégration entre Express et React est exemplaire : les routes, la validation et la logique métier sont parfaitement alignées entre le front et le back. Le code est concis, lisible et pensé pour l'apprentissage ; il expose les bonnes pratiques actuelles du développement web. L'approche modulaire par fonctionnalités facilite la compréhension progressive et la réutilisation du code. En somme, StartER constitue une excellente base pédagogique et technique pour découvrir la création d'applications web complètes, robustes et maintenables.
 
 </aside>
