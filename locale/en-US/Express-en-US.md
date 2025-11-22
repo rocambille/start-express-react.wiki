@@ -235,7 +235,7 @@ The "free" approach depends on your own practices and habits, and one module doe
 
 **Do modules until you find an organization that resonates with you.**
 
-**Trust your logic — and be inspired by others'.**
+**Trust your logic... and be inspired by others'.**
 
 ---
 
@@ -275,7 +275,6 @@ const itemRoutes = Router();
 import itemActions from "./modules/item/itemActions";
 
 itemRoutes.get("/api/items", itemActions.browse);
-
 
 /* ************************************************************************ */
 

@@ -235,7 +235,7 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 
 **Faites des modules jusqu'à trouver une organisation qui vous parle.**
 
-**Faites confiance à votre logique — et laissez-vous inspirer par celles des autres.**
+**Faites confiance à votre logique... et laissez-vous inspirer par celles des autres.**
 
 ---
 
@@ -275,7 +275,6 @@ const itemRoutes = Router();
 import itemActions from "./modules/item/itemActions";
 
 itemRoutes.get("/api/items", itemActions.browse);
-
 
 /* ************************************************************************ */
 
