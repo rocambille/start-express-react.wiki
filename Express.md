@@ -392,8 +392,8 @@ import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
-const convert: RequestParamHandler = (req, res, next, id) => {
-  const item = itemRepository.read(+id);
+const convert: RequestParamHandler = (req, res, next, itemId) => {
+  const item = itemRepository.read(+itemId);
 
   if (item == null) {
     res.sendStatus(404);
@@ -426,7 +426,7 @@ declare global {
 
 /* ************************************************************************ */
 
-const convert: RequestParamHandler = (req, res, next, id) => {
+const convert: RequestParamHandler = (req, res, next, itemId) => {
   // ...
 };
 
