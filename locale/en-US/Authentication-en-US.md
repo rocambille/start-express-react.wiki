@@ -28,8 +28,8 @@ src/express/modules/auth/
 
 | Method | Route | Main action | Description |
 | ------- | ------------------- | -------------------- | -------------------------------------- |
-| POST | `/api/access-token` | `createAccessToken` | Login (generates JWT and cookie) |
-| DELETE | `/api/access-token` | `destroyAccessToken` | Logout (delete cookie) |
+| POST | `/api/access-tokens` | `createAccessToken` | Login (generates JWT and cookie) |
+| DELETE | `/api/access-tokens` | `destroyAccessToken` | Logout (delete cookie) |
 | GET | `/api/me` | `verifyAccessToken` | Check the JWT |
 
 These routes are mounted in `src/express/modules/auth/authRoutes.ts`.
@@ -107,7 +107,7 @@ See the full code for details:
 ### Login
 
 ```typescript
-fetch("/api/access-token", {
+fetch("/api/access-tokens", {
   method: "post",
   headers: {
     "Content-Type": "application/json",
@@ -129,7 +129,7 @@ The authentication cookie is automatically managed by the browser.
 ### Logout
 
 ```typescript
-fetch("/api/access-token", {
+fetch("/api/access-tokens", {
   method: "delete",
 }).then((response) => {
   if (response.status === 204) {
