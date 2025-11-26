@@ -124,14 +124,14 @@ src/react
 ├── routes.tsx
 └── components
     └── item
+        ├── hooks.ts
         ├── index.tsx
         ├── ItemCreate.tsx
         ├── ItemDeleteForm.tsx
         ├── ItemEdit.tsx
         ├── ItemForm.tsx
         ├── ItemList.tsx
-        ├── ItemShow.tsx
-        └── useItems.ts
+        └── ItemShow.tsx
 ```
 
 C'est une manière de faire proposée en exemple : vous êtes libres de l'adapter ou d'organiser vos composants d'une manière complètement différente.
@@ -150,28 +150,24 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 Un hook personnalisé est une fonction réutilisable qui encapsule de la logique liée à un besoin spécifique, comme la récupération ou la mise à jour de données.
 
-Le fichier `useItems.ts` déclare un [hook personnalisé](https://fr.react.dev/learn/reusing-logic-with-custom-hooks).
+Le fichier `hooks.ts` déclare un [hook personnalisé](https://fr.react.dev/learn/reusing-logic-with-custom-hooks) : `useItems`.
 
 ```tsx
-const useItems = () => {
+export const useItems = () => {
   // do something
 };
-
-export default useItems;
 ```
 
 Ce hook personnalisé nous permet d'encapsuler une logique et d'en retourner une représentation.
 
 ```tsx
-const useItems = () => {
+export const useItems = () => {
   // do some logic
 
   return {
     // some values resulting from logic
   };
 };
-
-export default useItems;
 ```
 
 Reste à remplir la valeur retournée par `useItems`. C'est là que le hook personnalisé commence à jouer son rôle : récupérer les données.
@@ -179,15 +175,13 @@ Reste à remplir la valeur retournée par `useItems`. C'est là que le hook pers
 ```tsx
 import { cache } from "./utils";
 
-const useItems = () => {
+export const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
   return {
     items,
   };
 };
-
-export default useItems;
 ```
 
 La fonction utilitaire `cache` permet de fetcher les données avec une mise en cache : c'est nécessaire pour éviter une boucle infinie d'appels avec la fonction `use` de React.
@@ -197,7 +191,7 @@ La fonction utilitaire `cache` permet de fetcher les données avec une mise en c
 ```tsx
 import { cache, invalidateCache } from "../utils";
 
-const useItems = () => {
+export const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
   const addItem = (partialItem: Omit<Item, "id">) => {
@@ -211,15 +205,13 @@ const useItems = () => {
     addItem,
   };
 };
-
-export default useItems;
 ```
 
 Voir le code complet pour les détails :
 
-* [useItems.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/useItems.ts)
+* [hooks.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts)
 
-De cette façon, l'essentiel de la logique est centralisé dans `useItems.ts`. Le reste des composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
+De cette façon, l'essentiel de la logique est centralisé dans `useItems`. Le reste des composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
 
 ### List
 
@@ -232,7 +224,7 @@ Objectifs :
 ```tsx
 import { Link } from "react-router";
 
-import useItems from "./useItems";
+import { useItems } from "./hooks";
 
 function ItemList() {
   const { items } = useItems();
@@ -266,8 +258,8 @@ Objectifs :
 ```tsx
 import { Link } from "react-router";
 
+import { useItems } from "./hooks";
 import ItemDeleteForm from "./ItemDeleteForm";
-import useItems from "./useItems";
 
 function ItemShow() {
   const { item } = useItems();
@@ -298,7 +290,7 @@ Objectifs :
 * Déclencher l'action de suppression à la soumission.
 
 ```tsx
-import useItems from "./useItems";
+import { useItems } from "./hooks";
 
 function ItemDeleteForm() {
   const { deleteItem } = useItems();
@@ -321,8 +313,8 @@ Objectifs pour la page *Create* :
 * Créer un nouvel item "vide".
 
 ```tsx
+import { useItems } from "./hooks";
 import ItemForm from "./ItemForm";
-import useItems from "./useItems";
 
 function ItemCreate() {
   const { addItem } = useItems();
@@ -347,8 +339,8 @@ Objectifs pour la page *Edit* :
 * Passer l'item existant fourni par `useItems`.
 
 ```tsx
+import { useItems } from "./hooks";
 import ItemForm from "./ItemForm";
-import useItems from "./useItems";
 
 function ItemEdit() {
   const { item, editItem } = useItems();

@@ -124,14 +124,14 @@ src/react
 ├── routes.tsx
 └── components
     └── item
+        ├── hooks.ts
         ├── index.tsx
         ├── ItemCreate.tsx
         ├── ItemDeleteForm.tsx
         ├── ItemEdit.tsx
         ├── ItemForm.tsx
         ├── ItemList.tsx
-        ├── ItemShow.tsx
-        └── useItems.ts
+        └── ItemShow.tsx
 ```
 
 This is an example of how to do things: you are free to adapt it or organize your components in a completely different way.
@@ -150,28 +150,24 @@ This script duplicates all module files and automatically replaces the `Item` id
 
 A custom hook is a reusable function that encapsulates logic related to a specific need, such as retrieving or updating data.
 
-The `useItems.ts` file declares a [custom hook](https://react.dev/learn/reusing-logic-with-custom-hooks).
+The `hooks.ts` file declares a [custom hook](https://react.dev/learn/reusing-logic-with-custom-hooks): `useItems`.
 
 ```tsx
-const useItems = () => {
+export const useItems = () => {
   // do something
 };
-
-export default useItems;
 ```
 
 This custom hook allows us to encapsulate logic and return a representation of it.
 
 ```tsx
-const useItems = () => {
+export const useItems = () => {
   // do some logic
 
   return {
     // some values resulting from logic
   };
 };
-
-export default useItems;
 ```
 
 All that remains is to fill in the value returned by `useItems`. This is where the custom hook starts to play its role: fetching the data.
@@ -179,15 +175,13 @@ All that remains is to fill in the value returned by `useItems`. This is where t
 ```tsx
 import { cache } from "./utils";
 
-const useItems = () => {
+export const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
   return {
     items,
   };
 };
-
-export default useItems;
 ```
 
 The `cache` utility function allows you to fetch data with caching: this is necessary to avoid an infinite loop of calls with React's `use` function.
@@ -197,7 +191,7 @@ Also, `useItems` provides callback functions to update items: these functions ar
 ```tsx
 import { cache, invalidateCache } from "../utils";
 
-const useItems = () => {
+export const useItems = () => {
   const items = use(cache("/api/items")) as Item[];
 
   const addItem = (partialItem: Omit<Item, "id">) => {
@@ -211,15 +205,13 @@ const useItems = () => {
     addItem,
   };
 };
-
-export default useItems;
 ```
 
 See the full code for details:
 
-* [useItems.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/useItems.ts)
+* [hooks.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts)
 
-This way, most of the logic is centralized in `useItems.ts`. The rest of the components perform the minimum display to perform CRUD functionality and allow navigation between pages.
+This way, most of the logic is centralized in `useItems`. The rest of the components perform the minimum display to perform CRUD functionality and allow navigation between pages.
 
 ### List
 
@@ -232,7 +224,7 @@ Objectives:
 ```tsx
 import { Link } from "react-router";
 
-import useItems from "./useItems";
+import { useItems } from "./hooks";
 
 function ItemList() {
   const { items } = useItems();
@@ -266,8 +258,8 @@ Objectives:
 ```tsx
 import { Link } from "react-router";
 
+import { useItems } from "./hooks";
 import ItemDeleteForm from "./ItemDeleteForm";
-import useItems from "./useItems";
 
 function ItemShow() {
   const { item } = useItems();
@@ -298,7 +290,7 @@ Objectives:
 * Trigger delete action on submission.
 
 ```tsx
-import useItems from "./useItems";
+import { useItems } from "./hooks";
 
 function ItemDeleteForm() {
   const { deleteItem } = useItems();
@@ -321,8 +313,8 @@ Objectives for the *Create* page:
 * Create a new "empty" item.
 
 ```tsx
+import { useItems } from "./hooks";
 import ItemForm from "./ItemForm";
-import useItems from "./useItems";
 
 function ItemCreate() {
   const { addItem } = useItems();
@@ -347,8 +339,8 @@ Objectives for the *Edit* page:
 * Pass the existing item provided by `useItems`.
 
 ```tsx
+import { useItems } from "./hooks";
 import ItemForm from "./ItemForm";
-import useItems from "./useItems";
 
 function ItemEdit() {
   const { item, editItem } = useItems();

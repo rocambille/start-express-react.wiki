@@ -28,7 +28,7 @@ type UserWithPassword = User & {
 
 Les types définis ici sont automatiquement disponibles dans tout le code, sans import.
 
-Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/useItems.ts` :
+Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/hooks.ts` :
 
 ```typescript
 const items = use(cache("/api/items")) as Item[];
