@@ -176,7 +176,7 @@ Reste à remplir la valeur retournée par `useItems`. C'est là que le hook pers
 import { cache } from "./utils";
 
 export const useItems = () => {
-  const items = use(cache("/api/items")) as Item[];
+  const items = use<Item[]>(cache("/api/items"));
 
   return {
     items,
@@ -192,7 +192,7 @@ La fonction utilitaire `cache` permet de fetcher les données avec une mise en c
 import { cache, invalidateCache } from "../utils";
 
 export const useItems = () => {
-  const items = use(cache("/api/items")) as Item[];
+  const items = use<Item[]>(cache("/api/items"));
 
   const addItem = (partialItem: Omit<Item, "id">) => {
     // ...
@@ -378,7 +378,9 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
   return (
     <form
       action={(formData) => {
-        const title = formData.get("title") as string;
+        const title = formData.get("title")?.toString() ?? "";
+
+        // Data should be validated here
 
         action({ title });
       }}

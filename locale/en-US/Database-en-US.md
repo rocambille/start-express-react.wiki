@@ -201,13 +201,19 @@ class ItemRepository {
   }
 
   // The Rs of CRUD - Read operations
-  async read(id: number) {
+  async read(byId: number): Promise<Item | null> {
     const [rows] = await databaseClient.query<Rows>(
-      "select * from item where id = ? and deleted_at is null",
-      [id],
+      "select id, title, user_id from item where id = ? and deleted_at is null",
+      [byId],
     );
 
-    return rows[0] as Item | null;
+    if (rows[0] == null) {
+      return null;
+    }
+
+    const { id, title, user_id } = rows[0];
+
+    return { id, title, user_id };
   }
 
   // ...

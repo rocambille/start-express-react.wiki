@@ -176,7 +176,7 @@ All that remains is to fill in the value returned by `useItems`. This is where t
 import { cache } from "./utils";
 
 export const useItems = () => {
-  const items = use(cache("/api/items")) as Item[];
+  const items = use<Item[]>(cache("/api/items"));
 
   return {
     items,
@@ -192,7 +192,7 @@ Also, `useItems` provides callback functions to update items: these functions ar
 import { cache, invalidateCache } from "../utils";
 
 export const useItems = () => {
-  const items = use(cache("/api/items")) as Item[];
+  const items = use<Item[]>(cache("/api/items"));
 
   const addItem = (partialItem: Omit<Item, "id">) => {
     // ...
@@ -378,7 +378,9 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
   return (
     <form
       action={(formData) => {
-        const title = formData.get("title") as string;
+        const title = formData.get("title")?.toString() ?? "";
+
+        // Data should be validated here
 
         action({ title });
       }}

@@ -77,10 +77,7 @@ The `verifyAccessToken` middleware:
 ```typescript
 const token = req.cookies.auth;
 
-req.auth = jwt.verify(
-  token,
-  process.env.APP_SECRET as string,
-) as JwtPayload;
+req.auth = jwt.verify(token, appSecret);
 
 next();
 ```

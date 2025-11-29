@@ -31,7 +31,7 @@ Les types définis ici sont automatiquement disponibles dans tout le code, sans 
 Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/hooks.ts` :
 
 ```typescript
-const items = use(cache("/api/items")) as Item[];
+const items = use<Item[]>(cache("/api/items"));
 ```
 
 Ici, `Item[]` indique que la variable `items` contient un tableau d'objets conformes au type `Item`.
@@ -42,7 +42,7 @@ De même, dans les modules Express, ces types sont utilisés pour garantir la co
 async readAll() {
   // ...
 
-  return rows as Item[];
+  return rows.map<Item>(({ id, title, user_id }) => ({ id, title, user_id }));
 }
 ```
 
