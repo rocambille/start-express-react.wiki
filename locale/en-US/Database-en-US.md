@@ -95,7 +95,9 @@ createServer().then((server) => {
 // ...
 ```
 
-## Database schema
+## Build the database
+
+### Schema
 
 The database schema is defined in the `src/database/schema.sql` file.
 
@@ -120,7 +122,29 @@ create table item (
   user_id int unsigned not null,
   foreign key(user_id) references user(id) on delete cascade
 );
+```
 
+This schema defines two tables (`user` and `item`) with their relationships.
+
+The file is automatically executed when the MySQL container is first started. After the first startup, you can reload the schema with the following command:
+
+```bash
+docker compose run --build --rm server npm run database:sync
+```
+
+This command is useful during development to easily reset your database to a clean state.
+
+**Warning:** The `database:sync` script deletes the existing database and creates a new one.
+
+Another solution is to import the schema from the Adminer interface provided as a service in StartER.
+
+### Seeder
+
+The database content can be defined in the file `src/database/seeder.sql`.
+
+Here is an example of a minimal seeder provided with StartER:
+
+```sql
 insert into user(id, email, password)
 values
   (1, "jdoe@mail.com", "$argon2id$v=19$m=19456,t=2,p=1$M6cNKyAnMbdydp1xs6voqA$BNdO1lV91bQBqzOpvkROZJKbSHqEW5PzFAp5C/bgvwY");
@@ -131,19 +155,17 @@ values
   (2, "Doodads", 1);
 ```
 
-This schema defines two tables (`user` and `item`) with their relationships and some example records.
+This seeder inserts some example records into the tables `user` and `item`.
 
-The file is automatically executed when the MySQL container is first started. After the first startup, you can reload the schema with the following command:
+You can use the seeder when synchronizing with the schema by adding the `--use-seeder` option to the command:
 
 ```bash
-docker compose run --build --rm server npm run database:sync
+docker compose run --build --rm server npm run database:sync -- --use-seeder
 ```
 
-This command is useful during development to easily reset your database to a clean state.
+**Warning:** The `database:sync` script deletes the existing database and creates a new one.
 
-**Warning:** The `database:sync` script deletes the existing database and creates a new one that is up-to-date with the contents of the `src/database/schema.sql` file.
-
-Another solution is to import the schema from the Adminer interface provided as a service in StartER.
+As with the schema, another solution is to import the seeder from the Adminer interface provided as a service in StartER.
 
 ### Adminer
 
@@ -158,7 +180,7 @@ StartER includes [Adminer](https://www.adminer.org/), a lightweight web interfac
    - Password: (value of `MYSQL_ROOT_PASSWORD` in your `.env` file)
    - Database: (value of `MYSQL_DATABASE` in your `.env` file)
 
-To import the schema, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=)), and import the `src/database/schema.sql` file.
+To import the schema or the seeder, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=)), and import the file ( `src/database/schema.sql` or  `src/database/seeder.sql`).
 
 ### Best practices
 

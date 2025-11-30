@@ -95,7 +95,9 @@ createServer().then((server) => {
 // ...
 ```
 
-## Schéma de base de données
+## Construire la base de données
+
+### Schéma
 
 Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`.
 
@@ -120,7 +122,29 @@ create table item (
   user_id int unsigned not null,
   foreign key(user_id) references user(id) on delete cascade
 );
+```
 
+Ce schéma définit deux tables (`user` et `item`) avec leurs relations.
+
+le fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
+
+```bash
+docker compose run --build --rm server npm run database:sync
+```
+
+Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre.
+
+**Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle.
+
+Une autre solution est d'importer le schéma depuis l'interface du service Adminer fourni dans StartER.
+
+### Seeder
+
+Le contenu de la base de données peut être défini dans le fichier `src/database/seeder.sql`.
+
+Voici un exemple de "seeder" minimal fourni avec StartER :
+
+```sql
 insert into user(id, email, password)
 values
   (1, "jdoe@mail.com", "$argon2id$v=19$m=19456,t=2,p=1$M6cNKyAnMbdydp1xs6voqA$BNdO1lV91bQBqzOpvkROZJKbSHqEW5PzFAp5C/bgvwY");
@@ -131,19 +155,17 @@ values
   (2, "Doodads", 1);
 ```
 
-Ce schéma définit deux tables (`user` et `item`) avec leurs relations et quelques enregistrements d'exemple.
+Ce seeder insère quelques enregistrements d'exemple dans les tables `user` et `item`.
 
-le fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
+Vous pouvez utiliser le seeder lors de la synchronisation avec le schéma en ajoutant l'option `--use-seeder` à la commande :
 
 ```bash
-docker compose run --build --rm server npm run database:sync
+docker compose run --build --rm server npm run database:sync -- --use-seeder
 ```
 
-Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre.
+**Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle.
 
-**Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle à jour par rapport au contenu du fichier `src/database/schema.sql`.
-
-Une autre solution est d'importer le schéma depuis l'interface du service Adminer fourni dans StartER.
+Comme pour le schéma, une autre solution est d'importer le seeder depuis l'interface du service Adminer fourni dans StartER.
 
 ### Adminer
 
@@ -158,7 +180,7 @@ StartER inclut [Adminer](https://www.adminer.org/), une interface web légère p
    - Mot de passe : (valeur de `MYSQL_ROOT_PASSWORD` dans votre fichier `.env`)
    - Base de données : (valeur de `MYSQL_DATABASE` dans votre fichier `.env`)
 
-Pour importer le schéma, cliquez sur "Importer", ou utilisez ce [lien direct](http://localhost:8080/?server=database&username=root&db=starter&import=)), et importez le fichier `src/database/schema.sql`.
+Pour importer le schéma ou le seeder, cliquez sur "Importer", ou utilisez ce [lien direct](http://localhost:8080/?server=database&username=root&db=starter&import=)), et importez le fichier (`src/database/schema.sql` ou `src/database/seeder.sql`).
 
 ### Bonnes pratiques
 
