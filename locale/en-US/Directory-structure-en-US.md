@@ -1,5 +1,3 @@
-## Introduction
-
 The default structure of a StartER application is a starting point. You are free to organize your application however you like. StartER imposes no constraints on the location of an element, as long as you adapt the code to your organization: you have control!
 
 ```
