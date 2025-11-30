@@ -31,6 +31,6 @@
 
 &emsp;[[Authentication|authentication-en-US]]
 
-&emsp;[[Testing-en-US|testing-en-US]]
+&emsp;[[Testing|testing-en-US]]
 
 &emsp;[[Deployment|deployment-en-US]]
