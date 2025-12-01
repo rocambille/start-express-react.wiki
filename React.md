@@ -280,7 +280,8 @@ function ItemShow() {
 export default ItemShow;
 ```
 
-Note : `useItems` lit l'id dans l'URL avec `useParams` et fournit l'item correspondant.
+> [!NOTE]
+> `useItems` lit l'id dans l'URL avec `useParams` et fournit l'item correspondant.
 
 ### Delete
 

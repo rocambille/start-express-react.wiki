@@ -211,6 +211,17 @@ router.use(itemRoutes);
 // ...
 ```
 
+> [!TIP]  
+> Le fichier `src/express/routes.ts` propose une fonction utilitaire `importAndUse` pour importer et utiliser des routes en un appel.
+> ```typescript
+> const importAndUse = async (path: string) =>
+>   router.use((await import(path)).default);
+> 
+> // ...
+> 
+> await importAndUse("./modules/item/itemRoutes");
+> ```
+
 À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
 
 ```
