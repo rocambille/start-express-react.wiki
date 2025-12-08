@@ -134,7 +134,7 @@ Responses to an API request can be:
 
 For all other requests (those not targeting `/api`), StartER uses React in Server-Side Rendering (SSR) mode to generate the initial HTML of the pages.
 
-### SSR Process
+### SSR process
 
 The process takes place in 4 steps in `entry-server.tsx`:
 

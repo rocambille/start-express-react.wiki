@@ -1,4 +1,4 @@
-Cette section décrit l'organisation, les objectifs et les bonnes pratiques relatives aux tests du framework. L'approche adoptée vise à fournir un environnement reproductible, rapide et isolé, permettant de tester à la fois l'API Express et les composants React.
+Cette section décrit l'organisation, les objectifs et les bonnes pratiques relatives aux tests dans StartER. L'approche adoptée vise à fournir un environnement reproductible, rapide et isolé, permettant de tester à la fois l'API Express et les composants React.
 
 L'ensemble est basé sur **Vitest**, **supertest**, et **React Testing Library**.
 
@@ -85,7 +85,7 @@ app.use(routes);
 
 const api = supertest(app);
 
-const response = await api.get("/api/items");
+const response = await api.get("/api");
 ```
 
 Les actions, validateurs et middleware sont donc testés de manière intégrée, tout en restant indépendants d'une base de données externe.

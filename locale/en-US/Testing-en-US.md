@@ -14,7 +14,7 @@ Testing serves several purposes:
 
 The goal is not to achieve maximum coverage, but to cover the critical points: authentication, resource access, input validation, and state consistency.
 
-## Test Organization
+## Test organization
 
 Tests are grouped in the `tests/` folder according to three categories:
 
@@ -24,7 +24,7 @@ Tests are grouped in the `tests/` folder according to three categories:
 
 Each group uses its own tools and mocking strategies, while maintaining a common philosophy: executing the complete business logic while controlling the external environment (database, network calls, authentication).
 
-## Installation Tests
+## Installation tests
 
 The tests in the `tests/setup/` folder validate the proper functioning of the minimal environment:
 
@@ -48,7 +48,7 @@ describe("Database connection", () => {
 });
 ```
 
-## API Tests
+## API tests
 
 API tests are organized by module (`auth`, `items`...) and use a full Express environment, but with a completely mocked database.
 
@@ -74,7 +74,7 @@ vi.spyOn(jwt, "verify").mockImplementation(
 
 This allows you to test authorization rules. For example: a user can only modify their own resources.
 
-### HTTP Calls with Supertest
+### HTTP calls with supertest
 
 API tests use a real Express server set up in an isolated environment with [supertest](https://www.npmjs.com/package/supertest):
 
@@ -85,7 +85,7 @@ app.use(routes);
 
 const api = supertest(app);
 
-const response = await api.get("/api/items");
+const response = await api.get("/api");
 ```
 
 Actions, validators, and middleware are therefore tested in an integrated manner, while remaining independent of an external database.
@@ -122,7 +122,7 @@ Using `vi.fn()` on methods allows you to check their calls:
 expect(auth.login).toHaveBeenCalledWith(...);
 ```
 
-### Component Assembly Testing
+### Component mount testing
 
 The tests primarily verify that the components are assembled correctly and that they perform as expected.
 
@@ -146,7 +146,7 @@ To learn more about:
 
 * Simulation of interactions, such as button clicks for example, see the [introduction on `user-event`](https://testing-library.com/docs/user-event/intro).
 
-## Best Practices
+## Best practices
 
 A few principles guide the writing of tests:
 
