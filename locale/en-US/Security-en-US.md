@@ -18,7 +18,10 @@ StartER uses additional protection, especially for mutative requests (POST, PUT,
 
 > [!TIP]
 > The pattern is particularly well explained in the [FAQ of the `csrf-csrf` package](https://github.com/Psifi-Solutions/csrf-csrf/blob/main/FAQ.md), along with other answers regarding CSRF attacks, the necessity of implementing protections, etc.
-> The pattern is also mentioned, among other places, in the [Symfony documentation](https://symfony.com/doc/current/security/csrf.html#generating-csrf-token-using-javascript). To learn more about this topic, we recommend reading [the OWASP documentation](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+>
+> The pattern is also mentioned, among other places, in the [Symfony documentation](https://symfony.com/doc/current/security/csrf.html#generating-csrf-token-using-javascript).
+>
+> To go deeper, we recommend reading [the OWASP documentation](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ### Client-side token generation
 

@@ -17,7 +17,10 @@ StartER utilise une protection additionnelle, notamment pour les requêtes mutat
 
 > [!TIP]  
 > Le pattern est particulièrement bien expliqué dans [la FAQ du package `csrf-csrf`](https://github.com/Psifi-Solutions/csrf-csrf/blob/main/FAQ.md), avec d'autres éléments de réponse sur les attaques CSRF, la nécessité ou non de mettre en place des protections...
-> Le pattern est également mentionné entre autres dans [la documentation de Symfony](https://symfony.com/doc/current/security/csrf.html#generating-csrf-token-using-javascript). Pour compléter sur le sujet, nous vous recommandons de lire [la documentation de l'OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+>
+> Le pattern est également mentionné entre autres dans [la documentation de Symfony](https://symfony.com/doc/current/security/csrf.html#generating-csrf-token-using-javascript).
+>
+> Pour compléter sur le sujet, nous vous recommandons de lire [la documentation de l'OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ### Génération d'un jeton côté client
 
