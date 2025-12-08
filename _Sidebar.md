@@ -31,7 +31,7 @@
 
 &emsp;[[Authentification]]
 
-&emsp;[[Security-en-US]]
+&emsp;[[Sécurité]]
 
 &emsp;[[Tests]]
 
