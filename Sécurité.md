@@ -26,7 +26,7 @@ StartER utilise une protection additionnelle, notamment pour les requêtes mutat
 
 Le front génère un jeton CSRF par l'utilitaire `csrfToken()` dans [`src/react/components/utils`](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.ts) :
 
-* le jeton est stocké dans un cookie `x-csrf-token`,
+* le jeton est stocké dans un cookie `__Host-x-csrf-token` (voir la [documentation de l'OWASP sur le préfixe `__Host-`](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-cookies-with-host-prefixes-to-identify-origins)),
 * il expirera au bout de **30 secondes**,
 * mais chaque utilisation **prolonge son expiration**, reproduisant le comportement d'un cookie de session côté client,
 * aucun stockage serveur n'est nécessaire.
@@ -44,9 +44,9 @@ X-CSRF-Token: <token>
 Le serveur :
 
 1. intercepte les requêtes POST/PUT/PATCH/DELETE,
-2. lit le cookie `x-csrf-token`,
+2. lit le cookie `__Host-x-csrf-token`,
 3. compare avec l'en-tête `x-csrf-token`,
-4. répond avec le statut **403** en cas d'absence du header ou d'incohérence entre le header et le cookie.
+4. répond avec le statut `401` en cas d'absence du header ou d'incohérence entre le header et le cookie.
 
 Le serveur reste entièrement stateless : il compare simplement deux valeurs transmises par le client, sans maintenir de session ni stocker de token côté back.
 
@@ -82,15 +82,16 @@ StartER n'impose pas de CSP par défaut, mais la structure en front + API s'y pr
 
 StartER utilise deux cookies principaux :
 
-* `auth` : jeton JWT signé, portant l'identité utilisateur
-* `x-csrf-token` : jeton CSRF éphémère renouvelé côté client
+* `__Host-auth` : jeton JWT signé, portant l'identité utilisateur
+* `__Host-x-csrf-token` : jeton CSRF éphémère renouvelé côté client
 
 Les deux sont :
 
 * en `SameSite=strict`
 * en `Path=/`
+* préfixés avec `__Host-` (voir la [documentation de l'OWASP sur les préfixes de cookies](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-cookies-with-host-prefixes-to-identify-origins))
 
-Le cookie `auth` est en `HttpOnly`, ce qui le rend innaccessible par du code JS côté client. Ce n'est pas le cas pour le token CSRF qui est écrit côté client.
+Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend innaccessible par du code JS côté client. Ce n'est pas le cas pour le token CSRF qui est écrit côté client.
 
 ### Jeton d'accès (JWT)
 
@@ -138,7 +139,9 @@ Le serveur de production (Caddy, Nginx ou autre) est l'endroit adapté pour ces 
 
 Les erreurs renvoyées par le back sont volontairement sobres :
 
-* `403` pour les problèmes d'accès,
+* `400` pour les requêtes mal formées,
+* `401` pour les problèmes d'authentification,
+* `403` pour les problèmes d'autorisation,
 * `500` pour les erreurs non gérées côté serveur,
 * pas de message détaillé exposant la nature de la défaillance (token manquant, signature invalide, cookie expiré...).
 
@@ -148,11 +151,11 @@ Le front affiche ensuite des messages clairs pour l'utilisateur sans révéler d
 
 ### Journalisation
 
-Il est recommandé de logger côté serveur :
+Il est recommandé de logger côté serveur les erreurs `401`/`403`, ce qui inclut :
 
-* les accès interdits (`403`),
+* les échecs d'authentification,
 * les tentatives d'accès non authentifiées,
-* les échecs d'authentification.
+* les accès interdits.
 
 ### Surveillance des mutations
 

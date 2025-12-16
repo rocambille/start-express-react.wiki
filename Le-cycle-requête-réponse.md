@@ -128,7 +128,7 @@ Les réponses à une requête d'API peuvent être :
 
 * Des objets JSON (pour les requêtes GET et POST)
 * Des codes de statut HTTP (pour les requêtes PUT et DELETE)
-* Des codes d'erreur (400, 403, 404...)
+* Des codes d'erreur (400, 401, 403, 404...)
 
 ## Traitement des requêtes de pages
 

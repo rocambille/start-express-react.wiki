@@ -72,7 +72,7 @@ Le middleware `verifyAccessToken` :
 1. Lit le cookie `auth`
 2. Vérifie la validité du JWT
 3. Ajoute le payload décodé à `req.auth`
-4. Rejette la requête (`403`) si le token est invalide
+4. Rejette la requête (`401`) si le token est invalide
 
 ```typescript
 const token = req.cookies.auth;
@@ -222,7 +222,7 @@ Grâce à cet effet, la connexion persiste entre les rechargements de page sans 
 1. Lors de la connexion ou de l'inscription, le serveur crée un cookie `auth` contenant un token JWT signé.
 2. Ce cookie est envoyé automatiquement par le navigateur à chaque requête.
 3. Au montage de l'application React, le `AuthContext` appelle `/api/me` pour restaurer l'utilisateur courant à partir du token.
-4. Si le token a expiré ou est invalide, la requête renvoie `403`, et `user` reste `null`.
+4. Si le token a expiré ou est invalide, la requête renvoie `401`, et `user` reste `null`.
 
 Cette persistance de session rend l'expérience utilisateur fluide tout en maintenant un haut niveau de sécurité.
 Le navigateur conserve le cookie, le serveur en vérifie la validité, et React restaure automatiquement l'état d'authentification au démarrage de l'application.

@@ -128,7 +128,7 @@ Responses to an API request can be:
 
 * JSON objects (for GET and POST requests)
 * HTTP status codes (for PUT and DELETE requests)
-* Error codes (400, 403, 404, etc.)
+* Error codes (400, 401, 403, 404, etc.)
 
 ## Page request processing
 
