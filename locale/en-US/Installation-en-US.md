@@ -95,18 +95,22 @@ Depending on the application's runtime environment, you may find it useful to ha
 
 To achieve this, StartER uses a `.env` file to separate environment variables from the code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines the current environment variables. After installing StartER, copy this `.env.sample` file under the name `.env`.
 
-```
+```bash
 cp .env.sample .env
 ```
 
 Here are the required variables that you must fill in with your own values:
 
-| Variable | Description |
+| Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
-| APP_PORT | Server port (5173 by default) |
-| APP_SECRET | Secret key used to generate the signature for authentication |
-| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account |
-| MYSQL_DATABASE | Name of your application's database |
+| APP_SECRET          | Secret key used to generate the signature for authentication           |
+| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account                          |
+| MYSQL_DATABASE      | Name of your application's database                                    |
+
+> [!TIP]
+> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). You don't need to modify it unless port 5173 is already in use.
+
+For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
 ---
 

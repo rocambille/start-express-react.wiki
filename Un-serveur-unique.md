@@ -16,7 +16,7 @@ La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ss
 
 Si nous isolons les éléments clés du SSR dans StartER, la structure des fichiers source est la suivante :
 
-```
+```text
 .
 ├── index.html
 ├── server.ts             # Serveur d'application principal

@@ -26,13 +26,35 @@ src/express/modules/auth/
 
 ### Main Endpoints
 
-| Method | Route | Main action | Description |
-| ------- | ------------------- | -------------------- | -------------------------------------- |
-| POST | `/api/access-tokens` | `createAccessToken` | Login (generates JWT and cookie) |
-| DELETE | `/api/access-tokens` | `destroyAccessToken` | Logout (delete cookie) |
-| GET | `/api/me` | `verifyAccessToken` | Check the JWT |
+| Method | Route               | Main action                | Description                               |
+| ------- | ------------------- | -------------------------- | ----------------------------------------- |
+| POST    | `/api/users`        | `createUserAndAccessToken` | Registration (creates user and cookie)    |
+| POST    | `/api/access-tokens`| `createAccessToken`        | Login (generates JWT and cookie)          |
+| DELETE  | `/api/access-tokens`| `destroyAccessToken`       | Logout (deletes the cookie)               |
+| GET     | `/api/me`           | `verifyAccessToken`        | Checks the JWT                            |
 
-These routes are mounted in `src/express/modules/auth/authRoutes.ts`.
+These routes are mounted in `src/express/modules/auth/authRoutes.ts` and `src/express/modules/user/userRoutes.ts`.
+
+### Registration (`createUserAndAccessToken`)
+
+Registration creates a new user and automatically logs them in with a single request.
+
+The `POST /api/users` route is defined in `src/express/modules/user/userRoutes.ts` and goes through three steps:
+
+1. **Validation** (`userValidator.validate`): checks the email, password and confirmation via [Zod](https://zod.dev/)
+2. **Hashing** (`authActions.hashPassword`): secures the password with Argon2id
+3. **Creation** (`authActions.createUserAndAccessToken`): inserts the user in the database and generates a `__Host-auth` cookie
+
+```typescript
+router.post(
+  "/api/users",
+  userValidator.validate,
+  authActions.hashPassword,
+  authActions.createUserAndAccessToken,
+);
+```
+
+On success, the server responds with a `201` status and the authentication cookie is automatically set.
 
 ### Creating the token (`createAccessToken`)
 
@@ -50,17 +72,20 @@ const cookieOptions: CookieOptions = {
   sameSite: "strict",
 };
 
-res.cookie("auth", token, cookieOptions);
+res.cookie("__Host-auth", token, cookieOptions);
 ```
 
-This makes the cookie inaccessible to client JavaScript, preventing XSS attacks.
+> [!NOTE]
+> The `__Host-` prefix is a security convention that forces the browser to send the cookie only over HTTPS, with `Path=/`, and without a `Domain` attribute. This prevents a compromised subdomain from manipulating the cookie. More details on the [[Security|security-en-US]] page.
+
+The cookie is thus inaccessible to client JavaScript, preventing XSS attacks.
 
 ### Logout (`destroyAccessToken`)
 
 The server simply deletes the cookie:
 
 ```typescript
-res.clearCookie("auth", cookieOptions);
+res.clearCookie("__Host-auth", cookieOptions);
 res.sendStatus(204);
 ```
 
@@ -69,13 +94,13 @@ res.sendStatus(204);
 Some routes require a logged-in user.
 The `verifyAccessToken` middleware:
 
-1. Reads the `auth` cookie
+1. Reads the `__Host-auth` cookie
 2. Checks the validity of the JWT
 3. Adds the decoded payload to `req.auth`
 4. Rejects the request (`401`) if the token is invalid
 
 ```typescript
-const token = req.cookies.auth;
+const token = req.cookies["__Host-auth"];
 
 req.auth = jwt.verify(token, appSecret);
 
@@ -175,7 +200,7 @@ To solve this problem, StartER integrates a `/api/me` endpoint and automatic loa
 ### `/api/me` endpoint on the Express side
 
 The `/api/me` endpoint is used to retrieve the information of the currently authenticated user.
-It relies on the presence of the `auth` cookie, verified and decoded by the `verifyAccessToken` middleware.
+It relies on the presence of the `__Host-auth` cookie, verified and decoded by the `verifyAccessToken` middleware.
 
 In `src/express/modules/auth/authRoutes.ts`:
 
@@ -219,7 +244,7 @@ This effect allows the login to persist across page reloads without requiring re
 
 ### Summary
 
-1. When you log in or register, the server creates an `auth` cookie containing a signed JWT token.
+1. When you log in or register, the server creates a `__Host-auth` cookie containing a signed JWT token.
 2. This cookie is automatically sent by the browser with each request.
 3. When the React application is mounted, the `AuthContext` calls `/api/me` to restore the current user from the token.
 4. If the token has expired or is invalid, the request returns a `401`, and `user` remains `null`.

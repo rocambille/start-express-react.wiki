@@ -1,6 +1,6 @@
 La structure par défaut d'une application StartER est un point de départ. Vous êtes libre d'organiser votre application comme bon vous semble. StartER n'impose aucune contrainte quant à l'emplacement d'un élément, tant que vous adaptez le code à votre organisation : vous avez la main !
 
-```
+```text
 .
 ├── .env
 ├── .env.sample
@@ -32,11 +32,14 @@ Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer c
 
 StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle commun pour partager les variables nécessaires sans exposer d'informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
 
-```
+```bash
 cp .env.sample .env
 ```
 
-Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
+> [!NOTE]
+> Pour le guide complet de configuration initiale du `.env`, consultez la page [[Installation]].
+
+Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
@@ -123,7 +126,7 @@ En complément, un fichier `compose.yaml` permet de définir une application mul
 
 Pour créer et démarrer les conteneurs en mode développement, lancez la commande :
 
-```
+```bash
 docker compose up --build
 ```
 
@@ -137,7 +140,7 @@ Le fichier `compose.prod.yaml` spécialise les conteneurs pour la production :
 
 Pour créer et démarrer les conteneurs en mode production, lancez la commande :
 
-```
+```bash
 docker compose -f compose.prod.yaml up --build
 ```
 
@@ -205,3 +208,72 @@ Ces répertoires constituent la base de votre application StartER. Pour en compr
 * [[Express]]
 * [[React]]
 * [[Types]]
+
+## Scripts CLI
+
+StartER fournit plusieurs scripts de productivité dans le dossier `bin/`, exécutables via les commandes `npm run` définies dans `package.json` :
+
+| Commande             | Description                                                 |
+|----------------------|-------------------------------------------------------------|
+| `npm run make:clone` | Duplique un module existant avec renommage automatique      |
+| `npm run make:purge` | Supprime les modules d'exemple (item, auth, user)           |
+| `npm run database:sync` | Réinitialise la base de données depuis le schéma SQL     |
+| `npm run biome:check` | Vérifie le style et la qualité du code avec Biome          |
+| `npm run biome:fix`  | Corrige automatiquement les problèmes détectés par Biome    |
+| `npm run types:check` | Vérifie le typage TypeScript sans compiler (`tsc --noEmit`)|
+
+### `make:clone`
+
+Duplique un fichier ou un dossier en remplaçant automatiquement toutes les occurrences d'un nom par un autre (noms de fichiers, imports, références dans le code) :
+
+```bash
+npm run make:clone -- <source> <destination> <AncienNom> <NouveauNom>
+```
+
+Par exemple, pour créer un module `category` à partir du module `item` :
+
+```bash
+npm run make:clone -- src/express/modules/item src/express/modules/category item category
+```
+
+> [!TIP]
+> Pensez à enregistrer les nouvelles routes du module cloné dans `src/express/routes.ts` avec `importAndUse`.
+
+### `make:purge`
+
+Supprime les modules d'exemple fournis par StartER pour démarrer un projet vierge :
+
+```bash
+npm run make:purge
+```
+
+Par défaut, les modules `item`, `auth` et `user` sont tous supprimés. Pour conserver l'authentification :
+
+```bash
+npm run make:purge -- --keep-auth
+```
+
+> [!WARNING]
+> Cette opération est **irréversible**. Le script supprime les fichiers, les routes, les imports, les types et les données de test associés aux modules ciblés.
+
+### `database:sync`
+
+Réinitialise la base de données en exécutant le fichier `schema.sql`. **La base existante est supprimée et recréée** :
+
+```bash
+npm run database:sync
+```
+
+Pour également insérer les données de test depuis `seeder.sql` :
+
+```bash
+npm run database:sync -- --use-seeder
+```
+
+### Qualité du code
+
+```bash
+npm run biome:check    # Vérifie le format et la qualité du code
+npm run biome:fix      # Corrige automatiquement les problèmes
+npm run types:check    # Vérifie le typage TypeScript
+```

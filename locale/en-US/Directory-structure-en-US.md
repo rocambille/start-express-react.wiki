@@ -32,19 +32,22 @@ You can use the `make:clone` script provided with StartER to duplicate this stru
 
 StartER uses a `.env` file to separate environment variables from code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines common environment variables. This file serves as a common template for sharing necessary variables without exposing sensitive information. After installing StartER, copy this `.env.sample` file as `.env`.
 
-```
+```bash
 cp .env.sample .env
 ```
 
 Here are the required variables that you must fill in with your own values:
 
-| Variable | Description |
+| Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
-| APP_SECRET | Secret key used to generate the signature for authentication |
-| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account |
-| MYSQL_DATABASE | Name of your application's database |
+| APP_SECRET          | Secret key used to generate the signature for authentication           |
+| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account                          |
+| MYSQL_DATABASE      | Name of your application's database                                    |
 
 StartER allows an additional variable `APP_PORT` to specify server port (5173 by default).
+
+> [!TIP]
+> For the initial `.env` file setup, see the [[Installation|installation-en-US]] page.
 
 The MySQL Docker image allows additional variables such as `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_RANDOM_ROOT_PASSWORD`. Refer to the [mysql image documentation](https://hub.docker.com/_/mysql) for more details.
 
@@ -204,3 +207,72 @@ These directories form the basis of your StartER application. To understand thei
 * [[Express|express-en-US]]
 * [[React|react-en-US]]
 * [[Types|types-en-US]]
+
+## CLI scripts
+
+StartER provides several productivity scripts in the `bin/` folder, executable via the `npm run` commands defined in `package.json`:
+
+| Command               | Description                                                 |
+|-----------------------|-------------------------------------------------------------|
+| `npm run make:clone`  | Duplicates an existing module with automatic renaming       |
+| `npm run make:purge`  | Removes example modules (item, auth, user)                  |
+| `npm run database:sync` | Resets the database from the SQL schema                   |
+| `npm run biome:check` | Checks code style and quality with Biome                    |
+| `npm run biome:fix`   | Automatically fixes issues detected by Biome                |
+| `npm run types:check` | Checks TypeScript typing without compiling (`tsc --noEmit`) |
+
+### `make:clone`
+
+Duplicates a file or folder, automatically replacing all occurrences of a name with another (file names, imports, code references):
+
+```bash
+npm run make:clone -- <source> <destination> <OldName> <NewName>
+```
+
+For example, to create a `category` module from the `item` module:
+
+```bash
+npm run make:clone -- src/express/modules/item src/express/modules/category item category
+```
+
+> [!TIP]
+> Remember to register the new cloned module's routes in `src/express/routes.ts` with `importAndUse`.
+
+### `make:purge`
+
+Removes the example modules provided by StartER for a fresh start:
+
+```bash
+npm run make:purge
+```
+
+By default, the `item`, `auth`, and `user` modules are all removed. To keep authentication:
+
+```bash
+npm run make:purge -- --keep-auth
+```
+
+> [!WARNING]
+> This operation is **irreversible**. The script removes files, routes, imports, types, and test data associated with the targeted modules.
+
+### `database:sync`
+
+Resets the database by executing the `schema.sql` file. **The existing database is dropped and recreated**:
+
+```bash
+npm run database:sync
+```
+
+To also insert test data from `seeder.sql`:
+
+```bash
+npm run database:sync -- --use-seeder
+```
+
+### Code quality
+
+```bash
+npm run biome:check    # Checks code format and quality
+npm run biome:fix      # Automatically fixes issues
+npm run types:check    # Checks TypeScript typing
+```

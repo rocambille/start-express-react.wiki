@@ -385,9 +385,66 @@ All item actions and the complete repository (linked to the database) are availa
 * [itemActions.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemActions.ts)
 * [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
 
+#### Going further: pagination
+
+The repository provides built-in pagination via `readAll(limit, offset)`:
+
+```typescript
+async readAll(limit: number, offset: number): Promise<Item[]> {
+  const [rows] = await databaseClient.query<Rows>(
+    "select id, title, user_id from item where deleted_at is null limit ? offset ?",
+    [limit, offset],
+  );
+
+  return rows.map<Item>(({ id, title, user_id }) => ({
+    id,
+    title,
+    user_id,
+  }));
+}
+```
+
+The `browse` action in `itemActions.ts` uses an `offset` calculated from the `?start=` query parameter:
+
+```typescript
+const offset = Number(req.query.start ?? "0");
+
+const items = await itemRepository.readAll(10, offset);
+```
+
+> [!TIP]
+> This basic pagination mechanism is sufficient to get started. For more advanced use cases, you can add a total count, configurable sorting, or cursor-based pagination.
+
+#### Going further: soft delete
+
+StartER uses a **soft delete** strategy: records are not physically removed from the database, but marked with a `deleted_at` timestamp.
+
+The repository provides three complementary methods:
+
+| Method          | Behavior                                                        |
+|-----------------|-----------------------------------------------------------------|
+| `softDelete`    | Marks the record as deleted (`deleted_at = now()`)              |
+| `softUndelete`  | Restores a deleted record (`deleted_at = null`)                 |
+| `hardDelete`    | **Permanently** removes the record from the database            |
+
+```typescript
+async softDelete(id: number) {
+  const [result] = await databaseClient.query<Result>(
+    "update item set deleted_at = now() where id = ?",
+    [id],
+  );
+  return result.affectedRows;
+}
+```
+
+Read queries (`readAll`, `read`) automatically filter out deleted records using the `WHERE deleted_at IS NULL` clause.
+
+> [!IMPORTANT]
+> By default, the `destroy` action in `itemActions.ts` uses `softDelete`. To permanently delete a record, use `hardDelete` with full awareness of the consequences.
+
 See also:
 
-* [[Database]]
+* [[Database|database-en-US]]
 
 ### Param converter
 

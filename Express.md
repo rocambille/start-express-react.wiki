@@ -179,7 +179,7 @@ Express est un framework minimaliste qui n'impose pas d'organisation particuliè
 
 Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, recréons ensemble un module pour une ressource `item` (dans cet exemple, un *item* est un objet fictif avec un titre : le module `item` est proposé de base dans le code de StartER). La première étape est de créer un dossier `item` dans le dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
 
-```
+```text
 src/express
 ├── routes.ts
 └── modules
@@ -224,7 +224,7 @@ router.use(itemRoutes);
 
 À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
 
-```
+```text
 src/express
 ├── routes.ts
 └── modules
@@ -384,6 +384,63 @@ Toutes les actions des items et le repository complet (lié à la base de donné
 
 * [itemActions.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemActions.ts)
 * [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+
+#### Aller plus loin : pagination
+
+Le repository propose une pagination intégrée via `readAll(limit, offset)` :
+
+```typescript
+async readAll(limit: number, offset: number): Promise<Item[]> {
+  const [rows] = await databaseClient.query<Rows>(
+    "select id, title, user_id from item where deleted_at is null limit ? offset ?",
+    [limit, offset],
+  );
+
+  return rows.map<Item>(({ id, title, user_id }) => ({
+    id,
+    title,
+    user_id,
+  }));
+}
+```
+
+L'action `browse` dans `itemActions.ts` utilise un `offset` calculé depuis le paramètre de requête `?start=` :
+
+```typescript
+const offset = Number(req.query.start ?? "0");
+
+const items = await itemRepository.readAll(10, offset);
+```
+
+> [!TIP]
+> Ce mécanisme de pagination basique est suffisant pour démarrer. Pour des cas plus avancés, vous pouvez ajouter un compteur total, un tri configurable, ou une pagination par curseur.
+
+#### Aller plus loin : suppression douce (soft delete)
+
+StartER utilise une stratégie de **suppression douce** (soft delete) : les enregistrements ne sont pas physiquement supprimés de la base, mais marqués avec un timestamp `deleted_at`.
+
+Le repository propose trois méthodes complémentaires :
+
+| Méthode         | Comportement                                                    |
+|-----------------|-----------------------------------------------------------------|
+| `softDelete`    | Marque l'enregistrement comme supprimé (`deleted_at = now()`)   |
+| `softUndelete`  | Restaure un enregistrement supprimé (`deleted_at = null`)       |
+| `hardDelete`    | Supprime **définitivement** l'enregistrement de la base         |
+
+```typescript
+async softDelete(id: number) {
+  const [result] = await databaseClient.query<Result>(
+    "update item set deleted_at = now() where id = ?",
+    [id],
+  );
+  return result.affectedRows;
+}
+```
+
+Les requêtes de lecture (`readAll`, `read`) filtrent automatiquement les enregistrements supprimés grâce à la clause `WHERE deleted_at IS NULL`.
+
+> [!IMPORTANT]
+> Par défaut, l'action `destroy` dans `itemActions.ts` utilise `softDelete`. Pour supprimer définitivement un enregistrement, utilisez `hardDelete` en connaissance de cause.
 
 Voir aussi :
 

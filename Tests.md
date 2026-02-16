@@ -1,6 +1,13 @@
-Cette section décrit l'organisation, les objectifs et les bonnes pratiques relatives aux tests dans StartER. L'approche adoptée vise à fournir un environnement reproductible, rapide et isolé, permettant de tester à la fois l'API Express et les composants React.
+Les tests sont souvent perçus comme un sujet secondaire, mais ils font partie intégrante du développement professionnel. Dans StartER, les tests sont pensés pour **vous apprendre à vérifier votre code** de manière systématique et reproductible.
 
-L'ensemble est basé sur **Vitest**, **supertest**, et **React Testing Library**.
+Cette page décrit l'organisation, les objectifs et les bonnes pratiques relatives aux tests dans StartER. L'ensemble est basé sur **Vitest**, **supertest**, et **React Testing Library**.
+
+> [!TIP]
+> Vous n'avez pas besoin de tout comprendre d'un coup. Commencez par lancer les tests existants, puis lisez cette page pour comprendre comment ils fonctionnent.
+>
+> ```bash
+> docker compose run --build --rm server npm run test
+> ```
 
 ## Objectifs
 

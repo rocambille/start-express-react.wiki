@@ -62,13 +62,13 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
 
 6. Tapez `git clone`, puis collez l'URL que vous avez copiée précédemment.
 
-    ```
+    ```bash
     git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
     ```
 
 7. Appuyez sur <kbd>Entrée</kbd> pour créer votre clone local.
 
-    ```
+    ```bash
     $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
     > Cloning into `Spoon-Knife`...
     > remote: Counting objects: 10, done.
@@ -79,13 +79,13 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
 
 8. Changez le répertoire de travail actuel vers votre clone local.
 
-    ```
+    ```bash
     cd YOUR-REPOSITORY
     ```
 
 Maintenant, vous pouvez installer les dépendances dans le répertoire local `node_modules` de votre projet.
 
-```
+```bash
 npm install
 ```
 
@@ -95,18 +95,22 @@ Selon l'environnement d'exécution de l'application, vous trouverez utile de dis
 
 Pour cela, StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
 
-```
+```bash
 cp .env.sample .env
 ```
 
-Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
+Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
-| APP_PORT            | Port serveur (5173 par défaut)                                         |
 | APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
 | MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
 | MYSQL_DATABASE      | Nom de la base de données de votre application                         |
+
+> [!TIP]
+> La variable `APP_PORT` est **optionnelle** : elle permet de modifier le port du serveur (5173 par défaut). Vous n'avez pas besoin de la modifier sauf si le port 5173 est déjà utilisé.
+
+Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
 
 ---
 
@@ -122,7 +126,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.
 
-```
+```bash
 docker compose up --build
 ```
 

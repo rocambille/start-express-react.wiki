@@ -101,7 +101,7 @@ The data is then stored in the `src/database/data` volume to persist between reb
 
 Adminer is accessible in development mode at the following address:
 
-```
+```text
 http://localhost:8080
 ```
 
@@ -130,7 +130,7 @@ This is a right add-on to finalize the deployment of your StartER application on
 Caddy uses a fairly accessible configuration format: the `Caddyfile`.
 A typical configuration for StartER might look like this:
 
-```
+```text
 example.com {
     encode zstd gzip
 

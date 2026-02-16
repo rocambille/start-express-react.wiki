@@ -1,5 +1,58 @@
-Cette page décrit les mécanismes de sécurité mis en place dans StartER : protection CSRF, stratégie contre le XSS, gestion des cookies, politique d'authentification, ainsi que les bonnes pratiques recommandées.
-L'objectif est de fournir un socle cohérent, minimaliste mais robuste, adapté à une architecture front React + API Express totalement découplée et stateless.
+La sécurité web est un domaine vaste, et il est normal de se sentir dépassé au début. L'objectif de StartER n'est pas de tout couvrir, mais de **mettre en place les protections essentielles** et de vous aider à comprendre pourquoi elles existent.
+
+Cette page décrit les mécanismes de sécurité intégrés dans StartER : middlewares de sécurité, protection CSRF, stratégie contre le XSS, gestion des cookies, politique d'authentification, ainsi que les bonnes pratiques recommandées.
+
+> [!TIP]
+> Si vous découvrez ces concepts, lisez cette page dans l'ordre : chaque section s'appuie sur les précédentes. Les termes techniques sont définis dans le [[Le-cycle-requête-réponse#glossaire|glossaire]].
+
+## Middlewares de sécurité
+
+StartER intègre plusieurs middlewares de sécurité dans `server.ts`, activés avant toute route :
+
+### Helmet
+
+[Helmet](https://helmetjs.github.io/) configure automatiquement des en-têtes HTTP de sécurité comme `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, et `Content-Security-Policy`.
+
+```typescript
+app.use(
+  helmet({
+    contentSecurityPolicy: isProduction,
+  }),
+);
+```
+
+> [!NOTE]
+> La Content-Security-Policy est **désactivée en développement** car le serveur Vite utilise des WebSockets et l'évaluation dynamique de modules, ce qui est bloqué par la CSP par défaut de Helmet. En production, la CSP est activée avec les valeurs par défaut de Helmet.
+
+### Rate limiting
+
+[`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit) protège contre les attaques par force brute et les abus :
+
+```typescript
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 100, // max 100 requêtes par fenêtre
+});
+
+app.use(limiter);
+```
+
+Cette configuration est volontairement simple et doit être ajustée selon les besoins du déploiement.
+
+### Cookie parser
+
+[`cookie-parser`](https://www.npmjs.com/package/cookie-parser) est enregistré dans `src/express/routes.ts`. Il analyse les cookies des requêtes entrantes et les rend accessibles via `req.cookies`. Ce middleware est indispensable pour l'authentification (cookie `__Host-auth`) et la validation CSRF (cookie `__Host-x-csrf-token`).
+
+### Compression
+
+En production uniquement, [`compression`](https://www.npmjs.com/package/compression) est activée pour réduire la taille des réponses HTTP :
+
+```typescript
+if (isProduction) {
+  const compression = (await import("compression")).default;
+  app.use(compression());
+}
+```
 
 ## CSRF (Cross-Site Request Forgery)
 
@@ -35,7 +88,7 @@ Ce mécanisme permet de dire "la session CSRF est active tant qu'il y a de l'act
 
 Chaque requête mutative inclut un en-tête contenant la même valeur que celle stockée dans le cookie : c'est le "double-submit".
 
-```
+```text
 X-CSRF-Token: <token>
 ```
 
@@ -72,11 +125,12 @@ Du côté backend :
 
 Pour les projets qui souhaitent aller plus loin :
 
-* mettre en place une [Content-Security-Policy (CSP)](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) stricte,
+* personnaliser la [Content-Security-Policy (CSP)](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) activée par Helmet en production,
 * bloquer toute inline-script,
 * n'autoriser que des sources explicites pour les scripts et styles.
 
-StartER n'impose pas de CSP par défaut, mais la structure en front + API s'y prête bien.
+> [!TIP]
+> La CSP par défaut de Helmet est un bon point de départ. Consultez la [documentation de Helmet](https://helmetjs.github.io/) pour personnaliser les directives selon vos besoins.
 
 ## Cookies, authentification et intégrité
 
@@ -124,16 +178,14 @@ L'absence de session côté serveur limite les risques de :
 Par défaut, StartER ne traite pas l'upload de fichiers.
 Si ajouté, il doit être filtré, stocké hors du document root et validé (type, taille...).
 
-### Stratégies HTTP recommandées
+### En-têtes HTTP
 
-Les déploiements devraient systématiquement inclure :
+Helmet configure automatiquement les en-têtes de sécurité essentiels (voir la section [Middlewares de sécurité](#middlewares-de-sécurité) ci-dessus). En complément, le serveur de production (Caddy, Nginx ou autre) peut être configuré pour renforcer ces en-têtes :
 
-* `Strict-Transport-Security`
-* `X-Content-Type-Options: nosniff`
-* `X-Frame-Options: DENY`
-* `Referrer-Policy: strict-origin-when-cross-origin`
-
-Le serveur de production (Caddy, Nginx ou autre) est l'endroit adapté pour ces en-têtes.
+* `Strict-Transport-Security` : force l'utilisation de HTTPS
+* `X-Content-Type-Options: nosniff` : empêche le navigateur de deviner le type MIME
+* `X-Frame-Options: DENY` : bloque l'intégration de la page dans une iframe
+* `Referrer-Policy: strict-origin-when-cross-origin` : limite les informations transmises via le header `Referer`
 
 ## Gestion des erreurs et messages de sécurité
 

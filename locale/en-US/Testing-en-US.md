@@ -1,6 +1,13 @@
-This section describes the organization, objectives, and best practices for testing the framework. The approach aims to provide a reproducible, fast, and isolated environment for testing both the Express API and React components.
+Testing is an essential skill for developers, and StartER gives you a ready-to-use environment to learn and practice. Even if testing seems complex at first, the tests included in the project serve as concrete examples to build upon.
 
-The entire setup is based on **Vitest**, **supertest**, and the **React Testing Library**.
+This page describes the organization, objectives, and best practices for testing in StartER. The entire setup is based on **Vitest**, **supertest**, and **React Testing Library**.
+
+> [!TIP]
+> You don't need to understand everything at once. Start by running the existing tests, then read this page to understand how they work.
+>
+> ```bash
+> docker compose run --build --rm server npm run test
+> ```
 
 ## Objectives
 

@@ -119,7 +119,7 @@ export const itemRoutes: RouteObject[] = [
 
 Les composants de ce CRUD se trouvent dans les sous-dossiers `item` du dossier `src/react/components`.
 
-```
+```text
 src/react
 ├── routes.tsx
 └── components

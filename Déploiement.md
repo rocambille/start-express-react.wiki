@@ -110,7 +110,7 @@ http://localhost:8080
 Les variables nécessaires au fonctionnement de StartER sont définies dans le fichier `.env`.
 Par exemple :
 
-```bash
+```env
 APP_PORT=5173
 APP_SECRET=my_secret
 MYSQL_ROOT_PASSWORD=123456
@@ -130,7 +130,7 @@ C'est un bon complément pour finaliser le déploiement de votre application Sta
 Caddy utile un format de configuration plutôt accessible : le fichier `Caddyfile`.
 Une configuration type pour StartER pourrait ressembler à ceci :
 
-```
+```text
 example.com {
     encode zstd gzip
 
