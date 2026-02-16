@@ -57,7 +57,7 @@ Chaque module est isolé dans `src/express/modules`, ce qui rend l'architecture 
 
 ### Routage
 
-Les routes sont organisées par modules dans le dossier `src/express/modules` et utilisées dans `src/express/routes.ts` :
+Les routes sont organisées par modules dans le dossier `src/express/modules` pour être utilisées dans `src/express/routes.ts`. Cela pourrait ressembler à :
 
 ```typescript
 /* ************************************************************************ */

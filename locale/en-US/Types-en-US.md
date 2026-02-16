@@ -39,7 +39,7 @@ Here, `Item[]` indicates that the `items` variable contains an array of objects 
 Similarly, in Express modules, these types are used to ensure consistency. For example, in `src/express/modules/item/itemRepository.ts`:
 
 ```typescript
-async readAll() {
+async readAll(limit: number, offset: number) {
   // ...
 
   return rows.map<Item>(({ id, title, user_id }) => ({ id, title, user_id }));

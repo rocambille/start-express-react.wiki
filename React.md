@@ -34,7 +34,7 @@ export default [
 
 Où `App` est le composant racine de votre SPA.
 
-Dans le cas d'une <abbr title="Multi-Page Application">MPA</abbr>, votre fichier `routes.tsx` devrait exporter un tableau qui définit plusieurs routes. Un usage courant est d'ajouter un sytème de "layout" pour les éléments communs entre les pages : l'élément `<Outlet />` permet l'injection de la partie qui varie d'une page à une autre dans le `<Layout>`.
+Dans le cas d'une <abbr title="Multi-Page Application">MPA</abbr>, votre fichier `routes.tsx` devrait exporter un tableau qui définit plusieurs routes. Un usage courant est d'ajouter un système de "layout" pour les éléments communs entre les pages : l'élément `<Outlet />` permet l'injection de la partie qui varie d'une page à une autre dans le `<Layout>`.
 
 ```tsx
 function Layout({ children }) {

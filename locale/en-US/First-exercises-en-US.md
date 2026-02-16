@@ -35,19 +35,14 @@ export default router;
 
 **Step 3: Integrate the module into the main routes**
 
-Modify the `src/express/routes.ts` file to integrate your new module:
+Modify the `src/express/routes.ts` file to integrate your new module at the end of the file:
 
 ```typescript
-import express, { Router } from "express";
-
-const router = Router().use(express.json());
-
 // ...
 
 /* ************************************************************************ */
 
-import helloRoutes from "./modules/hello/helloRoutes";
-router.use(helloRoutes);
+importAndUse("./modules/hello/helloRoutes");
 
 /* ************************************************************************ */
 

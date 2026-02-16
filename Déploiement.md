@@ -123,11 +123,11 @@ Le fichier `.env` est automatiquement lu par les scripts `npm` et par les servic
 
 [Caddy](https://caddyserver.com/) est une plateforme puissante et extensible pour servir des sites, services et applications web.
 Il gère [automatiquement les certificats HTTPS](https://caddyserver.com/docs/automatic-https) et offre un reverse proxy très simple à configurer.
-C'est un bon complément pour finaliser le déploiement de votre application StartER sur une marchine serveur.
+C'est un bon complément pour finaliser le déploiement de votre application StartER sur une machine serveur.
 
 ### Exemple de configuration
 
-Caddy utile un format de configuration plutôt accessible : le fichier `Caddyfile`.
+Caddy utilise un format de configuration plutôt accessible : le fichier `Caddyfile`.
 Une configuration type pour StartER pourrait ressembler à ceci :
 
 ```text

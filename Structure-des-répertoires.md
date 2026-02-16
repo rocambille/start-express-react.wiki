@@ -230,10 +230,10 @@ Duplique un fichier ou un dossier en remplaçant automatiquement toutes les occu
 npm run make:clone -- <source> <destination> <AncienNom> <NouveauNom>
 ```
 
-Par exemple, pour créer un module `category` à partir du module `item` :
+Par exemple, pour créer un module `post` à partir du module `item` :
 
 ```bash
-npm run make:clone -- src/express/modules/item src/express/modules/category item category
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
 > [!TIP]

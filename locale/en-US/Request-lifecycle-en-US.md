@@ -57,7 +57,7 @@ Each module is isolated in `src/express/modules`, making the architecture easy t
 
 ### Routing
 
-Routes are organized by modules in the `src/express/modules` folder and used in `src/express/routes.ts`:
+Routes are organized by modules in the `src/express/modules` folder to be used in `src/express/routes.ts`. This could be:
 
 ```typescript
 /* ************************************************************************ */

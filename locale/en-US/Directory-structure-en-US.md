@@ -229,10 +229,10 @@ Duplicates a file or folder, automatically replacing all occurrences of a name w
 npm run make:clone -- <source> <destination> <OldName> <NewName>
 ```
 
-For example, to create a `category` module from the `item` module:
+For example, to create a `post` module from the `item` module:
 
 ```bash
-npm run make:clone -- src/express/modules/item src/express/modules/category item category
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
 > [!TIP]

@@ -39,7 +39,7 @@ Ici, `Item[]` indique que la variable `items` contient un tableau d'objets confo
 De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
 
 ```typescript
-async readAll() {
+async readAll(limit: number, offset: number) {
   // ...
 
   return rows.map<Item>(({ id, title, user_id }) => ({ id, title, user_id }));

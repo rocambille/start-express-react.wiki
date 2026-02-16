@@ -253,7 +253,7 @@ La manière "libre" dépend de vos propres pratiques et habitudes, et un module 
 💡 Pour créer un nouveau module Express à partir du module `item`, utilisez le script de clonage :
 
 ```bash
-npm run make:clone src/express/modules/item src/express/modules/post Item Post
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
 Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un module Express complet prêt à personnaliser.
@@ -460,16 +460,17 @@ import type { RequestParamHandler } from "express";
 
 import itemRepository from "./itemRepository";
 
-const convert: RequestParamHandler = (req, res, next, itemId) => {
-  const item = itemRepository.read(+itemId);
+const convert: RequestParamHandler = async (req, res, next, itemId) => {
+  const item = await itemRepository.read(+itemId);
 
   if (item == null) {
-    res.sendStatus(404);
-  } else {
-    req.item = item; // Store item in req to use it next
-
-    next();
+    res.sendStatus(req.method === "DELETE" ? 204 : 404);
+    return;
   }
+
+  req.item = item; // Store item in req to use it next
+
+  next();
 };
 
 export default { convert };
@@ -494,7 +495,7 @@ declare global {
 
 /* ************************************************************************ */
 
-const convert: RequestParamHandler = (req, res, next, itemId) => {
+const convert: RequestParamHandler = async (req, res, next, itemId) => {
   // ...
 };
 

@@ -70,6 +70,7 @@ const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: "strict",
+  maxAge: 60 * 60 * 1000, // 1 hour
 };
 
 res.cookie("__Host-auth", token, cookieOptions);
