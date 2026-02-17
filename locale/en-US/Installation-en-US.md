@@ -147,7 +147,3 @@ Now that you've created your StartER application, you might be wondering what yo
 * [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
 * [[First exercises|first-exercises-en-US]] (for beginners who enjoy doing)
 * [[One server|one-server-en-US]] (for experienced beginners)
-
----
-
-The StartER adventure can begin! Now, choose your learning path and dive into building modern applications.

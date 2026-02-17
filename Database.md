@@ -254,6 +254,6 @@ Voir le code complet pour les détails :
 
 ---
 
-Votre base de données est désormais prête et utilisable dans Express. Dans la page suivante, nous verrons comment exposer ces données à travers des routes API structurées et typées.
+La page suivante détaille les routes, actions et validations côté Express :
 
 * [[Express]]

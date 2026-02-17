@@ -596,7 +596,6 @@ Cette étape garantit que les données traitées par votre API sont cohérentes,
 
 ---
 
-À ce stade, la base Express de votre application est complète : modules, routes, actions et validations sont en place.
-Dans la section suivante, vous verrez comment connecter cette API à la partie React de StartER pour créer une application unifiée.
+À ce stade, le module Express est fonctionnel. Il reste à connecter l'API au frontend :
 
 * [[React]]

@@ -596,7 +596,6 @@ This step ensures that the data processed by your API is consistent, secure, and
 
 ---
 
-At this point, the Express foundation of your application is complete: modules, routes, actions, and validations are in place.
-In the next section, you will see how to connect this API to the React part of StartER to create a unified application.
+At this point, the Express module is functional. Next, connect the API to the frontend:
 
 * [[React|react-en-us]]

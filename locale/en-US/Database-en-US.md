@@ -254,6 +254,6 @@ See the full code for details:
 
 ---
 
-Your database is now ready and usable in Express. In the next page, we will see how to expose this data through structured and typed API routes.
+The next page covers Express routes, actions, and validations:
 
 * [[Express|express-en-us]]

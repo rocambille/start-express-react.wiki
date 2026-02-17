@@ -184,9 +184,7 @@ You have completed the introductory exercises for StartER! You know how to:
 2. Create a React page and connect it to the router
 3. Connect the frontend to the backend to display dynamic data
 
-These basics will allow you to explore more advanced aspects of the framework and develop your own features.
-
-Check out the following pages for more information:
+To go further:
 
 * [[Database|database-en-US]]
 * [[Express|express-en-US]]

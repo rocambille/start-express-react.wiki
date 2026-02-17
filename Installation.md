@@ -147,7 +147,3 @@ Maintenant que vous avez créé votre application StartER, vous vous demandez pe
 * [[Structure des répertoires]] (pour les novices qui aiment lire)
 * [[Premiers exercices]] (pour les novices qui aiment faire)
 * [[Un serveur unique]] (pour les novices avec de l'expérience)
-
----
-
-L'aventure StartER peut commencer ! À présent, choisissez votre voie d'apprentissage et plongez dans la création d'applications modernes.

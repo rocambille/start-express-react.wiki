@@ -74,16 +74,12 @@ Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de
 
 ## Bonnes pratiques
 
-1. **Gardez les types communs dans `index.d.ts` :** ce sont ceux partagés entre Express et React.
+1. **Gardez les types communs dans `index.d.ts`** : ce sont ceux partagés entre Express et React. Cela évite la duplication et garantit que le frontend et le backend partagent le même contrat de données.
 
-2. **Une déclaration = une responsabilité :** chaque module doit étendre `Request` uniquement pour ses besoins.
+2. **Une déclaration = une responsabilité** : chaque module doit étendre `Request` uniquement pour ses besoins. Si un module étend `Request` avec des propriétés qui ne le concernent pas, les types deviennent imprévisibles pour les autres modules.
 
-3. **Nommez les propriétés de manière cohérente** (par exemple `req.item`, `req.user`...).
+3. **Nommez les propriétés de manière cohérente** (par exemple `req.item`, `req.user`...) : des conventions de nommage facilitent la lecture du code et réduisent les erreurs de saisie (autocomplétion fiable).
 
-4. **Évitez les collisions de noms entre modules.**
+4. **Évitez les collisions de noms entre modules** : deux modules utilisant le même nom de propriété sur `Request` produiraient un conflit de types silencieux.
 
-5. **Documentez pourquoi une propriété est ajoutée.**
-
----
-
-En combinant la centralisation des types communs et la fusion de déclarations, StartER maintient un typage fort, cohérent et évolutif sur l'ensemble du code.
+5. **Documentez pourquoi une propriété est ajoutée** : le `declare global` est invisible dans le fichier qui l'utilise — un commentaire expliquant le besoin aide le futur contributeur (souvent vous-même).

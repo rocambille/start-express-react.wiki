@@ -250,13 +250,12 @@ This effect allows the login to persist across page reloads without requiring re
 3. When the React application is mounted, the `AuthContext` calls `/api/me` to restore the current user from the token.
 4. If the token has expired or is invalid, the request returns a `401`, and `user` remains `null`.
 
-This session persistence provides a smooth user experience while maintaining a high level of security.
-The browser stores the cookie, the server checks its validity, and React automatically restores the authentication state when the application starts.
+In short: the cookie persists in the browser, Express verifies it, React restores the state via `/api/me`.
 
 ## Security and Best Practices
 
-1. **Use HTTP-only cookies**: Prevents all JavaScript access to the JWT
-2. **Follow the [OWASP recommendations for password hashing](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)**: At the time of writing, Argon2id with a minimum configuration of 19 MB of memory, an iteration count of 2, and 1 degree of parallelism.
+1. **Use HTTP-only cookies**: prevents all JavaScript access to the JWT
+2. **Follow the [OWASP recommendations for password hashing](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)**: at the time of writing, Argon2id with a minimum configuration of 19 MB of memory, an iteration count of 2, and 1 degree of parallelism.
 3. **Configure `secure: true` and `sameSite: "strict"`**: protects against CSRF attacks
-4. **Limit token lifetime (`expiresIn: "1h"`)**
-5. **Always verify tokens on the server side** before accessing protected resources
+4. **Limit token lifetime (`expiresIn: "1h"`)**: a stolen token can only be exploited while it remains valid. A short lifespan reduces the attack window.
+5. **Always verify tokens on the server side** before accessing protected resources: a JWT can be tampered with client-side. Only server-side signature verification guarantees the token's authenticity.

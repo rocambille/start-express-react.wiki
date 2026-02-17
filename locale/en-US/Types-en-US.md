@@ -74,16 +74,12 @@ Thus, each module extends `Request` with what it needs, with a cascading effect 
 
 ## Best practices
 
-1. **Keep common types in `index.d.ts`:** These are the ones shared between Express and React.
+1. **Keep common types in `index.d.ts`**: these are the ones shared between Express and React. This avoids duplication and ensures that both frontend and backend share the same data contract.
 
-2. **One declaration = one responsibility:** each module must extend `Request` only for its needs.
+2. **One declaration = one responsibility**: each module must extend `Request` only for its needs. If a module extends `Request` with properties it doesn't own, types become unpredictable for other modules.
 
-3. **Name properties consistently** (like `req.item`, `req.user`...).
+3. **Name properties consistently** (like `req.item`, `req.user`...): naming conventions make code easier to read and reduce typos (reliable autocomplete).
 
-4. **Avoid name collisions between modules.**
+4. **Avoid name collisions between modules**: two modules using the same property name on `Request` would produce a silent type conflict.
 
-5. **Document why a property is added.**
-
----
-
-By combining common type centralization and declaration merging, StartER maintains strong, consistent, and scalable typing across all code.
+5. **Document why a property is added**: the `declare global` block is invisible in the file that consumes it — a comment explaining the need helps the next contributor (often yourself).

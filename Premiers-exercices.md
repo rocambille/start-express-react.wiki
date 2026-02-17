@@ -184,9 +184,7 @@ Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 2. Créer une page React et la relier au routeur
 3. Connecter le frontend au backend pour afficher des données dynamiques
 
-Ces bases vous permettront d'explorer les aspects plus avancés du framework et de développer vos propres fonctionnalités.
-
-Consultez les pages suivantes pour aller plus loin :
+Pour aller plus loin :
 
 * [[Database]]
 * [[Express]]
