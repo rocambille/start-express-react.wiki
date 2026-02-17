@@ -195,7 +195,7 @@ Helmet automatically configures essential security headers (see the [Security mi
 Errors returned by the backend are intentionally concise:
 
 * `400` for malformed requests,
-* `401` for authentification issues,
+* `401` for authentication issues,
 * `403` for authorization issues,
 * `500` for errors not handled by the server,
 * no detailed message explaining the nature of the failure (missing token, invalid signature, expired cookie, etc.).
