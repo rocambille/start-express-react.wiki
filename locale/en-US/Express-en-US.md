@@ -262,7 +262,7 @@ This script duplicates all module files and automatically replaces the `Item` id
 
 Once the routes are in place, it's time to isolate the business logic into reusable actions.
 
-To share our logic with you, when we built our `item` module, we created a first file alongside `itemRoutes.ts`: an `itemActions.ts` file to declare the callbacks used by the item routes.
+To share our logic with you, when we built our `item` module, we created a first file alongside `itemRoutes.ts`: an `itemActions.ts` file to declare the **actions** used by the item routes.
 
 ```typescript
 const browse = (req, res) => {
@@ -274,7 +274,7 @@ const browse = (req, res) => {
 export default { browse };
 ```
 
-The `browse` action is an importable callback that can be used in `itemRoutes.ts`:
+The `browse` action is an importable action that can be used in `itemRoutes.ts`:
 
 ```typescript
 import { Router } from "express";

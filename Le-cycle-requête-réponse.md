@@ -113,7 +113,7 @@ router.route(ITEM_PATH)
 
 ### Middlewares intermédiaires
 
-Avant d'arriver à leur gestionnaire final, les requêtes traversent une chaine de middlewares :
+Avant d'arriver à leur action finale, les requêtes traversent une chaîne de middlewares :
 
 * Limitation de débit (rate limiting) par IP
 * Parsing JSON (`express.json()`)
@@ -123,7 +123,7 @@ Avant d'arriver à leur gestionnaire final, les requêtes traversent une chaine 
 
 ### Actions et réponses
 
-Les gestionnaires de requêtes (actions) sont responsables du traitement final et de la génération des réponses :
+Les actions sont responsables du traitement final et de la génération des réponses :
 
 ```typescript
 const add: RequestHandler = async (req, res) => {
@@ -227,6 +227,6 @@ Pour approfondir les aspects techniques du framework, consultez les pages suivan
 | **Middleware** | Fonction intermédiaire dans Express qui traite la requête avant qu'elle n'atteigne l'action finale (ex. : validation, authentification). |
 | **Module** | Unité fonctionnelle isolée dans `src/express/modules/` regroupant routes, actions, repository et validateur pour une entité donnée. |
 | **Repository** | Classe d'accès aux données qui encapsule les requêtes SQL pour une entité (ex. : `itemRepository`). |
-| **Soft delete** | Stratégie de suppression logique : l'enregistrement est marqué avec un `deleted_at` au lieu d'être physiquement supprimé. |
+| **Soft delete** | Stratégie de suppression douce : l'enregistrement est marqué avec un `deleted_at` au lieu d'être physiquement supprimé. |
 | **SSR** | Server-Side Rendering — le serveur génère le HTML de la page avant de l'envoyer au navigateur. |
 | **Stateless** | Architecture sans état côté serveur : chaque requête contient toutes les informations nécessaires à son traitement. |

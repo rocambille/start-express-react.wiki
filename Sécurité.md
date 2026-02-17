@@ -145,7 +145,7 @@ Les deux sont :
 * en `Path=/`
 * préfixés avec `__Host-` (voir la [documentation de l'OWASP sur les préfixes de cookies](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-cookies-with-host-prefixes-to-identify-origins))
 
-Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend innaccessible par du code JS côté client. Ce n'est pas le cas pour le token CSRF qui est écrit côté client.
+Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend inaccessible par du code JS côté client. Ce n'est pas le cas pour le jeton CSRF qui est écrit côté client.
 
 ### Jeton d'accès (JWT)
 

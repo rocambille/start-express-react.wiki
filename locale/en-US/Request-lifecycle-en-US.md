@@ -113,7 +113,7 @@ router.route(ITEM_PATH)
 
 ### Intermediate middleware
 
-Before reaching their final handler, requests pass through a chain of middleware:
+Before reaching their final action, requests pass through a chain of middleware:
 
 * Rate limiting by IP address
 * JSON parsing (`express.json()`)
@@ -123,7 +123,7 @@ Before reaching their final handler, requests pass through a chain of middleware
 
 ### Actions and responses
 
-Request handlers (actions) are responsible for final processing and response generation:
+Actions are responsible for final processing and response generation:
 
 ```typescript
 const add: RequestHandler = async (req, res) => {
@@ -227,6 +227,6 @@ To delve deeper into the technical aspects of the framework, see the following p
 | **Middleware** | An intermediate function in Express that processes the request before it reaches the final action (e.g., validation, authentication). |
 | **Module** | An isolated functional unit in `src/express/modules/` grouping routes, actions, repository, and validator for a given entity. |
 | **Repository** | A data access class that encapsulates SQL queries for an entity (e.g., `itemRepository`). |
-| **Soft delete** | A logical deletion strategy: the record is marked with a `deleted_at` timestamp instead of being physically removed. |
+| **Soft delete** | A soft deletion strategy: the record is marked with a `deleted_at` timestamp instead of being physically removed. |
 | **SSR** | Server-Side Rendering — the server generates the HTML of the page before sending it to the browser. |
 | **Stateless** | A server-side architecture without state: each request contains all the information needed for processing. |

@@ -262,7 +262,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
 
-Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les callbacks utilisés par les routes des "items".
+Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les **actions** utilisées par les routes des "items".
 
 ```typescript
 const browse = (req, res) => {
@@ -274,7 +274,7 @@ const browse = (req, res) => {
 export default { browse };
 ```
 
-L'action `browse` est un callback importable et utilisable dans `itemRoutes.ts` :
+L'action `browse` est une action importable et utilisable dans `itemRoutes.ts` :
 
 ```typescript
 import { Router } from "express";
@@ -337,7 +337,7 @@ C'est une étape acceptable pour un prototype, mais pas idéale à long terme.
 
 Dans notre logique, l'accès aux données doit être isolé des actions : un fichier = une responsabilité.
 
-C'est pourquoi nous avons créé un fichier `itemRepository.ts` dans le dossier `src/express/modules/item` pour contenir [la couche d'accès aux données](https://fr.wikipedia.org/wiki/Architecture_trois_tiers) pour nos items. Le mot "repository" (*dépôt* en français) est couramment utilisé dans ce contexte. Selon la [documentation de Symfony](https://symfony.com/doc/current/doctrine.html#fetching-objects-from-the-database) :
+C'est pourquoi nous avons créé un fichier `itemRepository.ts` dans le dossier `src/express/modules/item` pour contenir [la couche d'accès aux données](https://fr.wikipedia.org/wiki/Architecture_trois_tiers) pour nos items. Le mot "repository" est couramment utilisé dans ce contexte. Selon la [documentation de Symfony](https://symfony.com/doc/current/doctrine.html#fetching-objects-from-the-database) :
 
 > Lorsque vous recherchez un type d'objet particulier, vous utilisez toujours ce que l'on appelle son "repository". Un repository peut être considéré comme une classe [...] dont la seule fonction est de vous aider à récupérer les entités d'une classe donnée.
 
