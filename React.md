@@ -13,6 +13,9 @@ root.render(<HelloMessage who="world" />);
 
 Si vous visualisez le message "hello, world!" affiché dans un paragraphe, vous maitrisez les bases de la bibliothèque.
 
+> [!NOTE]
+> Cet exemple utilise du JSX volontairement. Dans StartER, tout le code est écrit en TypeScript (TSX pour les composants).
+
 Sinon, nous vous recommandons de revoir [les 80% de concepts React](https://fr.react.dev/learn) avant d'aller plus loin.
 
 ## Créer des routes
@@ -207,9 +210,8 @@ export const useItems = () => {
 };
 ```
 
-Voir le code complet pour les détails :
-
-* [hooks.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts)
+> [!NOTE]
+> Cet exemple est simplifié. Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts) pour les détails.
 
 De cette façon, l'essentiel de la logique est centralisé dans `useItems`. Le reste des composants déroule le minimum d'affichage pour réaliser les fonctionnalités du CRUD et permettre la navigation entre les pages.
 

@@ -17,6 +17,9 @@ app.listen(port, () => {
 
 Si vous visualisez le message "hello, world!" retourné dans une réponse HTTP, vous maitrisez les bases du framework.
 
+> [!NOTE]
+> Cet exemple utilise du JavaScript volontairement. Dans StartER, tout le code est écrit en TypeScript.
+
 Sinon, nous vous recommandons de revoir la [documentation d'Express](https://expressjs.com/fr/starter/hello-world.html) avant d'aller plus loin. Plus particulièrement, assurez-vous d'être à l'aise sur [le routage dans Express](https://expressjs.com/fr/starter/basic-routing.html).
 
 ## Créer des routes

@@ -13,6 +13,9 @@ root.render(<HelloMessage who="world" />);
 
 If you see the message "hello, world!" displayed in a paragrpah, you've mastered the basics of the library.
 
+> [!NOTE]
+> This example intentionally uses JSX. In StartER, all code is written in TypeScript (TSX for components).
+
 Otherwise, we recommend reviewing [the 80% of React concepts](https://react.dev/learn) before proceeding further.
 
 ## Creating routes
@@ -207,9 +210,8 @@ export const useItems = () => {
 };
 ```
 
-See the full code for details:
-
-* [hooks.ts](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts)
+> [!NOTE]
+> This example is simplified. See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts) for details.
 
 This way, most of the logic is centralized in `useItems`. The rest of the components perform the minimum display to perform CRUD functionality and allow navigation between pages.
 

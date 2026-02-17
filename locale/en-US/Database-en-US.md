@@ -248,9 +248,8 @@ This way, each Express module can have its own repository, ensuring a clear and 
 
 A TypeScript word: The `databaseClient.query` method is generic for all SQL queries. To allow TypeScript to infer the return type, you must specify whether your query produces rows (`select` query: use `databaseClient.query<Rows>`) or an operation result (`insert`, `update`, or `delete` query: use `databaseClient.query<Result>`).
 
-See the full code for details:
-
-* [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+> [!NOTE]
+> This example is simplified. See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts) for details.
 
 ---
 

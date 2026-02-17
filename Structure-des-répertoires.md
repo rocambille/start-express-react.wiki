@@ -69,7 +69,7 @@ ou `MYSQL_RANDOM_ROOT_PASSWORD`. Référez-vous à la [documentation de l'image 
 
 Pour démarrer votre application, StartER utilise [`tsx`](https://tsx.is) (qui utilise la commande `node` sous le capot) avec l'option `--env-file` pour charger votre fichier `.env`. Vos variables sont alors disponibles sur `process.env`.
 
-```javascript
+```typescript
 // Get variables from .env file for database connection
 const { MYSQL_ROOT_PASSWORD, MYSQL_DATABASE } = process.env;
 ```

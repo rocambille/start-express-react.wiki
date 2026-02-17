@@ -68,7 +68,7 @@ Also in your `.env` file, you can add:
 
 To start your application, StartER uses [`tsx`](https://tsx.is) (which uses the `node` command under the hood) with the `--env-file` option to load your `.env` file. Your variables are then available in `process.env`.
 
-```javascript
+```typescript
 // Get variables from .env file for database connection
 const { MYSQL_ROOT_PASSWORD, MYSQL_DATABASE } = process.env;
 ```

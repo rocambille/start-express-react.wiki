@@ -63,7 +63,7 @@ Now let's move on to the client side: we'll create a page and connect it to Reac
 
 Create an `About.tsx` file in the `src/react/components` folder:
 
-```typescript
+```tsx
 function About() {
   return (
     <>
@@ -80,7 +80,7 @@ export default About;
 
 Modify the `src/react/routes.tsx` file to integrate your new page:
 
-```typescript
+```tsx
 import { Outlet, type RouteObject } from "react-router";
 import About from "./components/About";
 // ...
@@ -130,38 +130,19 @@ In this last exercise, we will connect the frontend and the backend: the React p
 
 Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 
-```typescript
-import { useState, useEffect } from "react";
+```tsx
+import { use } from "react";
+
+import { cache } from "./item/utils";
 
 function About() {
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/hello")
-      .then((response) => response.json())
-      .then((data) => {
-        setMessage(data.message);
-      })
-      .catch((error) => {
-        console.error("Erreur lors de la récupération du message:", error);
-        setMessage("Erreur de chargement");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const { message } = use<{ message: string }>(cache("/api/hello"));
 
   return (
     <>
       <h1>À propos</h1>
       <p>StartER rocks !</p>
-
-      {loading ? (
-        <p>Chargement du message...</p>
-      ) : (
-        <p>Message de l'API : "{message}"</p>
-      )}
+      <p>Message de l'API : "{message}"</p>
     </>
   );
 }

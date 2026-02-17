@@ -248,9 +248,8 @@ Ainsi, chaque module Express peut disposer de son propre repository, ce qui gara
 
 Un mot sur TypeScript : la méthode `databaseClient.query` est générique pour toutes les requêtes SQL. Pour permettre à TypeScript d'inférer le type du retour, vous devez préciser si votre requête produit des lignes (requête avec `select` : utilisez `databaseClient.query<Rows>`) ou un résultat d'opération (requête avec `insert`, `update` ou `delete` : utilisez `databaseClient.query<Result>`).
 
-Voir le code complet pour les détails :
-
-* [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+> [!NOTE]
+> Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts) pour les détails.
 
 ---
 

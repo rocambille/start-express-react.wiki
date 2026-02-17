@@ -263,8 +263,5 @@ Notez l'option `--ssr` qui indique qu'il s'agit d'un *build* SSR, suivie de l'en
 
 Le reste de la logique de déploiement se trouve dans `server.ts`, où StartER adapte son comportement selon `process.env.NODE_ENV`.
 
-Voir les codes complets pour les détails :
-
-* [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts)
-* [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx)
-* [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx)
+> [!NOTE]
+> Voir les codes complets pour les détails : [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts), [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx), [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx).

@@ -182,15 +182,14 @@ The process takes place in 4 steps in `entry-server.tsx`:
 
 These four steps result in a complete HTML page sent to the browser, ready to be "rehydrated" on the client side.
 
-See the full code for details:
-
-* [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx)
+> [!NOTE]
+> See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx) for details.
 
 ### Client-side hydration
 
 Once the initial HTML is loaded, the client JavaScript takes over: it reactivates the React components already present in the page and makes the interface interactive.
 
-```typescript
+```tsx
 hydrateRoot(
   root,
   <StrictMode>
@@ -201,9 +200,8 @@ hydrateRoot(
 
 This hydration uses the data preloaded during the SSR to avoid repeating the initial queries.
 
-See the full code for details:
-
-* [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx)
+> [!NOTE]
+> See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx) for details.
 
 ## Where to go next
 

@@ -65,9 +65,8 @@ The goal is to test the API without relying on a MySQL instance. The `tests/api/
 
 The initial dataset (`mockedData`) is reset for each test using `resetMockData()` to ensure isolation and reproducibility.
 
-See the full code for details:
-
-* [tests/api/utils.ts](https://github.com/rocambille/start-express-react/blob/main/tests/api/utils.ts)
+> [!NOTE]
+> See the [full code](https://github.com/rocambille/start-express-react/blob/main/tests/api/utils.ts) for details.
 
 ### Mock authentication
 

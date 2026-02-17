@@ -15,9 +15,12 @@ app.listen(port, () => {
 });
 ```
 
-If you see the message "hello, world!" returned in an HTTP response, you have mastered the basics of the framework.
+If you can see the "hello, world!" message returned in an HTTP response, you've mastered the basics of the framework.
 
-Otherwise, we recommend reviewing the [Express documentation](https://expressjs.com/en/starter/hello-world.html) before proceeding further. In particular, make sure you're comfortable with [routing in Express](https://expressjs.com/en/starter/basic-routing.html).
+> [!NOTE]
+> This example intentionally uses plain JavaScript. In StartER, all code is written in TypeScript.
+
+Otherwise, we recommend reviewing the [Express documentation](https://expressjs.com/en/starter/hello-world.html) before going further. In particular, make sure you're comfortable with [basic routing in Express](https://expressjs.com/en/starter/basic-routing.html).
 
 ## Creating routes
 

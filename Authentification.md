@@ -123,9 +123,8 @@ Ce contexte fournit :
 * `logout()` : déconnexion
 * `register(credentials)` : inscription
 
-Voir le code complet pour les détails :
-
-* [AuthContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/AuthContext.tsx)
+> [!NOTE]
+> Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/AuthContext.tsx) pour les détails.
 
 ### Connexion
 

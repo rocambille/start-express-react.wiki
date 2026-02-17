@@ -65,9 +65,8 @@ L'objectif est de tester l'API sans dépendre d'une instance MySQL. Le fichier `
 
 Le jeu de données initial (`mockedData`) est réinitialisé à chaque test par `resetMockData()` pour garantir l'isolation et la reproductibilité.
 
-Voir le code complet pour les détails :
-
-* [tests/api/utils.ts](https://github.com/rocambille/start-express-react/blob/main/tests/api/utils.ts)
+> [!NOTE]
+> Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/tests/api/utils.ts) pour les détails.
 
 ### Mock de l'authentification
 
