@@ -199,60 +199,6 @@ Use foreign keys with referential integrity constraints to maintain data consist
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-## Repository pattern
-
-To access the database, StartER adopts the *Repository pattern*. This pattern encapsulates SQL queries in dedicated classes and provides a clear interface for performing CRUD operations. This separates the SQL code from the rest of the application and facilitates maintenance, testing, and model evolution.
-
-A sample implementation is provided in `src/express/modules/item/itemRepository.ts`.
-
-```typescript
-import databaseClient, {
-  type Result,
-  type Rows,
-} from "../../../database/client";
-
-class ItemRepository {
-  // The C of CRUD - Create operation
-  async create(item: Omit<Item, "id">) {
-    const [result] = await databaseClient.query<Result>(
-      "insert into item (title, user_id) values (?, ?)",
-      [item.title, item.user_id],
-    );
-
-    return result.insertId;
-  }
-
-  // The Rs of CRUD - Read operations
-  async read(byId: number): Promise<Item | null> {
-    const [rows] = await databaseClient.query<Rows>(
-      "select id, title, user_id from item where id = ? and deleted_at is null",
-      [byId],
-    );
-
-    if (rows[0] == null) {
-      return null;
-    }
-
-    const { id, title, user_id } = rows[0];
-
-    return { id, title, user_id };
-  }
-
-  // ...
-}
-
-export default new ItemRepository();
-```
-
-This way, each Express module can have its own repository, ensuring a clear and extensible organization of the code.
-
-A TypeScript word: The `databaseClient.query` method is generic for all SQL queries. To allow TypeScript to infer the return type, you must specify whether your query produces rows (`select` query: use `databaseClient.query<Rows>`) or an operation result (`insert`, `update`, or `delete` query: use `databaseClient.query<Result>`).
-
-> [!NOTE]
-> This example is simplified. See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts) for details.
-
----
-
 The next page covers Express routes, actions, and validations:
 
 * [[Express|express-en-us]]

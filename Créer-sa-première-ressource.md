@@ -1,0 +1,480 @@
+Ce tutoriel vous guide dans la création d'une ressource complète (un "item") métier, depuis la réception de la requête par le backend jusqu'à la création de l'interface utilisateur sur le frontend.
+
+## Partie 1 : Le Backend (Express)
+
+Dans StartER, la création du [[serveur unique|Un serveur unique]] s'appuie sur les routes définies dans `src/express/routes.ts`.
+
+```typescript
+const app = express();
+
+// ...
+
+app.use((await import("./src/express/routes")).default);
+
+// ...
+```
+
+Le fichier `src/express/routes.ts` déclare et exporte une instance de `express.Router`.
+
+```typescript
+import { Router } from "express";
+
+const router = Router();
+
+// ...
+
+export default router;
+```
+
+Vous pouvez définir des routes avec cette mini-application `router`, exactement comme avec l'application principale.
+
+Une route Express "simple" associe une méthode HTTP (`get`, `post`...), un chemin d'URL et une fonction de rappel (*callback* en anglais).
+
+```typescript
+router.get("/api", (req, res) => { /* ... */ });
+/*      ↓     ↓         ↓
+     method  path    callback
+*/
+```
+
+Le callback `(req, res) => { /* ... */ }` est une fonction ayant accès à l'objet requête (`req`) et à l'objet réponse (`res`) dans [[le cycle requête-réponse]] de l'application. Cette fonction peut :
+
+* Exécuter du code,
+* Apporter des modifications aux objets requête et réponse,
+* Terminer le cycle requête-réponse.
+
+De façon alternative, vous pouvez séparer la déclaration du *callback* et la déclaration de la route. Séparer les déclarations permet de déplacer le code des *callbacks* dans des fichiers séparés, et de garder uniquement les déclarations des routes dans le fichier `routes.ts` : un fichier = une responsabilité.
+
+```typescript
+import { type RequestHandler, Router } from "express";
+
+const router = Router();
+
+/* ************************************************************************ */
+
+// Callback import
+
+import { sendHelloWorld } from "./path/to/module";
+
+// Route declaration
+
+router.get("/api", sendHelloWorld);
+
+/* ************************************************************************ */
+
+export default router;
+```
+
+Cette pratique est le fondement de la construction de modules dans la partie Express de StartER.
+
+### Créer un module
+
+Express est un framework minimaliste qui n'impose pas d'organisation particulière des fichiers. Dans StartER, nous avons choisi de cadrer la partie Express avec une *architecture modulaire*.
+
+---
+
+**L'architecture modulaire consiste à regrouper les fonctionnalités par thématique, chaque module étant autonome et dédié à une ressource précise.**
+
+---
+
+Le plus souvent, une thématique correspond à une *ressource servie par l'API web*. Par exemple, recréons ensemble un module pour une ressource `item` (dans cet exemple, un *item* est un objet fictif avec un titre : le module `item` est proposé de base dans le code de StartER). La première étape est de créer un dossier `item` dans le dossier `src/express/modules`. La deuxième étape est de créer un "sous-fichier" de routes dans notre dossier `item` :
+
+```text
+src/express
+├── routes.ts
+└── modules
+    └── item
+        └── itemRoutes.ts
+```
+
+Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items".
+
+```typescript
+import { Router } from "express";
+
+const itemRoutes = Router();
+
+// ...
+
+export default itemRoutes;
+```
+
+Vous pouvez alors utiliser ce module `item` dans `src/express/routes.ts` :
+
+```typescript
+// ...
+
+import itemRoutes from "./modules/item/itemRoutes";
+
+router.use(itemRoutes);
+
+// ...
+```
+
+> [!TIP]  
+> Le fichier `src/express/routes.ts` propose une fonction utilitaire `importAndUse` pour importer et utiliser des routes en un appel.
+> ```typescript
+> const importAndUse = async (path: string) =>
+>   router.use((await import(path)).default);
+> 
+> // ...
+> 
+> await importAndUse("./modules/item/itemRoutes");
+> ```
+
+À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
+
+```text
+src/express
+├── routes.ts
+└── modules
+    └── item
+        ├── itemActions.ts
+        ├── itemParamConverter.ts
+        ├── itemRepository.ts
+        ├── itemRoutes.ts
+        └── itemValidator.ts
+```
+
+La manière "libre" dépend de vos propres pratiques et habitudes, et un module n'est pas obligé de ressembler à un autre. Quelques habitudes qui peuvent justifier d'ajouter un fichier dans un module (liste non-exhaustive) :
+
+* Un fichier = une responsabilité. C'est le principe de base qui pourra vous guider dans vos choix.
+* Isoler une fonctionnalité réutilisable entre plusieurs modules.
+* Répéter une construction d'un module similaire.
+
+---
+
+**Faites des modules jusqu'à trouver une organisation qui vous parle.**
+
+**Faites confiance à votre logique... et laissez-vous inspirer par celles des autres.**
+
+---
+
+💡 Pour créer un nouveau module Express à partir du module `item`, utilisez le script de clonage :
+
+```bash
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
+```
+
+Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un module Express complet prêt à personnaliser.
+
+### Isoler des actions
+
+Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
+
+Pour vous partager notre logique, quand nous avons construit notre module `item`, nous avons créé un premier fichier à côté de `itemRoutes.ts` : un fichier `itemActions.ts` pour déclarer les **actions** utilisées par les routes des "items".
+
+```typescript
+const browse = (req, res) => {
+  const items = /* we will tackle this next */;
+
+  res.json(items);
+};
+
+export default { browse };
+```
+
+L'action `browse` est une action importable et utilisable dans `itemRoutes.ts` :
+
+```typescript
+import { Router } from "express";
+
+const itemRoutes = Router();
+
+/* ************************************************************************ */
+
+import itemActions from "./modules/item/itemActions";
+
+itemRoutes.get("/api/items", itemActions.browse);
+
+/* ************************************************************************ */
+
+export default itemRoutes;
+```
+
+Cette approche rend votre code plus lisible et facilite le test des actions indépendamment des routes.
+
+Un mot sur TypeScript : pour permettre l'inférence de type sur les objets `req` et `res`, nous vous recommandons de typer votre action avec le type `RequestHandler` d'Express.
+
+```typescript
+import type { RequestHandler } from "express";
+
+const browse: RequestHandler = (req, res) => {
+  const items = /* we will tackle this next */;
+
+  res.json(items);
+};
+
+export default { browse };
+```
+
+> 👉 Pour accéder et manipuler les données dans vos actions, consultez : [[Le pattern Repository]] et [[API Express et Validation]].
+
+## Partie 2 : Le Frontend (React)
+
+Une fois l'API prête, il faut construire l'interface.
+
+StartER propose des exemples de composants pour manipuler des items (un *item* est ici un objet fictif avec un titre) :
+
+* le composant `<ItemList>` affiche une liste d'items,
+* le composant `<ItemShow>` affiche un item en lecture seule et un formulaire de suppression `<ItemDeleteForm>`,
+* le composant `<ItemEdit>` affiche un formulaire `<ItemForm>` pour modifier un item,
+* le composant `<ItemCreate>` affiche un formulaire `<ItemForm>` pour créer un item.
+
+Ces composants forment un <abbr title="Create Read Update Delete">CRUD</abbr> pour les items, car ils fournissent les interfaces graphiques pour créer, lire, mettre à jour et supprimer des items.
+
+Chaque composant utilise les données et la logique fournies par un hook personnalisé : dans le cas des items, c'est le hook `useItems`.
+
+Enfin, un fichier `index.tsx` définit les routes liées aux items.
+
+```tsx
+import type { RouteObject } from "react-router";
+
+import ItemCreate from "./ItemCreate";
+import ItemEdit from "./ItemEdit";
+import ItemList from "./ItemList";
+import ItemShow from "./ItemShow";
+
+export const itemRoutes: RouteObject[] = [
+  {
+    path: "/items/new",
+    element: <ItemCreate />,
+  },
+  {
+    path: "/items/:id/edit",
+    element: <ItemEdit />,
+  },
+  {
+    path: "/items",
+    element: <ItemList />,
+  },
+  {
+    path: "/items/:id",
+    element: <ItemShow />,
+  },
+];
+```
+
+Les composants de ce CRUD se trouvent dans les sous-dossiers `item` du dossier `src/react/components`.
+
+```text
+src/react
+├── routes.tsx
+└── components
+    └── item
+        ├── hooks.ts
+        ├── index.tsx
+        ├── ItemCreate.tsx
+        ├── ItemDeleteForm.tsx
+        ├── ItemEdit.tsx
+        ├── ItemForm.tsx
+        ├── ItemList.tsx
+        └── ItemShow.tsx
+```
+
+C'est une manière de faire proposée en exemple : vous êtes libres de l'adapter ou d'organiser vos composants d'une manière complètement différente.
+
+---
+
+💡 Pour créer un nouveau module React à partir du module `item`, utilisez le script de clonage :
+
+```bash
+npm run make:clone src/react/components/item src/react/components/post Item Post
+```
+
+Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un CRUD React complet prêt à personnaliser.
+
+### List
+
+Objectifs :
+
+* Afficher la liste des items.
+* Fournir un lien d'accès vers la page *Show* de chaque item.
+* Fournir un lien d'accès vers la page *Create*.
+
+```tsx
+import { Link } from "react-router";
+
+import { useItems } from "./hooks";
+
+function ItemList() {
+  const { items } = useItems();
+
+  return (
+    <>
+      <h1>Items</h1>
+      <Link to="/items/new">Ajouter</Link>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link to={`/items/${item.id}`}>{item.title}</Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default ItemList;
+```
+
+### Show
+
+Objectifs :
+
+* Afficher les détails de l'item courant (le titre).
+* Fournir un lien d'accès vers la page *Edit* pour l'item.
+* Afficher le formulaire de suppression.
+
+```tsx
+import { Link } from "react-router";
+
+import { useItems } from "./hooks";
+import ItemDeleteForm from "./ItemDeleteForm";
+
+function ItemShow() {
+  const { item } = useItems();
+
+  if (item == null) {
+    throw new Error("404");
+  }
+
+  return (
+    <>
+      <h1>{item.title}</h1>
+      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
+      <ItemDeleteForm />
+    </>
+  );
+}
+
+export default ItemShow;
+```
+
+> [!NOTE]
+> `useItems` lit l'id dans l'URL avec `useParams` et fournit l'item correspondant.
+
+### Delete
+
+Objectifs :
+
+* Afficher le formulaire de suppression.
+* Déclencher l'action de suppression à la soumission.
+
+```tsx
+import { useItems } from "./hooks";
+
+function ItemDeleteForm() {
+  const { deleteItem } = useItems();
+
+  return (
+    <form action={deleteItem}>
+      <button type="submit">Supprimer</button>
+    </form>
+  );
+}
+
+export default ItemDeleteForm;
+```
+
+### Create & Edit
+
+Objectifs pour la page *Create* :
+
+* Afficher le formulaire.
+* Créer un nouvel item "vide".
+
+```tsx
+import { useItems } from "./hooks";
+import ItemForm from "./ItemForm";
+
+function ItemCreate() {
+  const { addItem } = useItems();
+
+  const newItem = {
+    title: "",
+  };
+
+  return (
+    <ItemForm defaultValue={newItem} action={addItem}>
+      <button type="submit">Ajouter</button>
+    </ItemForm>
+  );
+}
+
+export default ItemCreate;
+```
+
+Objectifs pour la page *Edit* :
+
+* Afficher le formulaire.
+* Passer l'item existant fourni par `useItems`.
+
+```tsx
+import { useItems } from "./hooks";
+import ItemForm from "./ItemForm";
+
+function ItemEdit() {
+  const { item, editItem } = useItems();
+
+  if (item == null) {
+    throw new Error("404");
+  }
+
+  return (
+    <ItemForm defaultValue={item} action={editItem}>
+      <button type="submit">Modifier</button>
+    </ItemForm>
+  );
+}
+
+export default ItemEdit;
+```
+
+Le même composant `ItemForm` est utilisé pour les 2 pages. Les props permettent de :
+
+* l'alimenter avec un nouvel item ou un item existant,
+* choisir l'action à déclencher à la soumission.
+
+```tsx
+import { type PropsWithChildren, useId } from "react";
+
+interface ItemFormProps extends PropsWithChildren {
+  defaultValue: Omit<Item, "id" | "user_id">;
+  action: (partialItem: Omit<Item, "id" | "user_id">) => void;
+}
+
+function ItemForm({ children, defaultValue, action }: ItemFormProps) {
+  const titleId = useId();
+
+  return (
+    <form
+      action={(formData) => {
+        const title = formData.get("title")?.toString() ?? "";
+
+        // Data should be validated here
+
+        action({ title });
+      }}
+    >
+      <p>
+        <label htmlFor={titleId}>title</label>
+        <input
+          id={titleId}
+          type="text"
+          name="title"
+          defaultValue={defaultValue.title}
+        />
+      </p>
+
+      {children}
+    </form>
+  );
+}
+
+export default ItemForm;
+```
+
+Ce pattern rend le code plus réutilisable : un seul composant gère la saisie et la soumission, quelle que soit la page où il est utilisé.
+
+> 👉 Pour en savoir plus, consultez [[Composants React et Hooks]].

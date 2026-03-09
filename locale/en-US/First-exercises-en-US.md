@@ -168,6 +168,7 @@ You have completed the introductory exercises for StartER! You know how to:
 To go further:
 
 * [[Database|database-en-US]]
-* [[Express|express-en-US]]
-* [[React|react-en-US]]
+* [[Creating your first resource|creating-your-first-resource-en-US]]
+* [[Express API and Validation|express-api-and-validation-en-US]]
+* [[React Components and Hooks|react-components-and-hooks-en-US]]
 * [[Types|types-en-US]]
