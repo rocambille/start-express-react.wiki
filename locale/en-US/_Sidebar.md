@@ -17,7 +17,7 @@
 
 &emsp;[[Request lifecycle|request-lifecycle-en-US]]
 
-&emsp;[[Single server|single-server-en-US]]
+&emsp;[[One server|one-server-en-US]]
 
 &emsp;[[The Repository pattern|the-repository-pattern-en-US]]
 
@@ -27,7 +27,7 @@
 
 &emsp;[[Security|security-en-US]]
 
-&emsp;[[Tests|tests-en-US]]
+&emsp;[[Testing|testing-en-US]]
 
 &emsp;[[Deployment|deployment-en-US]]
 
