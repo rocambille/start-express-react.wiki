@@ -10,6 +10,8 @@ La structure par défaut d'une application StartER est un point de départ. Vous
 ├── index.html
 ├── server.ts
 └── src
+    ├── entry-client.tsx
+    ├── entry-server.tsx
     ├── database
     │   └── schema.sql
     ├── express

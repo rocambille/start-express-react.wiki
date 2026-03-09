@@ -11,7 +11,7 @@ const root = createRoot(document.getElementById("container"));
 root.render(<HelloMessage who="world" />);
 ```
 
-If you see the message "hello, world!" displayed in a paragrpah, you've mastered the basics of the library.
+This example allows you to rediscover the basics of the library by displaying the "hello, world!" message in a paragraph.
 
 > [!NOTE]
 > This example intentionally uses JSX. In StartER, all code is written in TypeScript (TSX for components).

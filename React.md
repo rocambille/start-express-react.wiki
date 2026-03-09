@@ -11,7 +11,7 @@ const root = createRoot(document.getElementById("container"));
 root.render(<HelloMessage who="world" />);
 ```
 
-Si vous visualisez le message "hello, world!" affiché dans un paragraphe, vous maitrisez les bases de la bibliothèque.
+Cet exemple vous permet de redécouvrir les bases de la bibliothèque en affichant le message "hello, world!" dans un paragraphe.
 
 > [!NOTE]
 > Cet exemple utilise du JSX volontairement. Dans StartER, tout le code est écrit en TypeScript (TSX pour les composants).

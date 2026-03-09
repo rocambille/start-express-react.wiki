@@ -15,7 +15,7 @@ app.listen(port, () => {
 });
 ```
 
-Si vous visualisez le message "hello, world!" retourné dans une réponse HTTP, vous maitrisez les bases du framework.
+Cet exemple vous permet de redécouvrir les bases du framework en affichant le message "hello, world!" en réponse à un appel réseau.
 
 > [!NOTE]
 > Cet exemple utilise du JavaScript volontairement. Dans StartER, tout le code est écrit en TypeScript.
