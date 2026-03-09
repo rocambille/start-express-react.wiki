@@ -211,3 +211,4 @@ Pour approfondir les aspects techniques du framework, consultez les pages suivan
 * [[Créer sa première ressource]]
 * [[API Express et Validation]]
 * [[Composants React et Hooks]]
+* [[Types]]

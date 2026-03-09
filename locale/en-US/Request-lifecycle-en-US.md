@@ -211,3 +211,4 @@ To delve deeper into the technical aspects of the framework, see the following p
 * [[Creating your first resource|creating-your-first-resource-en-US]]
 * [[Express API and Validation|express-api-and-validation-en-US]]
 * [[React Components and Hooks|react-components-and-hooks-en-US]]
+* [[Types|types-en-US]]

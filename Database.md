@@ -199,6 +199,6 @@ Utilisez des clés étrangères avec contraintes d'intégrité référentielle p
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-La page suivante détaille les routes, actions et validations côté Express :
+Pour aller plus loin :
 
-* [[Express]]
+* [[Créer sa première ressource]]

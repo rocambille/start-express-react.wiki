@@ -199,6 +199,6 @@ Use foreign keys with referential integrity constraints to maintain data consist
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-The next page covers Express routes, actions, and validations:
+To go further:
 
-* [[Express|express-en-us]]
+* [[Creating your first resource|creating-your-first-resource-en-us]]
