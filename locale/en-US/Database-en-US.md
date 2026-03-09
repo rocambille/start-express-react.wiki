@@ -180,7 +180,7 @@ StartER includes [Adminer](https://www.adminer.org/), a lightweight web interfac
    - Password: (value of `MYSQL_ROOT_PASSWORD` in your `.env` file)
    - Database: (value of `MYSQL_DATABASE` in your `.env` file)
 
-To import the schema or the seeder, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=)), and import the file ( `src/database/schema.sql` or  `src/database/seeder.sql`).
+To import the schema or the seeder, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=), and import the file ( `src/database/schema.sql` or  `src/database/seeder.sql`).
 
 ### Best practices
 
