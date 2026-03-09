@@ -5,8 +5,6 @@
 
 **Getting started**
 
-&emsp;[[Home|home-en-US]]
-
 &emsp;[[Installation|installation-en-US]]
 
 &emsp;[[First exercises|first-exercises-en-US]]

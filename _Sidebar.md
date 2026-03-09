@@ -5,8 +5,6 @@
 
 **Bien démarrer**
 
-&emsp;[[Accueil|Home]]
-
 &emsp;[[Installation]]
 
 &emsp;[[Premiers exercices]]
