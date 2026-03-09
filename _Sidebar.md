@@ -3,29 +3,46 @@
 
 <a href="home"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
-* 🚀 **Bien démarrer** (Tutoriels)
+**Bien démarrer**
 
 &emsp;[[Accueil|Home]]
+
 &emsp;[[Installation]]
+
 &emsp;[[Premiers exercices]]
+
 &emsp;[[Créer sa première ressource]]
 
-* 📚 **Explications** (Explanations)
+**Explications**
+
 &emsp;[[Structure des répertoires]]
+
 &emsp;[[Le cycle requête-réponse]]
+
 &emsp;[[Un serveur unique]]
+
 &emsp;[[Le pattern Repository]]
 
-* 🛠️ **Guides** (How-To Guides)
+**Guides**
+
 &emsp;[[Authentification]]
+
 &emsp;[[Sécurité]]
+
 &emsp;[[Tests]]
+
 &emsp;[[Déploiement]]
 
-* 📖 **Référence** (Reference)
+**Référence**
+
 &emsp;[[Database]]
+
 &emsp;[[API Express et Validation]]
+
 &emsp;[[Composants React et Hooks]]
+
 &emsp;[[Types]]
+
 &emsp;[[Scripts CLI]]
+
 &emsp;[[Glossaire technique]]
