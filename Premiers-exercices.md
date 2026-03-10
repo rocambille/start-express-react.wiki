@@ -1,7 +1,12 @@
-Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l'installation.
-Ils vous permettront de vérifier que votre environnement est fonctionnel et d'expérimenter les principes essentiels du framework, du routage Express à l'intégration React.
+**Résumé** : Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l'installation.
 
-## Exercice 1 : Hello World API
+## Les objectifs
+
+Ces exercices vous permettront de vérifier que votre environnement est fonctionnel et d'expérimenter les principes essentiels du framework, du routage Express à l'intégration React.
+
+## Réaliser les exercices
+
+### Exercice 1 : Hello World API
 
 Commençons par un *endpoint* minimaliste qui renvoie le message "hello, world!". Cet exercice valide votre installation et introduit les bases du routage avec Express.
 
@@ -55,7 +60,7 @@ Redémarrez votre serveur si nécessaire et visitez http://localhost:5173/api/he
 
 🎉 Si tout fonctionne, félicitations : votre première route Express est opérationnelle !
 
-## Exercice 2 : Créer une page "À propos"
+### Exercice 2 : Créer une page "À propos"
 
 Passons maintenant au côté client : nous allons créer une page et la relier au système de routage de React Router.
 
@@ -122,7 +127,7 @@ Visitez http://localhost:5173/about dans votre navigateur. Vous devriez voir vot
 
 🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 
-## Exercice 3 : Connecter le frontend au backend
+### Exercice 3 : Connecter le frontend au backend
 
 Dans ce dernier exercice, nous allons relier le frontend et le backend : la page React affichera le message renvoyé par votre API Express.
 
@@ -157,7 +162,7 @@ Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le m
 🎉 Si vous voyez le message "hello, world!" dans votre navigateur, votre intégration est réussie.
 Vous venez de réaliser une boucle complète entre le client React et le serveur Express !
 
-## Félicitations !
+### Félicitations !
 
 Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
@@ -165,7 +170,11 @@ Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 2. Créer une page React et la relier au routeur
 3. Connecter le frontend au backend pour afficher des données dynamiques
 
-Pour aller plus loin :
+## Bonnes pratiques et Cas d'usage
+
+* **Procédez par étapes** : Testez chaque partie (backend isolé, puis frontend isolé) avant de tenter de les connecter. Cela facilite grandement le débogage en cas de problème de récupération des données.
+
+## Voir aussi
 
 * [[Database]]
 * [[Créer sa première ressource]]

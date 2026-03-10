@@ -1,6 +1,10 @@
-StartER relies on a MySQL database to provide persistent storage of application data. This page details its configuration, usage, and best practices for extending it to suit your needs.
+**Summary**: StartER relies on a MySQL database to provide persistent storage of application data. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
-## Configuration
+## MySQL integration
+
+In StartER, the database connection is managed via an asynchronous connection pool. The application checks its availability at startup to prevent configuration errors early on.
+
+## Implementation in StartER
 
 ### Environment variables
 
@@ -95,9 +99,9 @@ createServer().then((server) => {
 // ...
 ```
 
-## Build the database
+### Build the database
 
-### Schema
+#### Schema
 
 The database schema is defined in the `src/database/schema.sql` file.
 
@@ -138,7 +142,7 @@ This command is useful during development to easily reset your database to a cle
 
 Another solution is to import the schema from the Adminer interface provided as a service in StartER.
 
-### Seeder
+#### Seeder
 
 The database content can be defined in the file `src/database/seeder.sql`.
 
@@ -182,7 +186,7 @@ StartER includes [Adminer](https://www.adminer.org/), a lightweight web interfac
 
 To import the schema or the seeder, click "Import", or use this [direct link](http://localhost:8080/?server=database&username=root&db=starter&import=), and import the file ( `src/database/schema.sql` or  `src/database/seeder.sql`).
 
-### Best practices
+## Best practices and Use cases
 
 We recommend including the following fields in each table, where relevant:
 
@@ -199,6 +203,7 @@ Use foreign keys with referential integrity constraints to maintain data consist
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-To go further:
+## See also
 
-* [[Creating your first resource|creating-your-first-resource-en-us]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[The Repository pattern|The-Repository-pattern-en-US]]

@@ -1,8 +1,6 @@
-Authentication is a critical component of modern applications.
-StartER offers a complete and secure implementation, based on Express (backend) and React (frontend), with a **JWT** stored in a **secure cookie**.
-This system illustrates best practices for stateless authentication.
+**Summary**: StartER offers a complete and secure stateless authentication implementation, based on Express and React, with a **JWT** stored in a **secure cookie**.
 
-## Overview
+## The authentication process
 
 The authentication process in StartER is based on a simple exchange:
 
@@ -14,7 +12,9 @@ The authentication process in StartER is based on a simple exchange:
 
 This approach ensures **security**, **simplicity**, and **consistency** between the front and back end.
 
-## Server-side: Express
+## Implementation in StartER
+
+### Server-side: Express
 
 Authentication features are grouped together in the `auth` module:
 
@@ -24,7 +24,7 @@ src/express/modules/auth/
 └── authActions.ts
 ```
 
-### Main Endpoints
+#### Main Endpoints
 
 | Method | Route               | Main action                | Description                               |
 | ------- | ------------------- | -------------------------- | ----------------------------------------- |
@@ -35,7 +35,7 @@ src/express/modules/auth/
 
 These routes are mounted in `src/express/modules/auth/authRoutes.ts` and `src/express/modules/user/userRoutes.ts`.
 
-### Registration (`createUserAndAccessToken`)
+#### Registration (`createUserAndAccessToken`)
 
 Registration creates a new user and automatically logs them in with a single request.
 
@@ -56,7 +56,7 @@ router.post(
 
 On success, the server responds with a `201` status and the authentication cookie is automatically set.
 
-### Creating the token (`createAccessToken`)
+#### Creating the token (`createAccessToken`)
 
 When a user logs in:
 
@@ -81,7 +81,7 @@ res.cookie("__Host-auth", token, cookieOptions);
 
 The cookie is thus inaccessible to client JavaScript, preventing XSS attacks.
 
-### Logout (`destroyAccessToken`)
+#### Logout (`destroyAccessToken`)
 
 The server simply deletes the cookie:
 
@@ -90,7 +90,7 @@ res.clearCookie("__Host-auth", cookieOptions);
 res.sendStatus(204);
 ```
 
-### Token verification (`verifyAccessToken`)
+#### Token verification (`verifyAccessToken`)
 
 Some routes require a logged-in user.
 The `verifyAccessToken` middleware:
@@ -110,7 +110,7 @@ next();
 
 This allows subsequent middlewares to access `req.auth.sub` to identify the logged in user.
 
-## Client-side: React
+### Client-side: React
 
 On the React side, the authentication logic is centralized in a context:
 `src/react/components/auth/AuthContext.tsx`.
@@ -126,7 +126,7 @@ This context provides:
 > [!NOTE]
 > See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/AuthContext.tsx) for details.
 
-### Login
+#### Login
 
 ```typescript
 fetch("/api/access-tokens", {
@@ -148,7 +148,7 @@ fetch("/api/access-tokens", {
 
 The authentication cookie is automatically managed by the browser.
 
-### Logout
+#### Logout
 
 ```typescript
 fetch("/api/access-tokens", {
@@ -160,7 +160,7 @@ fetch("/api/access-tokens", {
 });
 ```
 
-### User interface
+#### User interface
 
 The `AuthForm` component dynamically displays:
 
@@ -191,13 +191,13 @@ With context, this component is integrated into the main layout `src/react/compo
 
 This makes the authentication context available throughout the application.
 
-## Session persistence
+### Session persistence
 
 Authentication with HTTP-only cookies already allows server-side session persistence.
 However, without a restore mechanism, the **React state** (`user`) is lost after a page reload.
 To solve this problem, StartER integrates a `/api/me` endpoint and automatic loading of user information into the authentication context (`AuthContext`).
 
-### `/api/me` endpoint on the Express side
+#### `/api/me` endpoint on the Express side
 
 The `/api/me` endpoint is used to retrieve the information of the currently authenticated user.
 It relies on the presence of the `__Host-auth` cookie, verified and decoded by the `verifyAccessToken` middleware.
@@ -222,7 +222,7 @@ This route returns the user information (id, email) corresponding to the identif
 
 So, even after a browser restart or page refresh, the client can retrieve session information from the server.
 
-### React-side session restoration
+#### React-side session restoration
 
 The authentication context (`AuthContext`) automatically queries `/api/me` when the component is mounted to restore the `user` state if the authentication cookie is still valid.
 
@@ -242,7 +242,7 @@ useEffect(() => {
 
 This effect allows the login to persist across page reloads without requiring reauthentication.
 
-### Summary
+#### Summary
 
 1. When you log in or register, the server creates a `__Host-auth` cookie containing a signed JWT token.
 2. This cookie is automatically sent by the browser with each request.
@@ -251,10 +251,15 @@ This effect allows the login to persist across page reloads without requiring re
 
 In short: the cookie persists in the browser, Express verifies it, React restores the state via `/api/me`.
 
-## Security and Best Practices
+## Best practices and Use cases
 
 1. **Use HTTP-only cookies**: prevents all JavaScript access to the JWT
 2. **Follow the [OWASP recommendations for password hashing](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)**: at the time of writing, Argon2id with a minimum configuration of 19 MB of memory, an iteration count of 2, and 1 degree of parallelism.
 3. **Configure `secure: true` and `sameSite: "strict"`**: protects against CSRF attacks
 4. **Limit token lifetime (`expiresIn: "1h"`)**: a stolen token can only be exploited while it remains valid. A short lifespan reduces the attack window.
 5. **Always verify tokens on the server side** before accessing protected resources: a JWT can be tampered with client-side. Only server-side signature verification guarantees the token's authenticity.
+
+## See also
+
+* [[Security|Security-en-US]]
+* [[A single server|A-single-server-en-US]]

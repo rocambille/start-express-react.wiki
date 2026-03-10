@@ -1,3 +1,11 @@
+**Résumé** : Ce lexique définit les termes techniques, acronymes et concepts couramment employés dans la documentation de StartER.
+
+## Vocabulaire technique
+
+Comprendre le langage de StartER vous permet d'appréhender plus facilement l'architecture de votre application et de mieux naviguer dans la documentation technique.
+
+## Définitions
+
 | Terme | Définition |
 |-------|-----------|
 | **Action** | Fonction Express qui traite une requête et produit une réponse (équivalent d'un *controller* dans d'autres frameworks). |
@@ -12,3 +20,11 @@
 | **Soft delete** | Stratégie de suppression douce : l'enregistrement est marqué avec un `deleted_at` au lieu d'être physiquement supprimé. |
 | **SSR** | Server-Side Rendering — le serveur génère le HTML de la page avant de l'envoyer au navigateur. |
 | **Stateless** | Architecture sans état côté serveur : chaque requête contient toutes les informations nécessaires à son traitement. |
+
+## Bonnes pratiques et Cas d'usage
+
+* **Référez-vous au glossaire** : Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à venir vérifier sa signification ici.
+
+## Voir aussi
+
+* [[Le cycle requête-réponse]]

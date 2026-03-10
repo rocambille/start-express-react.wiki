@@ -1,3 +1,11 @@
+**Summary**: This page documents the productivity scripts provided with StartER via `npm run` commands.
+
+## Automation and utilities
+
+StartER comes with several scripts centralizing repetitive tasks (module creation, cleaning, database synchronization, code quality checking). These commands facilitate development and ensure project consistency.
+
+## Using the scripts
+
 StartER provides several productivity scripts in the `bin/` folder, executable via the `npm run` commands defined in `package.json`:
 
 | Command               | Description                                                 |
@@ -64,3 +72,12 @@ npm run biome:check    # Checks code format and quality
 npm run biome:fix      # Automatically fixes issues
 npm run types:check    # Checks TypeScript typing
 ```
+
+## Best practices and Use cases
+
+* **Use `make:clone`**: This is the safest way to create or iterate on a new Backend or Frontend module without forgetting files or renames.
+* **Continuous Integration**: Checking scripts (`biome:check`, `types:check`) are ideal for integration into your CI/CD pipelines.
+
+## See also
+
+* [[Directory structure|Directory-structure-en-US]]

@@ -1,6 +1,12 @@
-This page documents the basics of client-side routing with React Router and state management with custom hooks in StartER.
+**Summary**: This page documents the basics of client-side routing with React Router and state management with custom hooks in StartER.
 
-## Creating routes
+## Routing and UI
+
+In a React application, the user interface (UI) is built using components. Client-side routing, provided by React Router, allows navigating between different views without reloading the entire page. **Hooks** are used to isolate business logic (data fetching, state updates) outside purely visual components.
+
+## Building your interface
+
+### Creating routes
 
 Coupled with [React Router in *data* mode](https://reactrouter.com/start/data/custom), StartER provides an entry point for your React pages in the `src/react/routes/tsx` file: this is where you must declare your React routes. Each route has two mandatory parts: a URL pattern and an element to display when the pattern matches the current URL in the browser's address bar.
 
@@ -59,7 +65,7 @@ export default [
 
 Once your routes are defined, you can associate React components with them.
 
-## Custom hook
+### Custom hook
 
 A custom hook is a reusable function that encapsulates logic related to a specific need, such as fetching or updating data.
 
@@ -124,3 +130,13 @@ export const useItems = () => {
 > This example is simplified. See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts) for details.
 
 This way, most of the data fetching and updating logic on the client side is centralized in the hook, separating data access from display.
+
+## Best practices and Use cases
+
+* **Separate logic and display**: Use custom hooks (`useItems`, `useAuth`, etc.) to keep your UI components clean and simple.
+* **Caching**: Cleverly use the `cache` utility function to avoid unnecessary network calls.
+
+## See also
+
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[One server|One-server-en-US]]

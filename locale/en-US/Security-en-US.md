@@ -1,11 +1,13 @@
-Web security is a vast field, and it's normal to feel overwhelmed at first. StartER's goal is not to cover everything, but to **implement essential protections** and help you understand why they exist.
+**Summary**: StartER implements essential protections to secure your web application against common vulnerabilities (CSRF, XSS, brute force attacks).
 
-This page describes the security mechanisms integrated into StartER: security middlewares, CSRF protection, XSS strategy, cookie management, authentication policy, and recommended best practices.
+## Security concepts
+
+Web security is a vast field, and it's normal to feel overwhelmed at first. StartER's goal is not to cover everything, but to equip you with a solid foundation and help you understand why these protections exist.
 
 > [!TIP]
-> If you're discovering these concepts, read this page in order: each section builds on the previous ones. Technical terms are defined in the [[Request lifecycle glossary|request-lifecycle-en-US#glossary]].
+> If you're discovering these concepts, read this page in order: each section builds on the previous ones. Technical terms are defined in the [[Technical glossary|Technical-glossary-en-US]].
 
-## Security middlewares
+## Implementation in StartER
 
 StartER integrates several security middlewares in `server.ts`, activated before any routes:
 
@@ -54,7 +56,7 @@ if (isProduction) {
 }
 ```
 
-## CSRF (Cross-Site Request Forgery)
+### CSRF (Cross-Site Request Forgery)
 
 In the StartER architecture:
 
@@ -75,7 +77,7 @@ StartER uses additional protection, especially for mutative requests (POST, PUT,
 >
 > To go deeper, we recommend reading [the OWASP documentation](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
-### Client-side token generation
+#### Client-side token generation
 
 The front end generates a CSRF token using the `csrfToken()` utility in [`src/react/components/utils`](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.ts):
 
@@ -92,7 +94,7 @@ Each mutative request includes a header containing the same value as the one sto
 X-CSRF-Token: <token>
 ```
 
-### Server-side verification
+#### Server-side verification
 
 The server:
 
@@ -109,7 +111,7 @@ This approach is acceptable as long as:
 
 * `SameSite=strict` eliminates the possibility of a third-party site sending the necessary cookies.
 
-## XSS protection
+### XSS protection
 
 The core of XSS protection lies on the front end:
 
@@ -122,7 +124,7 @@ On the backend:
 * JSON responses are served with a `Content-Type: application/json`, which prevents them from being interpreted as executable HTML or JavaScript,
 * all data stored in the database is treated as opaque content on the frontend.
 
-### Additional tips
+#### Additional tips
 
 For projects that want to go further:
 
@@ -133,7 +135,7 @@ For projects that want to go further:
 > [!TIP]
 > Helmet's default CSP is a good starting point. See the [Helmet documentation](https://helmetjs.github.io/) to customize directives according to your needs.
 
-## Cookies, authentication, and integrity
+### Cookies, authentication, and integrity
 
 StartER uses two main cookies:
 
@@ -148,7 +150,7 @@ Both are:
 
 The `__Host-auth` cookie is set to `HttpOnly`, making it inaccessible to client-side JavaScript code. This is not the case for the CSRF token, which is written client-side.
 
-### Access tokens (JWT)
+#### Access tokens (JWT)
 
 The JWT stored in a cookie does not represent a session but a **signed attestation**. Its lifespan must remain short to limit the window of opportunity for a compromised token.
 
@@ -159,7 +161,7 @@ Key points:
 * The server does not store session state,
 * Revocation occurs via expiration or an explicit request to the server to delete the cookie (logout).
 
-## Limiting attack surfaces
+### Best practices and Use cases
 
 ### No cross-site cookies
 
@@ -228,3 +230,8 @@ A periodic mechanism (monthly/quarterly) is recommended to prevent:
 
 * the potential leakage of a key,
 * the persistence of old tokens signed with an obsolete key.
+
+## See also
+
+* [[Authentication|Authentication-en-US]]
+* [[Technical glossary|Technical-glossary-en-US]]

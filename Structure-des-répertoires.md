@@ -1,5 +1,10 @@
-La structure par défaut d'une application StartER est un point de départ. Vous êtes libre d'organiser votre application comme bon vous semble. StartER n'impose aucune contrainte quant à l'emplacement d'un élément, tant que vous adaptez le code à votre organisation : vous avez la main !
+**Résumé** : La structure par défaut d'une application StartER est un point de départ. Vous êtes libre d'organiser votre application comme bon vous semble. StartER n'impose aucune contrainte quant à l'emplacement d'un élément, tant que vous adaptez le code à votre organisation : vous avez la main !
 
+## L'organisation des fichiers
+
+StartER propose une structure de départ robuste, mais non stricte. L'objectif est d'avoir une organisation claire pour vos fichiers frontend et backend, ainsi que la configuration.
+
+## Vue détaillée de StartER
 ```text
 .
 ├── .env
@@ -28,9 +33,9 @@ La structure par défaut d'une application StartER est un point de départ. Vous
 
 Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
 
-## Le répertoire racine
+### Le répertoire racine
 
-### Les fichiers `.env`
+#### Les fichiers `.env`
 
 StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle commun pour partager les variables nécessaires sans exposer d'informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
 
@@ -59,16 +64,6 @@ ou `MYSQL_RANDOM_ROOT_PASSWORD`. Référez-vous à la [documentation de l'image 
 * des variables supplémentaires pour des outils tiers que vous avez installés,
 * vos propres variables.
 
----
-
-**À retenir**
-
-* Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application StartER. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application StartER.
-
-* Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git, car chaque poste (machine locale ou serveur) exécutant votre application StartER pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque de sécurité si des intrus accédaient à votre dépôt, car vos identifiants sensibles seraient exposés.
-
----
-
 Pour démarrer votre application, StartER utilise [`tsx`](https://tsx.is) (qui utilise la commande `node` sous le capot) avec l'option `--env-file` pour charger votre fichier `.env`. Vos variables sont alors disponibles sur `process.env`.
 
 ```typescript
@@ -91,7 +86,7 @@ Vous pouvez éditer les options de la commande `tsx` dans les scripts du fichier
 
 Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire une configuration plus complexe avec des fichiers `.env` multiples (`.env.local`, `.env.prod`...). Référez-vous à la [documentation de `--env-file`](https://nodejs.org/api/cli.html#--env-fileconfig) pour plus de détails.
 
-### Les fichiers Docker
+#### Les fichiers Docker
 
 D'après la [documentation officielle](https://docs.docker.com/get-started/docker-overview/) :
 
@@ -146,7 +141,7 @@ Pour créer et démarrer les conteneurs en mode production, lancez la commande :
 docker compose -f compose.prod.yaml up --build
 ```
 
-### Le fichier `index.html`
+#### Le fichier `index.html`
 
 Le fichier `index.html` fait référence à `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[le serveur unique|un serveur unique]] de StartER pour les détails avancés).
 
@@ -185,11 +180,11 @@ Le fichier `index.html` fait référence à `entry-client` et inclut un marqueur
 
 Référez-vous à la [documentation de Pico CSS](https://picocss.com/docs/css-variables) pour la liste des variables disponibles.
 
-### Le fichier `server.ts`
+#### Le fichier `server.ts`
 
 Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre un serveur Express et un serveur Vite pour créer [[un serveur unique]].
 
-## Le répertoire `src`
+### Le répertoire `src`
 
 La majeure partie de votre application StartER est hébergée dans le répertoire `src`. Par défaut, le répertoire `src` contient les répertoires :
 
@@ -204,7 +199,14 @@ Le répertoire `database` contient votre schéma de base de données ainsi que l
 
 Le répertoire `types` contient les définitions de types TypeScript partagées par l'ensemble de votre application StartER.
 
-Ces répertoires constituent la base de votre application StartER. Pour en comprendre les rôles et interactions, consultez les pages suivantes :
+Ces répertoires constituent la base de votre application StartER.
+
+## Bonnes pratiques et Cas d'usage
+
+* **Partagez les variables non sensibles** : Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application StartER. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
+* **Ne commitez jamais de secrets** : Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) exécutant l'application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque critique de sécurité.
+
+## Voir aussi
 
 * [[Database]]
 * [[Créer sa première ressource]]

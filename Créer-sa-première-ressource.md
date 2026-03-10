@@ -1,6 +1,10 @@
-Ce tutoriel vous guide dans la création d'une ressource complète (un "item") métier, depuis la réception de la requête par le backend jusqu'à la création de l'interface utilisateur sur le frontend.
+**Résumé** : Ce tutoriel vous guide dans la création d'une ressource complète (un "item") métier, depuis la réception de la requête par le backend jusqu'à la création de l'interface utilisateur sur le frontend.
 
-## Partie 1 : Le Backend (Express)
+## Le concept de ressource
+
+Dans le développement web moderne, une **ressource** représente une entité métier (un utilisateur, un article, un produit, ou n'importe quel *item*). La gestion de cette ressource implique de créer des points d'accès sur le serveur (via une API) et des vues correspondantes côté client (via des composants React) pour permettre les opérations de création, lecture, mise à jour et suppression (CRUD).
+
+## Partie 1 : Le Backend Express
 
 Dans StartER, la création du [[serveur unique|Un serveur unique]] s'appuie sur les routes définies dans `src/express/routes.ts`.
 
@@ -210,7 +214,7 @@ export default { browse };
 
 > 👉 Pour accéder et manipuler les données dans vos actions, consultez : [[Le pattern Repository]] et [[API Express et Validation]].
 
-## Partie 2 : Le Frontend (React)
+## Partie 2 : Le Frontend React
 
 Une fois l'API prête, il faut construire l'interface.
 
@@ -477,4 +481,14 @@ export default ItemForm;
 
 Ce pattern rend le code plus réutilisable : un seul composant gère la saisie et la soumission, quelle que soit la page où il est utilisé.
 
-> 👉 Pour en savoir plus, consultez [[Composants React et Hooks]].
+## Bonnes pratiques et Cas d'usage
+
+* **Un fichier = une responsabilité** : Séparez toujours les déclarations de routes des callbacks en isolant vos actions.
+* **Architecture modulaire** : Regroupez vos fichiers par ressource (`item`, `user`, etc.) plutôt que par type de fichier.
+* **Composants réutilisables** : Centralisez la logique de formulaire dans un seul composant alimenté par des props différentes selon les cas (création, édition).
+
+## Voir aussi
+
+* [[Le pattern Repository]]
+* [[API Express et Validation]]
+* [[Composants React et Hooks]]

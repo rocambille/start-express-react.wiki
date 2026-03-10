@@ -1,6 +1,10 @@
-This tutorial guides you through creating a complete resource (an "item") from receiving the request on the backend to creating the user interface on the frontend.
+**Summary**: This tutorial guides you through creating a complete resource (an "item") from receiving the request on the backend to creating the user interface on the frontend.
 
-## Part 1: The Backend (Express)
+## The resource concept
+
+In modern web development, a **resource** represents a business entity (a user, an article, a product, or any *item*). Managing this resource involves creating access points on the server (via an API) and corresponding client-side views (via React components) to allow creation, read, update, and deletion operations (CRUD).
+
+## Part 1: The Express Backend
 
 In StartER, the creation of the [[single server|single-server-en-US]] relies on the routes defined in `src/express/routes.ts`.
 
@@ -210,7 +214,7 @@ export default { browse };
 
 > 👉 To access and manipulate data in your actions, check out: [[The Repository pattern|the-repository-pattern-en-US]] and [[Express API and Validation|express-api-and-validation-en-US]].
 
-## Part 2: The Frontend (React)
+## Part 2: The React Frontend
 
 Once the API is ready, you need to build the interface.
 
@@ -477,4 +481,14 @@ export default ItemForm;
 
 This pattern makes the code more reusable: a single component handles input and submission, regardless of the page where it is used.
 
-> 👉 To learn more, see [[React Components and Hooks|react-components-and-hooks-en-us]].
+## Best practices and Use cases
+
+* **One file = one responsibility**: Always separate route declarations from callbacks by isolating your actions.
+* **Modular architecture**: Group your files by resource (`item`, `user`, etc.) rather than by file type.
+* **Reusable components**: Centralize form logic into a single component populated by different props depending on the case (creation, editing).
+
+## See also
+
+* [[The Repository pattern|The-Repository-pattern-en-US]]
+* [[Express API and Validation|Express-API-and-Validation-en-US]]
+* [[React Components and Hooks|React-Components-and-Hooks-en-US]]

@@ -1,3 +1,11 @@
+**Summary**: This glossary defines the technical terms, acronyms, and concepts commonly used in the StartER documentation.
+
+## Technical vocabulary
+
+Understanding StartER's language makes it easier to grasp your application's architecture and navigate the technical documentation.
+
+## Definitions
+
 | Term | Definition |
 |------|------------|
 | **Action** | An Express function that processes a request and produces a response (equivalent to a *controller* in other frameworks). |
@@ -12,3 +20,11 @@
 | **Soft delete** | A soft deletion strategy: the record is marked with a `deleted_at` timestamp instead of being physically removed. |
 | **SSR** | Server-Side Rendering — the server generates the HTML of the page before sending it to the browser. |
 | **Stateless** | A server-side architecture without state: each request contains all the information needed for processing. |
+
+## Best practices and Use cases
+
+* **Refer to the glossary**: Whenever a term seems unclear during a tutorial, feel free to check its meaning here.
+
+## See also
+
+* [[Request lifecycle|Request-lifecycle-en-US]]

@@ -1,9 +1,14 @@
-Cette section présente les différentes manières de déployer une application StartER, en environnement de développement ou de production.
+**Résumé** : Cette section présente les différentes manières de déployer une application StartER, en environnement de développement ou de production.
+
+## L'architecture isomorphe
+
 StartER repose sur une architecture isomorphe (frontend et backend intégrés), ce qui simplifie la configuration : une seule commande permet de construire et de lancer l'ensemble du projet.
 
-## Environnement local
+## Implémentation dans StartER
 
-### Mode développement
+### Environnement local
+
+#### Mode développement
 
 En mode développement, le serveur est lancé avec Vite configuré en *middleware mode*.
 Cela permet de bénéficier du rechargement à chaud, d'un rendu serveur (SSR) dynamique, et d'une compilation à la volée.
@@ -20,7 +25,7 @@ http://localhost:5173
 
 Ce mode utilise les sources brutes (TypeScript, JSX...) sans passer par un processus de build.
 
-### Mode production locale
+#### Mode production locale
 
 Pour simuler un environnement de production sans Docker, il suffit de lancer la séquence de build puis d'exécuter le serveur compilé :
 
@@ -40,12 +45,12 @@ Quand `NODE_ENV=production` dans les variables d'environnement, le serveur Expre
 * sert les fichiers statiques précompilés depuis `dist/client`
 * utilise le rendu serveur depuis `dist/server/entry-server`
 
-## Déploiement avec Docker Compose
+### Déploiement avec Docker Compose
 
 StartER inclut une configuration Docker prête à l'emploi, compatible avec MySQL et Adminer.
 Deux fichiers sont fournis : `compose.yaml` pour le développement et `compose.prod.yaml` pour la production.
 
-### Environnement de développement
+#### Environnement de développement
 
 Le mode développement lance les services suivants :
 
@@ -61,7 +66,7 @@ docker compose up --build
 
 L'application sera accessible sur `http://localhost:5173`, et Adminer sur `http://localhost:8080`.
 
-### Environnement de production
+#### Environnement de production
 
 Le fichier `compose.prod.yaml` reprend la configuration de développement, mais avec :
 
@@ -82,7 +87,7 @@ docker compose -f compose.prod.yaml up --build
 
 Le build client et serveur sera généré dans `dist/`, et le serveur Express servira directement les fichiers optimisés.
 
-### Base de données et persistance
+#### Base de données et persistance
 
 La configuration de la base MySQL est définie dans `compose.yaml` :
 
@@ -105,7 +110,7 @@ Adminer est accessible en mode développement à l'adresse suivante :
 http://localhost:8080
 ```
 
-## Variables d'environnement
+### Variables d'environnement
 
 Les variables nécessaires au fonctionnement de StartER sont définies dans le fichier `.env`.
 Par exemple :
@@ -119,13 +124,13 @@ MYSQL_DATABASE=starter
 
 Le fichier `.env` est automatiquement lu par les scripts `npm` et par les services Docker (`env_file: ./.env`).
 
-## Déploiement avec Caddy
+### Déploiement avec Caddy
 
 [Caddy](https://caddyserver.com/) est une plateforme puissante et extensible pour servir des sites, services et applications web.
 Il gère [automatiquement les certificats HTTPS](https://caddyserver.com/docs/automatic-https) et offre un reverse proxy très simple à configurer.
 C'est un bon complément pour finaliser le déploiement de votre application StartER sur une machine serveur.
 
-### Exemple de configuration
+#### Exemple de configuration
 
 Caddy utilise un format de configuration plutôt accessible : le fichier `Caddyfile`.
 Une configuration type pour StartER pourrait ressembler à ceci :
@@ -151,7 +156,7 @@ example.com {
 * `log` stocke les journaux des requêtes dans un fichier local.
 * HTTPS est configuré automatiquement (aucune gestion manuelle de certificat n'est nécessaire).
 
-### Démarrage de l'application
+#### Démarrage de l'application
 
 1. Construire et démarrer StartER en mode production :
 
@@ -167,9 +172,14 @@ example.com {
 
 L'application sera alors disponible à l'adresse configurée (`https://example.com`).
 
-## Bonnes pratiques
+## Bonnes pratiques et Cas d'usage
 
 * **Ne pas inclure** le fichier `.env` dans le dépôt Git.
 * En production, **utiliser une clé secrète différente** (`APP_SECRET`) de celle utilisée en développement.
 * Toujours exécuter `npm run build` avant un déploiement si vous ne passez pas par Docker.
 * Si vous utilisez Caddy, laissez-le gérer TLS et les en-têtes de proxy : aucune configuration SSL n'est nécessaire dans Express.
+
+## Voir aussi
+
+* [[Un serveur unique]]
+* [[Installation]]

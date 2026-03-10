@@ -1,8 +1,8 @@
-## Discover StartER
+**Summary**: StartER is a web application framework for educational purposes based on React / Express. Whether you are a beginner or an experienced developer, this guide will walk you through installing and configuring your first StartER application in a few minutes.
 
-StartER is a web application framework for educational purposes. A web framework provides a structure and starting point for creating an application, allowing you to focus on completing a project. Based on [React](https://react.dev/) / [Express](https://expressjs.com/), StartER strives to provide a seamless and educational development experience while still enabling powerful features.
+## Overview
 
-Whether you are a complete novice or a novice with experience, we will guide you through your first steps with StartER.
+A web framework provides a structure and starting point for creating an application, allowing you to focus on completing a project.
 
 ### Why StartER?
 
@@ -14,13 +14,13 @@ If you're at a more advanced stage, StartER will provide a solid foundation for 
 
 StartER combines what we believe to be the best packages in the JS ecosystem to build **a robust and enjoyable environment**. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
 
-## Create a StartER application
+## Step-by-step installation
 
 ### Requirements
 
 Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download) and [Docker Engine](https://docs.docker.com/engine/install/) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
 
-### Creating an application
+### Creating an application from the template
 
 The StartER GitHub repository is a [template repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template). To use it:
 
@@ -42,7 +42,9 @@ The StartER GitHub repository is a [template repository](https://docs.github.com
 
 6. Click <kbd>Create repository</kbd>.
 
----
+6. Click <kbd>Create repository</kbd>.
+
+### Cloning the application locally
 
 Now you can [clone your repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
 
@@ -89,7 +91,7 @@ Now you can install the dependencies into your project's local `node_modules` di
 npm install
 ```
 
-## Initial configuration
+### Initial configuration
 
 Depending on the application's runtime environment, you may find it useful to have different configuration values.
 
@@ -112,17 +114,9 @@ Here are the required variables that you must fill in with your own values:
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
----
+For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
-**Keep in mind**
-
-* You can include additional variables in your application's `.env.sample` file. By adding entries to the `.env.sample` file, other members of your team can clearly identify the environment variables required to run your application.
-
-* Your `.env` file should never be added in a Git commit, as each workstation (local machine or server) running your application may require a different environment configuration. Furthermore, this would pose a security issue if intruders accessed your repository, as your sensitive credentials would be exposed.
-
----
-
-## Start the application
+### Start the application
 
 Once the application is built and configured, you can start the development server and other StartER services with `docker compose`.
 
@@ -140,9 +134,14 @@ Also, the database management tool [Adminer](https://www.adminer.org/) will be a
 - Password: (value of `MYSQL_ROOT_PASSWORD` in your `.env` file)
 - Database: (value of `MYSQL_DATABASE` in your `.env` file)
 
-## Where to go next
+## Best practices and Use cases
 
-Now that you've created your StartER application, you might be wondering what you need to learn next. We strongly recommend that you familiarize yourself with how StartER works by consulting the following documentation:
+* **Share non-sensitive variables**: You can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
+* **Never commit secrets**: Your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
+
+## See also
+
+Now that you've created your StartER application, you might be wondering what you need to learn next. We strongly recommend checking out the following documentation:
 
 * [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
 * [[First exercises|first-exercises-en-US]] (for beginners who enjoy doing)

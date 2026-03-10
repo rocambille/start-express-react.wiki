@@ -1,6 +1,8 @@
-Testing is an essential skill for developers, and StartER gives you a ready-to-use environment to learn and practice. Even if testing seems complex at first, the tests included in the project serve as concrete examples to build upon.
+**Summary**: This page describes the organization, objectives, and best practices for testing in StartER. The entire setup is based on **Vitest**, **supertest**, and **React Testing Library**.
 
-This page describes the organization, objectives, and best practices for testing in StartER. The entire setup is based on **Vitest**, **supertest**, and **React Testing Library**.
+## The importance of testing
+
+Testing is an essential skill for developers, and StartER gives you a ready-to-use environment to learn and practice. Even if testing seems complex at first, the tests included in the project serve as concrete examples to build upon.
 
 > [!TIP]
 > You don't need to understand everything at once. Start by running the existing tests, then read this page to understand how they work.
@@ -8,8 +10,6 @@ This page describes the organization, objectives, and best practices for testing
 > ```bash
 > docker compose run --build --rm server npm run test
 > ```
-
-## Objectives
 
 Testing serves several purposes:
 
@@ -21,7 +21,9 @@ Testing serves several purposes:
 
 The goal is not to achieve maximum coverage, but to cover the critical points: authentication, resource access, input validation, and state consistency.
 
-## Test organization
+## Implementation in StartER
+
+### Test organization
 
 Tests are grouped in the `tests/` folder according to three categories:
 
@@ -31,7 +33,7 @@ Tests are grouped in the `tests/` folder according to three categories:
 
 Each group uses its own tools and mocking strategies, while maintaining a common philosophy: executing the complete business logic while controlling the external environment (database, network calls, authentication).
 
-## Installation tests
+### Installation tests
 
 The tests in the `tests/setup/` folder validate the proper functioning of the minimal environment:
 
@@ -55,11 +57,11 @@ describe("Database connection", () => {
 });
 ```
 
-## API tests
+### API tests
 
 API tests are organized by module (`auth`, `items`...) and use a full Express environment, but with a completely mocked database.
 
-### Mock database
+#### Mock database
 
 The goal is to test the API without relying on a MySQL instance. The `tests/api/utils.ts` file provides a `mockDatabaseClient()` function that replaces `databaseClient.query` with an in-memory implementation capable of responding to common SQL queries (`SELECT`, `INSERT`, `UPDATE`, `DELETE`).
 
@@ -68,7 +70,7 @@ The initial dataset (`mockedData`) is reset for each test using `resetMockData()
 > [!NOTE]
 > See the [full code](https://github.com/rocambille/start-express-react/blob/main/tests/api/utils.ts) for details.
 
-### Mock authentication
+#### Mock authentication
 
 JWT calls are mocked at the test level to precisely control the execution context:
 
@@ -80,7 +82,7 @@ vi.spyOn(jwt, "verify").mockImplementation(
 
 This allows you to test authorization rules. For example: a user can only modify their own resources.
 
-### HTTP calls with supertest
+#### HTTP calls with supertest
 
 API tests use a real Express server set up in an isolated environment with [supertest](https://www.npmjs.com/package/supertest):
 
@@ -96,7 +98,7 @@ const response = await api.get("/api");
 
 Actions, validators, and middleware are therefore tested in an integrated manner, while remaining independent of an external database.
 
-## React Tests
+### React Tests
 
 React tests are located in `tests/react/` and use the following tools:
 
@@ -106,7 +108,7 @@ React tests are located in `tests/react/` and use the following tools:
 
 * A `fetch` mock to avoid network requests (see [tests/api/utils.ts](https://github.com/rocambille/start-express-react/blob/main/tests/react/utils.ts)).
 
-### Mock authentication context
+#### Mock authentication context
 
 The authentication context can be mocked for components that depend on it:
 
@@ -128,7 +130,7 @@ Using `vi.fn()` on methods allows you to check their calls:
 expect(auth.login).toHaveBeenCalledWith(...);
 ```
 
-### Component mount testing
+#### Component mount testing
 
 The tests primarily verify that the components are assembled correctly and that they perform as expected.
 
@@ -152,7 +154,7 @@ To learn more about:
 
 * Simulation of interactions, such as button clicks for example, see the [introduction on `user-event`](https://testing-library.com/docs/user-event/intro).
 
-## Best practices
+## Best practices and Use cases
 
 A few principles guide the writing of tests:
 
@@ -171,7 +173,7 @@ No dependencies on external services or a real database.
 * **The style should remain close to living documentation**
 Each test provides a readable and consistent example of the expected behavior of the API or components.
 
-## CLI
+### CLI
 
 To run all tests and collect coverage
 
@@ -190,3 +192,7 @@ To run a specific test file, for example `tests/react/item.test.tsx`:
 ```bash
 docker compose run --build --rm server npm run test react/item
 ```
+
+## See also
+
+* [[Installation|Installation-en-US]]

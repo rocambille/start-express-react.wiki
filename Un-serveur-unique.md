@@ -1,18 +1,14 @@
-Vite fournit un serveur de développement qui intègre des [fonctionnalités avancées](https://vite.dev/guide/features.html) (par exemple, le <abbr title="Hot Module Replacement">HMR</abbr> ou la gestion native de JSX). L'outil fonctionne parfaitement pour notre application React.
+**Résumé** : Dans StartER, l'architecture s'appuie sur un **serveur unique** en attachant un serveur de développement Vite au serveur Express. Cela simplifie le développement tout en permettant le rendu côté serveur (SSR) de manière fluide.
 
-Mais lorsque vous souhaitez inclure une application Express, les choses peuvent devenir compliquées pour gérer 2 serveurs indépendants (le serveur de développement Vite et le serveur Express) et les faire communiquer ensemble.
+## Les concepts de base
 
----
-
-Dans StartER, nous avons choisi d'implémenter un **serveur unique** en attachant un serveur de développement Vite au serveur de notre application Express.
-
----
-
-En complément, cette architecture à serveur unique nous permet d'activer le rendu côté serveur (<abbr title="Server-Side Rendering">SSR</abbr>) de manière fluide. Le SSR fait référence à l'exécution d'une application dans Node.js, son pré-rendu en HTML et enfin son hydratation sur le client.
+Vite fournit un serveur de développement qui intègre des [fonctionnalités avancées](https://vite.dev/guide/features.html) (par exemple, le <abbr title="Hot Module Replacement">HMR</abbr> ou la gestion native de JSX). L'outil fonctionne parfaitement pour notre application React. Mais lorsque vous souhaitez inclure une application Express, les choses peuvent devenir compliquées pour gérer 2 serveurs indépendants (le serveur de développement Vite et le serveur Express) et les faire communiquer ensemble.
 
 La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ssr.html). Cette page reprend les étapes implémentées dans StartER et les complète avec des éléments spécifiques à React Router.
 
-## Structure
+## Implémentation dans StartER
+
+### Structure
 
 Si nous isolons les éléments clés du SSR dans StartER, la structure des fichiers source est la suivante :
 
@@ -38,7 +34,7 @@ Le fichier `index.html` référence `entry-client` et inclut un marqueur où le 
 
 Vous pouvez utiliser n'importe quel marqueur que vous préférez à la place de `<!--ssr-outlet-->`, à condition qu'il puisse être détecté sans ambiguité.
 
-## Configuration du serveur de développement
+### Configuration du serveur de développement
 
 Dans notre application SSR, Vite est utilisé en mode middleware. Cela nous permet d'avoir un contrôle total sur notre serveur principal et de dissocier Vite de l'environnement de production.
 
@@ -241,7 +237,7 @@ export const render = async (template: string, req: Request, res: Response) => {
 };
 ```
 
-## Déployer en production
+### Déployer en production
 
 Pour déployer un projet SSR en production, nous devons :
 
@@ -265,3 +261,13 @@ Le reste de la logique de déploiement se trouve dans `server.ts`, où StartER a
 
 > [!NOTE]
 > Voir les codes complets pour les détails : [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts), [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx), [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx).
+
+## Bonnes pratiques et Cas d'usage
+
+* **Compréhension du SSR** : Ne modifiez ce comportement que si vous comprenee parfaitement le cycle de rendu serveur de React et la mécanique de `renderToPipeableStream`.
+* **Utilisation native** : Profitez de ce serveur unifié pour partager facilement l'état ou l'authentification entre l'API et le client via des cookies sécurisés HTTP-only.
+
+## Voir aussi
+
+* [[Le cycle requête-réponse]]
+* [[Déploiement]]

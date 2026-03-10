@@ -1,11 +1,13 @@
-La sécurité web est un domaine vaste, et il est normal de se sentir dépassé au début. L'objectif de StartER n'est pas de tout couvrir, mais de **mettre en place les protections essentielles** et de vous aider à comprendre pourquoi elles existent.
+**Résumé** : StartER met en place les protections essentielles pour sécuriser votre application web contre les failles courantes (CSRF, XSS, attaques par force brute).
 
-Cette page décrit les mécanismes de sécurité intégrés dans StartER : middlewares de sécurité, protection CSRF, stratégie contre le XSS, gestion des cookies, politique d'authentification, ainsi que les bonnes pratiques recommandées.
+## Les concepts de sécurité
+
+La sécurité web est un domaine vaste, et il est normal de se sentir dépassé au début. L'objectif de StartER n'est pas de tout couvrir, mais de vous équiper avec un socle solide et de vous aider à comprendre pourquoi ces protections existent.
 
 > [!TIP]
-> Si vous découvrez ces concepts, lisez cette page dans l'ordre : chaque section s'appuie sur les précédentes. Les termes techniques sont définis dans le [[Le-cycle-requête-réponse#glossaire|glossaire]].
+> Si vous découvrez ces concepts, lisez cette page dans l'ordre : chaque section s'appuie sur les précédentes. Les termes techniques sont définis dans le [[Glossaire technique|Glossaire-technique]].
 
-## Middlewares de sécurité
+## Implémentation dans StartER
 
 StartER intègre plusieurs middlewares de sécurité dans `server.ts`, activés avant toute route :
 
@@ -54,7 +56,7 @@ if (isProduction) {
 }
 ```
 
-## CSRF (Cross-Site Request Forgery)
+### CSRF (Cross-Site Request Forgery)
 
 Dans l'architecture de StartER :
 
@@ -75,7 +77,7 @@ StartER utilise une protection additionnelle, notamment pour les requêtes mutat
 >
 > Pour compléter sur le sujet, nous vous recommandons de lire [la documentation de l'OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
-### Génération d'un jeton côté client
+#### Génération d'un jeton côté client
 
 Le front génère un jeton CSRF par l'utilitaire `csrfToken()` dans [`src/react/components/utils`](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.ts) :
 
@@ -92,7 +94,7 @@ Chaque requête mutative inclut un en-tête contenant la même valeur que celle 
 X-CSRF-Token: <token>
 ```
 
-### Vérification côté serveur
+#### Vérification côté serveur
 
 Le serveur :
 
@@ -108,7 +110,7 @@ Cette approche est acceptable tant que :
 * L'API n'est pas exposée à des tiers (pas de cross-site autorisé).
 * `SameSite=strict` élimine la possibilité qu'un site tiers envoie les cookies nécessaires.
 
-## Protection contre le XSS
+### Protection contre le XSS
 
 L'essentiel des protections XSS repose sur le front :
 
@@ -121,7 +123,7 @@ Du côté backend :
 * les réponses JSON sont servies avec un `Content-Type: application/json`, ce qui empêche leur interprétation comme du HTML ou du JavaScript exécutable,
 * toutes les données stockées en base sont traitées comme du contenu opaque côté front.
 
-### Conseils supplémentaires
+#### Conseils supplémentaires
 
 Pour les projets qui souhaitent aller plus loin :
 
@@ -132,7 +134,7 @@ Pour les projets qui souhaitent aller plus loin :
 > [!TIP]
 > La CSP par défaut de Helmet est un bon point de départ. Consultez la [documentation de Helmet](https://helmetjs.github.io/) pour personnaliser les directives selon vos besoins.
 
-## Cookies, authentification et intégrité
+### Cookies, authentification et intégrité
 
 StartER utilise deux cookies principaux :
 
@@ -147,7 +149,7 @@ Les deux sont :
 
 Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend inaccessible par du code JS côté client. Ce n'est pas le cas pour le jeton CSRF qui est écrit côté client.
 
-### Jeton d'accès (JWT)
+#### Jeton d'accès (JWT)
 
 Le JWT stocké en cookie ne représente pas une session mais une **attestation signée**. Sa durée de vie doit rester courte, afin de limiter la fenêtre d'usage d'un jeton compromis.
 
@@ -158,7 +160,7 @@ Points importants :
 * le serveur ne stocke pas d'état de session,
 * la révocation se fait par expiration ou demande explicite au serveur de supprimer le cookie (logout).
 
-## Limitation des surfaces d'attaque
+## Bonnes pratiques et Cas d'usage
 
 ### Pas de cookies cross-site
 
@@ -187,7 +189,7 @@ Helmet configure automatiquement les en-têtes de sécurité essentiels (voir la
 * `X-Frame-Options: DENY` : bloque l'intégration de la page dans une iframe
 * `Referrer-Policy: strict-origin-when-cross-origin` : limite les informations transmises via le header `Referer`
 
-## Gestion des erreurs et messages de sécurité
+### Gestion des erreurs et messages de sécurité
 
 Les erreurs renvoyées par le back sont volontairement sobres :
 
@@ -199,9 +201,9 @@ Les erreurs renvoyées par le back sont volontairement sobres :
 
 Le front affiche ensuite des messages clairs pour l'utilisateur sans révéler d'informations sensibles.
 
-## Recommandations additionnelles
+### Recommandations additionnelles
 
-### Journalisation
+#### Journalisation
 
 Il est recommandé de logger côté serveur les erreurs `401`/`403`, ce qui inclut :
 
@@ -209,7 +211,7 @@ Il est recommandé de logger côté serveur les erreurs `401`/`403`, ce qui incl
 * les tentatives d'accès non authentifiées,
 * les accès interdits.
 
-### Surveillance des mutations
+#### Surveillance des mutations
 
 Les requêtes mutatives (PUT, POST, PATCH, DELETE) devraient être systématiquement loggées avec :
 
@@ -217,9 +219,14 @@ Les requêtes mutatives (PUT, POST, PATCH, DELETE) devraient être systématique
 * utilisateur authentifié,
 * endpoint appelé.
 
-### Rotation des clés JWT
+#### Rotation des clés JWT
 
 Un mécanisme périodique (mensuel / trimestriel) est recommandé pour prévenir :
 
 * la fuite éventuelle d'une clé,
 * la persistance de tokens anciens signés avec une clé obsolète.
+
+## Voir aussi
+
+* [[Authentification]]
+* [[Glossaire technique]]

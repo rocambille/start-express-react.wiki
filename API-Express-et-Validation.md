@@ -1,6 +1,12 @@
-Cette page détaille des concepts avancés du routage Express dans StartER, notamment la conversion des paramètres d'URL en objets métier et la validation des données entrantes.
+**Résumé** : Cette page détaille des concepts avancés du routage Express dans StartER, notamment la conversion des paramètres d'URL en objets métier et la validation des données entrantes.
 
-## Convertir des paramètres
+## Manipulation et sécurité des requêtes
+
+Le backend doit garantir que les données reçues via les requêtes HTTP (dans l'URL ou dans le corps de la requête) sont conformes aux attentes avant de les traiter. Les param converters simplifient la récupération des entités liées à l'URL, tandis qu'un outil comme Zod assure la validation stricte des données entrantes.
+
+## Outils avancés d'Express
+
+### Convertir des paramètres
 
 StartER utilise les ["param converters" d'Express](https://expressjs.com/fr/5x/api.html#app.param), un mécanisme pratique pour transformer des identifiants d'URL en objets métier. Cette approche a deux avantages :
 
@@ -86,7 +92,7 @@ const read: RequestHandler = (req, res) => {
 };
 ```
 
-## Valider les entrées
+### Valider les entrées
 
 Avant d'enregistrer ou de modifier des données, il est essentiel de vérifier leur conformité. StartER s'appuie sur [Zod](https://zod.dev/) pour effectuer cette validation côté serveur.
 
@@ -147,3 +153,13 @@ itemRoutes.put(
 ```
 
 Cette étape garantit que les données traitées par votre API sont cohérentes, sûres et conformes au modèle attendu.
+
+## Bonnes pratiques et Cas d'usage
+
+* **Validez systématiquement** : Ne faites jamais confiance aux données envoyées par le client. Passez toutes vos données via Zod avant de réaliser des opérations.
+* **Fail fast** : Les param converters permettent de renvoyer une erreur 404 immédiatement si la ressource demandée n'existe pas, allégeant la charge du code au niveau des actions.
+
+## Voir aussi
+
+* [[Le cycle requête-réponse]]
+* [[Sécurité]]

@@ -1,5 +1,4 @@
-Le cycle requête-réponse est au cœur de toute application web.
-Dans StartER, il est pris en charge par une architecture unifiée combinant Express (API) et React (interface), le tout géré par [[un serveur unique]].
+**Résumé** : Le cycle requête-réponse est au cœur de toute application web. Dans StartER, il est pris en charge par une architecture unifiée combinant Express (API) et React (interface), le tout géré par [[un serveur unique]].
 
 ## Vue d'ensemble
 
@@ -31,7 +30,9 @@ Ce schéma illustre la circulation des données entre le navigateur, le serveur 
 
 Le cycle peut varier selon le type de requête (API ou page) et l'état d'authentification de l'utilisateur.
 
-## Architecture du serveur
+## Implémentation dans StartER
+
+### Architecture du serveur
 
 Le fichier `server.ts` est le point d'entrée de l'application. Il configure un serveur Express unique, chargé à la fois de :
 
@@ -50,12 +51,12 @@ app.use(/(.*)/, async (req, res, next) => {
 });
 ```
 
-## Traitement des requêtes API
+### Traitement des requêtes API
 
 Les requêtes adressées à l'API (préfixées par `/api`) sont traitées par Express via un système de routage modulaire.
 Chaque module est isolé dans `src/express/modules`, ce qui rend l'architecture facile à étendre.
 
-### Routage
+#### Routage
 
 Les routes sont organisées par modules dans le dossier `src/express/modules` pour être utilisées dans `src/express/routes.ts`. Cela pourrait ressembler à :
 
@@ -111,7 +112,7 @@ router.route(ITEM_PATH)
   .delete(itemActions.destroy);
 ```
 
-### Middlewares intermédiaires
+#### Middlewares intermédiaires
 
 Avant d'arriver à leur action finale, les requêtes traversent une chaîne de middlewares :
 
@@ -121,7 +122,7 @@ Avant d'arriver à leur action finale, les requêtes traversent une chaîne de m
 * Validation des données avec `Zod`
 * ...
 
-### Actions et réponses
+#### Actions et réponses
 
 Les actions sont responsables du traitement final et de la génération des réponses :
 
@@ -143,11 +144,11 @@ Les réponses à une requête d'API peuvent être :
 * Des codes de statut HTTP (pour les requêtes PUT et DELETE)
 * Des codes d'erreur (400, 401, 403, 404...)
 
-## Traitement des requêtes de pages
+### Traitement des requêtes de pages
 
 Pour toutes les autres requêtes (celles qui ne visent pas `/api`), StartER utilise React en mode Server-Side Rendering (SSR) pour générer le HTML initial des pages.
 
-### Processus du SSR
+#### Processus du SSR
 
 Le processus se déroule en 4 étapes dans `entry-server.tsx` :
 
@@ -185,7 +186,7 @@ Ces quatre étapes aboutissent à une page HTML complète envoyée au navigateur
 > [!NOTE]
 > Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx) pour les détails.
 
-### Hydratation côté client
+#### Hydratation côté client
 
 Une fois le HTML initial chargé, le JavaScript client prend le relais : il réactive les composants React déjà présents dans la page et rend l'interface interactive.
 
@@ -203,9 +204,12 @@ Cette hydratation utilise les données pré-chargées pendant le SSR pour évite
 > [!NOTE]
 > Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx) pour les détails.
 
-## Où aller ensuite
+## Bonnes pratiques et Cas d'usage
 
-Pour approfondir les aspects techniques du framework, consultez les pages suivantes :
+* **Gardez les actions légères** : déléguez la logique métier aux services ou aux repositories.
+* **Ne bloquez pas le thread principal** : utilisez les opérations asynchrones (`async`/`await`) pour vos opérations I/O (réseau, base de données).
+
+## Voir aussi
 
 * [[Database]]
 * [[Créer sa première ressource]]

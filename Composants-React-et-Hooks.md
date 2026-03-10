@@ -1,6 +1,12 @@
-Cette page documente les concepts de base du routage côté client avec React Router et de la gestion de l'état avec des hooks personnalisés dans StartER.
+**Résumé** : Cette page documente les concepts de base du routage côté client avec React Router et de la gestion de l'état avec des hooks personnalisés dans StartER.
 
-## Créer des routes
+## Routage et UI
+
+Dans une application React, l'interface utilisateur (UI) est construite à l'aide de composants. Le routage côté client, assuré par React Router, permet de naviguer entre différentes vues sans recharger la page complète. Les **hooks** sont utilisés pour isoler la logique métier (fetch, mise à jour d'états) en dehors des composants purement visuels.
+
+## Construire son interface
+
+### Créer des routes
 
 Couplé à [React Router en mode *data*](https://reactrouter.com/start/data/custom), StartER fournit un point d'entrée pour vos pages React dans le fichier `src/react/routes/tsx` : c'est dans ce fichier que vous devez déclarer vos routes React. Chaque route comporte deux parties obligatoires : un modèle d'URL et un élément à afficher quand le modèle matche avec l'URL courante dans la barre d'URL du navigateur.
 
@@ -59,7 +65,7 @@ export default [
 
 Une fois vos routes définies, vous pouvez leur associer des composants React.
 
-## Hook personnalisé
+### Hook personnalisé
 
 Un hook personnalisé est une fonction réutilisable qui encapsule de la logique liée à un besoin spécifique, comme la récupération ou la mise à jour de données.
 
@@ -124,3 +130,13 @@ export const useItems = () => {
 > Cet exemple est simplifié. Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/react/components/item/hooks.ts) pour les détails.
 
 De cette façon, l'essentiel de la logique de récupération et de mise à jour des données côté client est centralisé dans le hook, séparant ainsi l'accès aux données de l'affichage.
+
+## Bonnes pratiques et Cas d'usage
+
+* **Séparez logique et affichage** : Utilisez des hooks personnalisés (`useItems`, `useAuth`, etc.) pour garder vos composants UI propres et simples.
+* **Mise en cache** : Utilisez intelligemment la fonction utilitaire `cache` pour éviter les appels réseaux superflus.
+
+## Voir aussi
+
+* [[Créer sa première ressource]]
+* [[Un serveur unique]]

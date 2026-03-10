@@ -1,9 +1,14 @@
-This section presents the different ways to deploy a StartER application, in a development or production environment.
+**Summary**: This section presents the different ways to deploy a StartER application, in a development or production environment.
+
+## Isomorphic architecture
+
 StartER is based on an isomorphic architecture (integrated frontend and backend), which simplifies configuration: a single command can build and launch the entire project.
 
-## Local environment
+## Implementation in StartER
 
-### Development mode
+### Local environment
+
+#### Development mode
 
 In development mode, the server is launched with Vite configured in *middleware mode*.
 This allows for hot reloading, dynamic server-side rendering (SSR), and on-the-fly compilation.
@@ -20,7 +25,7 @@ http://localhost:5173
 
 This mode uses raw sources (TypeScript, JSX...) without going through a build process.
 
-### Local production mode
+#### Local production mode
 
 To simulate a production environment without Docker, simply launch the build sequence and then run the compiled server:
 
@@ -40,12 +45,12 @@ When `NODE_ENV=production` in the environment variables, the Express server (`se
 * serves precompiled static files from `dist/client`
 * uses server rendering from `dist/server/entry-server`
 
-## Deployment with Docker Compose
+### Deployment with Docker Compose
 
 StartER includes a ready-to-use Docker configuration, compatible with MySQL and Adminer.
 Two files are provided: `compose.yaml` for development and `compose.prod.yaml` for production.
 
-### Development environment
+#### Development environment
 
 Development mode launches the following services:
 
@@ -61,7 +66,7 @@ docker compose up --build
 
 The application will be accessible at `http://localhost:5173`, and Adminer at `http://localhost:8080`.
 
-### Production environment
+#### Production environment
 
 The `compose.prod.yaml` file replicates the development configuration, but with:
 
@@ -82,7 +87,7 @@ docker compose -f compose.prod.yaml up --build
 
 The client and server builds will be generated in `dist/`, and the Express server will serve the optimized files directly.
 
-### Database and persistence
+#### Database and persistence
 
 The MySQL database configuration is defined in `compose.yaml`:
 
@@ -105,7 +110,7 @@ Adminer is accessible in development mode at the following address:
 http://localhost:8080
 ```
 
-## Environment variables
+### Environment variables
 
 The variables required for StartER to function are defined in the `.env` file.
 For example:
@@ -119,13 +124,13 @@ MYSQL_DATABASE=starter
 
 The `.env` file is automatically read by `npm` scripts and Docker services (`env_file: ./.env`).
 
-## Deployment with Caddy
+### Deployment with Caddy
 
 [Caddy](https://caddyserver.com/) is a powerful and extensible platform for serving websites, services, and web applications.
 It [automatically manages HTTPS certificates](https://caddyserver.com/docs/automatic-https) and offers a very easy to configure reverse proxy.
 This is a right add-on to finalize the deployment of your StartER application on a server machine.
 
-### Example configuration
+#### Example configuration
 
 Caddy uses a fairly accessible configuration format: the `Caddyfile`.
 A typical configuration for StartER might look like this:
@@ -151,7 +156,7 @@ example.com {
 * `log` stores request logs in a local file.
 * HTTPS is configured automatically (no manual certificate management is required).
 
-### Starting the application
+#### Starting the application
 
 1. Build and start StartER in production mode:
 
@@ -167,9 +172,14 @@ sudo caddy run --config /path/to/your/Caddyfile
 
 The application will then be available at the configured address (`https://example.com`).
 
-## Best practices
+## Best practices and Use cases
 
 * **Do not include** the `.env` file in the Git repository.
 * In production, **use a different secret key** (`APP_SECRET`) than the one used in development.
 * Always run `npm run build` before deploying if not using Docker.
 * If you're using Caddy, let it handle TLS and proxy headers: no SSL configuration is required in Express.
+
+## See also
+
+* [[A single server|A-single-server-en-US]]
+* [[Installation|Installation-en-US]]

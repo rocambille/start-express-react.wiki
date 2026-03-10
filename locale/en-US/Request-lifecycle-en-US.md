@@ -1,5 +1,4 @@
-The request-response cycle is at the heart of any web application.
-In StartER, it is supported by a unified architecture combining Express (API) and React (interface), all managed by [[one server|one-server-en-US]].
+**Summary**: The request-response cycle is at the heart of any web application. In StartER, it is supported by a unified architecture combining Express (API) and React (interface), all managed by [[one server|One-server-en-US]].
 
 ## Overview
 
@@ -31,7 +30,9 @@ This diagram illustrates the flow of data between the browser, the Express serve
 
 The cycle may vary depending on the type of request (API or page) and the user's authentication status.
 
-## Server architecture
+## Implementation in StartER
+
+### Server architecture
 
 The `server.ts` file is the entry point for the application. It configures a single Express server, responsible for:
 
@@ -50,12 +51,12 @@ app.use(/(.*)/, async (req, res, next) => {
 });
 ```
 
-## API request processing
+### API request processing
 
 Requests to the API (prefixed with `/api`) are handled by Express using a modular routing system.
 Each module is isolated in `src/express/modules`, making the architecture easy to extend.
 
-### Routing
+#### Routing
 
 Routes are organized by modules in the `src/express/modules` folder to be used in `src/express/routes.ts`. This could be:
 
@@ -111,7 +112,7 @@ router.route(ITEM_PATH)
   .delete(itemActions.destroy);
 ```
 
-### Intermediate middleware
+#### Intermediate middleware
 
 Before reaching their final action, requests pass through a chain of middleware:
 
@@ -121,7 +122,7 @@ Before reaching their final action, requests pass through a chain of middleware:
 * Data validation with `Zod`
 * ...
 
-### Actions and responses
+#### Actions and responses
 
 Actions are responsible for final processing and response generation:
 
@@ -143,11 +144,11 @@ Responses to an API request can be:
 * HTTP status codes (for PUT and DELETE requests)
 * Error codes (400, 401, 403, 404, etc.)
 
-## Page request processing
+### Page request processing
 
 For all other requests (those not targeting `/api`), StartER uses React in Server-Side Rendering (SSR) mode to generate the initial HTML of the pages.
 
-### SSR process
+#### SSR process
 
 The process takes place in 4 steps in `entry-server.tsx`:
 
@@ -185,7 +186,7 @@ These four steps result in a complete HTML page sent to the browser, ready to be
 > [!NOTE]
 > See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx) for details.
 
-### Client-side hydration
+#### Client-side hydration
 
 Once the initial HTML is loaded, the client JavaScript takes over: it reactivates the React components already present in the page and makes the interface interactive.
 
@@ -203,12 +204,15 @@ This hydration uses the data preloaded during the SSR to avoid repeating the ini
 > [!NOTE]
 > See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx) for details.
 
-## Where to go next
+## Best practices and Use cases
 
-To delve deeper into the technical aspects of the framework, see the following pages:
+* **Keep actions lightweight**: delegate business logic to services or repositories.
+* **Don't block the main thread**: use asynchronous operations (`async`/`await`) for I/O operations (network, database).
 
-* [[Database|database-en-US]]
-* [[Creating your first resource|creating-your-first-resource-en-US]]
-* [[Express API and Validation|express-api-and-validation-en-US]]
-* [[React Components and Hooks|react-components-and-hooks-en-US]]
-* [[Types|types-en-US]]
+## See also
+
+* [[Database|Database-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[Express API and Validation|Express-API-and-Validation-en-US]]
+* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
+* [[Types|Types-en-US]]

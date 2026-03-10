@@ -1,6 +1,10 @@
-StartER repose sur une base de données MySQL pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
+**Résumé** : StartER repose sur une base de données MySQL pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
 
-## Configuration
+## L'intégration de MySQL
+
+Dans StartER, la connexion à la base de données est gérée via un pool de connexions asynchrones. L'application vérifie sa disponibilité au démarrage pour prévenir les erreurs de configuration au plus tôt.
+
+## Implémentation dans StartER
 
 ### Variables d'environnement
 
@@ -95,9 +99,9 @@ createServer().then((server) => {
 // ...
 ```
 
-## Construire la base de données
+### Construire la base de données
 
-### Schéma
+#### Schéma
 
 Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`.
 
@@ -138,7 +142,7 @@ Cette commande est utile pendant le développement pour réinitialiser facilemen
 
 Une autre solution est d'importer le schéma depuis l'interface du service Adminer fourni dans StartER.
 
-### Seeder
+#### Seeder
 
 Le contenu de la base de données peut être défini dans le fichier `src/database/seeder.sql`.
 
@@ -182,7 +186,7 @@ StartER inclut [Adminer](https://www.adminer.org/), une interface web légère p
 
 Pour importer le schéma ou le seeder, cliquez sur "Importer", ou utilisez ce [lien direct](http://localhost:8080/?server=database&username=root&db=starter&import=), et importez le fichier (`src/database/schema.sql` ou `src/database/seeder.sql`).
 
-### Bonnes pratiques
+## Bonnes pratiques et Cas d'usage
 
 Nous vous recommandons d'inclure les champs suivants dans chaque table, lorsque cela est pertinent :
 
@@ -199,6 +203,7 @@ Utilisez des clés étrangères avec contraintes d'intégrité référentielle p
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-Pour aller plus loin :
+## Voir aussi
 
 * [[Créer sa première ressource]]
+* [[Le pattern Repository]]

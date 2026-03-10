@@ -1,4 +1,10 @@
-Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD. Cela permet de séparer le code SQL du reste de l'application et de faciliter la maintenance, les tests et l'évolution du modèle.
+**Résumé** : Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD.
+
+## Séparer l'accès aux données
+
+Cela permet de séparer le code SQL du reste de l'application et de faciliter la maintenance, les tests et l'évolution du modèle. L'ensemble des communications avec une table spécifique doit passer par son Repository.
+
+## Implémentation du Repository
 
 Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`.
 
@@ -45,7 +51,7 @@ Ainsi, chaque module Express peut disposer de son propre repository, ce qui gara
 
 Un mot sur TypeScript : la méthode `databaseClient.query` est générique pour toutes les requêtes SQL. Pour permettre à TypeScript d'inférer le type du retour, vous devez préciser si votre requête produit des lignes (requête avec `select` : utilisez `databaseClient.query<Rows>`) ou un résultat d'opération (requête avec `insert`, `update` ou `delete` : utilisez `databaseClient.query<Result>`).
 
-## Utilisation dans Express (Actions)
+### Utilisation dans Express (Actions)
 
 Une action Express gère le cycle requête/réponse et fait appel au repository pour la donnée.
 
@@ -65,7 +71,7 @@ Toutes les actions des items et le repository complet (lié à la base de donné
 * [itemActions.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemActions.ts)
 * [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
 
-## Aller plus loin : pagination
+### Aller plus loin : pagination
 
 Le repository propose une pagination intégrée via `readAll(limit, offset)` :
 
@@ -95,7 +101,7 @@ const items = await itemRepository.readAll(10, offset);
 > [!TIP]
 > Ce mécanisme de pagination basique est suffisant pour démarrer. Pour des cas plus avancés, vous pouvez ajouter un compteur total, un tri configurable, ou une pagination par curseur.
 
-## Aller plus loin : suppression douce (soft delete)
+### Aller plus loin : suppression douce (soft delete)
 
 StartER utilise une stratégie de **suppression douce** (soft delete) : les enregistrements ne sont pas physiquement supprimés de la base, mais marqués avec un timestamp `deleted_at`.
 
@@ -121,3 +127,14 @@ Les requêtes de lecture (`readAll`, `read`) filtrent automatiquement les enregi
 
 > [!IMPORTANT]
 > Par défaut, l'action `destroy` dans `itemActions.ts` utilise `softDelete`. Pour supprimer définitivement un enregistrement, utilisez `hardDelete` en connaissance de cause.
+
+## Bonnes pratiques et Cas d'usage
+
+* **Typage strict des requêtes** : Utilisez les génériques de `databaseClient.query` (`<Rows>` ou `<Result>`) pour garantir un typage TypeScript robuste.
+* **Pagination par défaut** : Pensez à limiter vos requêtes SQL pour éviter de surcharger l'application sur de grandes tables.
+* **Privilégier le Soft Delete** : Garder un historique avec `deleted_at` sécurise la donnée et simplifie les restaurations si un utilisateur fait une erreur.
+
+## Voir aussi
+
+* [[Database]]
+* [[Créer sa première ressource]]

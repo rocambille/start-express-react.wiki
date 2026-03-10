@@ -1,4 +1,10 @@
-The default structure of a StartER application is a starting point. You are free to organize your application however you like. StartER imposes no constraints on the location of an element, as long as you adapt the code to your organization: you have control!
+**Summary**: The default structure of a StartER application is a starting point. You are free to organize your application however you like. StartER imposes no constraints on the location of an element, as long as you adapt the code to your organization: you have control!
+
+## File organization
+
+StartER offers a robust, yet non-strict starting structure. The goal is to have a clear organization for your frontend and backend files, as well as the configuration.
+
+## Detailed view of StartER
 
 ```
 .
@@ -28,9 +34,9 @@ The default structure of a StartER application is a starting point. You are free
 
 You can use the `make:clone` script provided with StartER to duplicate this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
 
-## The root directory
+### The root directory
 
-### The `.env` files
+#### The `.env` files
 
 StartER uses a `.env` file to separate environment variables from code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines common environment variables. This file serves as a common template for sharing necessary variables without exposing sensitive information. After installing StartER, copy this `.env.sample` file as `.env`.
 
@@ -58,16 +64,6 @@ Also in your `.env` file, you can add:
 * additional variables for third-party tools you have installed,
 * your own variables.
 
----
-
-**Keep in mind**
-
-* You can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your StartER application.
-
-* Your `.env` file should never be added in a Git commit, as each workstation (local machine or server) running your StartER application may require a different environment configuration. Furthermore, this would pose a security risk if intruders accessed your repository, as your sensitive credentials would be exposed.
-
----
-
 To start your application, StartER uses [`tsx`](https://tsx.is) (which uses the `node` command under the hood) with the `--env-file` option to load your `.env` file. Your variables are then available in `process.env`.
 
 ```typescript
@@ -90,7 +86,7 @@ You can edit the `tsx` command options in the scripts in the `package.json` file
 
 For example, you can pass multiple `--env-file` arguments to build a more complex configuration with multiple `.env` files (`.env.local`, `.env.prod`, etc.). Refer to the [`--env-file` documentation](https://nodejs.org/api/cli.html#--env-fileconfig) for more details.
 
-### Docker files
+#### Docker files
 
 According to the [official documentation](https://docs.docker.com/get-started/docker-overview/):
 
@@ -145,7 +141,7 @@ To create and start the containers in production mode, run the command:
 docker compose -f compose.prod.yaml up --build
 ```
 
-### The `index.html` file
+#### The `index.html` file
 
 The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [["one server"|one-server-en-us]] of StartER for advanced details).
 
@@ -184,11 +180,11 @@ Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.c
 
 Refer to the [Pico CSS documentation](https://picocss.com/docs/css-variables) for a list of available variables.
 
-### The `server.ts` File
+#### The `server.ts` File
 
 The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[one server|one-server-en-us]].
 
-## The `src` Directory
+### The `src` Directory
 
 Most of your StartER application is hosted in the `src` directory. By default, the `src` directory contains the following directories:
 
@@ -203,10 +199,17 @@ The `database` directory contains your database schema as well as a client decla
 
 The `types` directory contains the TypeScript type definitions shared throughout your StartER application.
 
-These directories form the basis of your StartER application. To understand their roles and interactions, see the following pages:
+These directories form the basis of your StartER application.
 
-* [[Database|database-en-US]]
-* [[Creating your first resource|creating-your-first-resource-en-US]]
-* [[Express API and Validation|express-api-and-validation-en-US]]
-* [[React Components and Hooks|react-components-and-hooks-en-US]]
-* [[Types|types-en-US]]
+## Best practices and Use cases
+
+* **Share non-sensitive variables**: You can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
+* **Never commit secrets**: Your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
+
+## See also
+
+* [[Database|Database-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[Express API and Validation|Express-API-and-Validation-en-US]]
+* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
+* [[Types|Types-en-US]]

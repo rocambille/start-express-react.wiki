@@ -1,7 +1,12 @@
-To get started with StartER, here are some practical exercises to complete after installation.
+**Summary**: To get started with StartER, here are some practical exercises to complete after installation.
+
+## Objectives
+
 They'll allow you to verify that your environment is functional and experiment with the framework's essential principles, from Express routing to React integration.
 
-## Exercise 1 : Hello World API
+## Complete the exercises
+
+### Exercise 1: Hello World API
 
 Let's start with a minimalist endpoint that returns "hello, world!". This exercise validates your setup and introduces the basics of routing with Express.
 
@@ -55,7 +60,7 @@ Restart your server if necessary and visit http://localhost:5173/api/hello in yo
 
 🎉 If everything works, congratulations: your first Express route is up and running!
 
-## Exercise 2: Create an "About" page
+### Exercise 2: Create an "About" page
 
 Now let's move on to the client side: we'll create a page and connect it to React Router's routing system.
 
@@ -122,7 +127,7 @@ Visit http://localhost:5173/about in your browser. You should see your new page.
 
 🎉 If the page displays correctly, you have successfully validated client-side routing and the integration of a standalone component.
 
-## Exercise 3: Connecting the frontend to the backend
+### Exercise 3: Connecting the frontend to the backend
 
 In this last exercise, we will connect the frontend and the backend: the React page will display the message returned by your Express API.
 
@@ -157,7 +162,7 @@ Reload the http://localhost:5173/about page. You should now see the "hello, worl
 🎉 If you see the "hello, world!" message in your browser, your integration is successful.
 You've just completed a full loop between the React client and the Express server!
 
-## Congratulations!
+### Congratulations!
 
 You have completed the introductory exercises for StartER! You know how to:
 
@@ -165,10 +170,14 @@ You have completed the introductory exercises for StartER! You know how to:
 2. Create a React page and connect it to the router
 3. Connect the frontend to the backend to display dynamic data
 
-To go further:
+## Best practices and Use cases
 
-* [[Database|database-en-US]]
-* [[Creating your first resource|creating-your-first-resource-en-US]]
-* [[Express API and Validation|express-api-and-validation-en-US]]
-* [[React Components and Hooks|react-components-and-hooks-en-US]]
-* [[Types|types-en-US]]
+* **Proceed step by step**: Test each part (backend isolated, then frontend isolated) before attempting to connect them. This greatly facilitates debugging in case of data retrieval issues.
+
+## See also
+
+* [[Database|Database-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[Express API and Validation|Express-API-and-Validation-en-US]]
+* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
+* [[Types|Types-en-US]]

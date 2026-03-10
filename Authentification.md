@@ -1,8 +1,6 @@
-L'authentification est une composante essentielle des applications modernes.
-StartER propose une implémentation complète et sécurisée, basée sur Express (backend) et React (frontend), avec un **JWT** stocké dans un **cookie sécurisé**.
-Ce système illustre les bonnes pratiques d'une authentification stateless.
+**Résumé** : StartER propose une implémentation complète et sécurisée d'authentification stateless, basée sur Express et React, avec un **JWT** stocké dans un **cookie sécurisé**.
 
-## Vue d'ensemble
+## Le fonctionnement de l'authentification
 
 Le processus d'authentification dans StartER repose sur un échange simple :
 
@@ -14,7 +12,9 @@ Le processus d'authentification dans StartER repose sur un échange simple :
 
 Cette approche assure à la fois **sécurité**, **simplicité** et **cohérence** entre le front et le back.
 
-## Côté serveur : Express
+## Implémentation dans StartER
+
+### Côté serveur : Express
 
 Les fonctionnalités d'authentification sont regroupées dans le module `auth` :
 
@@ -24,7 +24,7 @@ src/express/modules/auth/
 └── authActions.ts
 ```
 
-### Endpoints principaux
+#### Endpoints principaux
 
 | Méthode | Route               | Action principale            | Description                            |
 | ------- | ------------------- | ---------------------------- | -------------------------------------- |
@@ -35,7 +35,7 @@ src/express/modules/auth/
 
 Ces routes sont montées dans `src/express/modules/auth/authRoutes.ts` et `src/express/modules/user/userRoutes.ts`.
 
-### Inscription (`createUserAndAccessToken`)
+#### Inscription (`createUserAndAccessToken`)
 
 L'inscription crée un nouvel utilisateur et le connecte automatiquement en une seule requête.
 
@@ -56,7 +56,7 @@ router.post(
 
 En cas de succès, le serveur répond avec un statut `201` et le cookie d'authentification est automatiquement posé.
 
-### Création du token (`createAccessToken`)
+#### Création du token (`createAccessToken`)
 
 Lorsqu'un utilisateur se connecte :
 
@@ -81,7 +81,7 @@ res.cookie("__Host-auth", token, cookieOptions);
 
 Le cookie est ainsi inaccessible au JavaScript client, prévenant les attaques XSS.
 
-### Déconnexion (`destroyAccessToken`)
+#### Déconnexion (`destroyAccessToken`)
 
 Le serveur supprime simplement le cookie :
 
@@ -90,7 +90,7 @@ res.clearCookie("__Host-auth", cookieOptions);
 res.sendStatus(204);
 ```
 
-### Vérification du token (`verifyAccessToken`)
+#### Vérification du token (`verifyAccessToken`)
 
 Certaines routes nécessitent un utilisateur connecté.
 Le middleware `verifyAccessToken` :
@@ -110,7 +110,7 @@ next();
 
 Cela permet dans les middlewares suivants d'accéder à `req.auth.sub` pour identifier l'utilisateur connecté.
 
-## Côté client : React
+### Côté client : React
 
 Côté React, la logique d'authentification est centralisée dans un contexte :
 `src/react/components/auth/AuthContext.tsx`.
@@ -126,7 +126,7 @@ Ce contexte fournit :
 > [!NOTE]
 > Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/AuthContext.tsx) pour les détails.
 
-### Connexion
+#### Connexion
 
 ```typescript
 fetch("/api/access-tokens", {
@@ -148,7 +148,7 @@ fetch("/api/access-tokens", {
 
 Le cookie d'authentification est automatiquement géré par le navigateur.
 
-### Déconnexion
+#### Déconnexion
 
 ```typescript
 fetch("/api/access-tokens", {
@@ -160,7 +160,7 @@ fetch("/api/access-tokens", {
 });
 ```
 
-### Interface utilisateur
+#### Interface utilisateur
 
 Le composant `AuthForm` affiche dynamiquement :
 
@@ -191,13 +191,13 @@ Avec le contexte, ce composant est intégré dans le layout principal `src/react
 
 Ainsi, le contexte d'authentification est disponible dans toute l'application.
 
-## Persistance de la session
+### Persistance de la session
 
 L'authentification avec cookie HTTP-only permet déjà de maintenir la session côté serveur.
 Cependant, sans mécanisme de restauration, le **state React** (`user`) est perdu après un rechargement de page.
 Pour résoudre ce problème, StartER intègre un endpoint `/api/me` et un chargement automatique des informations utilisateur dans le contexte d'authentification (`AuthContext`).
 
-### Endpoint `/api/me` côté Express
+#### Endpoint `/api/me` côté Express
 
 L'endpoint `/api/me` permet de récupérer les informations de l'utilisateur actuellement authentifié.
 Il repose sur la présence du cookie `__Host-auth`, vérifié et décodé par le middleware `verifyAccessToken`.
@@ -222,7 +222,7 @@ Cette route renvoie les informations de l'utilisateur (id, email) correspondant 
 
 Ainsi, même après un redémarrage du navigateur ou un rafraîchissement de la page, le client peut récupérer les informations de session à partir du serveur.
 
-### Restauration de la session côté React
+#### Restauration de la session côté React
 
 Le contexte d'authentification (`AuthContext`) interroge automatiquement `/api/me` au montage du composant pour restaurer l'état `user` si le cookie d'authentification est toujours valide.
 
@@ -242,7 +242,7 @@ useEffect(() => {
 
 Grâce à cet effet, la connexion persiste entre les rechargements de page sans nécessiter de nouvelle authentification.
 
-### Récapitulatif
+#### Récapitulatif
 
 1. Lors de la connexion ou de l'inscription, le serveur crée un cookie `__Host-auth` contenant un token JWT signé.
 2. Ce cookie est envoyé automatiquement par le navigateur à chaque requête.
@@ -251,10 +251,15 @@ Grâce à cet effet, la connexion persiste entre les rechargements de page sans 
 
 En résumé : le cookie persiste côté navigateur, Express le vérifie, React restaure l'état via `/api/me`.
 
-## Sécurité et bonnes pratiques
+## Bonnes pratiques et Cas d'usage
 
 1. **Utiliser des cookies HTTP-only** : empêche tout accès JavaScript au JWT
 2. **Suivre les [recommandations de l'OWASP pour le hachage des mots de passe](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** : au moment de la rédaction, Argon2id avec une configuration minimale de 19 Mio de mémoire, un nombre d'itérations de 2 et 1 degré de parallélisme.
 3. **Configurer `secure: true` et `sameSite: "strict"`** : protège contre les attaques CSRF
 4. **Limiter la durée de vie des tokens (`expiresIn: "1h"`)** : un token volé ne peut être exploité que pendant sa durée de validité. Une durée courte réduit la fenêtre d'attaque.
 5. **Toujours vérifier les tokens côté serveur** avant d'accéder à des ressources protégées : un JWT peut être falsifié côté client. Seule la vérification de la signature côté serveur garantit l'authenticité du token.
+
+## Voir aussi
+
+* [[Sécurité]]
+* [[Un serveur unique]]
