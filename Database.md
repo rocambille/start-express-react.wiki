@@ -136,7 +136,7 @@ le fichier est exécuté automatiquement lors du premier démarrage du conteneur
 docker compose run --build --rm server npm run database:sync
 ```
 
-Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre.
+Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre. Elle demande par défaut une confirmation à l'utilisateur, qui peut être ignorée en ajoutant l'argument `--no-interaction` ou `-n` (utile pour les environnements de CI/CD).
 
 **Attention :** le script `database:sync` supprime la base de données existante pour en créer une nouvelle.
 

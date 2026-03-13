@@ -65,6 +65,14 @@ Pour également insérer les données de test depuis `seeder.sql` :
 npm run database:sync -- --use-seeder
 ```
 
+Pour ignorer l'invite de confirmation (utile dans les scripts CI/CD) :
+
+```bash
+npm run database:sync -- --no-interaction
+# ou avec l'alias court
+npm run database:sync -- -n
+```
+
 ### Qualité du code
 
 ```bash

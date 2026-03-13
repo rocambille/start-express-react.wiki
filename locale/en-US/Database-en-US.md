@@ -136,7 +136,7 @@ The file is automatically executed when the MySQL container is first started. Af
 docker compose run --build --rm server npm run database:sync
 ```
 
-This command is useful during development to easily reset your database to a clean state.
+This command is useful during development to easily reset your database to a clean state. It prompts for confirmation by default, which can be bypassed by appending the `--no-interaction` or `-n` argument (useful for CI/CD environments).
 
 **Warning:** The `database:sync` script deletes the existing database and creates a new one.
 

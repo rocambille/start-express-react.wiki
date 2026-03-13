@@ -193,6 +193,16 @@ To run a specific test file, for example `tests/react/item.test.tsx`:
 docker compose run --build --rm server npm run test react/item
 ```
 
+### Continuous Integration (CI/CD)
+
+StartER comes with a ready-to-use [GitHub Actions workflow](https://github.com/rocambille/start-express-react/blob/main/.github/workflows/test.yml). On every `push` or `pull_request` to the `main` branch, this workflow automatically runs:
+
+* Code formatting and quality checks with Biome (`npm run biome:check`)
+* TypeScript typing checks (`npm run types:check`)
+* The entire test suite (`npm run test`)
+
+This ensures that the application remains stable as you develop, and that every modification complies with the project standards.
+
 ## See also
 
 * [[Installation|Installation-en-US]]
