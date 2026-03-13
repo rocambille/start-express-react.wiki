@@ -283,7 +283,7 @@ C'est une manière de faire proposée en exemple : vous êtes libres de l'adapte
 💡 Pour créer un nouveau module React à partir du module `item`, utilisez le script de clonage :
 
 ```bash
-npm run make:clone src/react/components/item src/react/components/post Item Post
+npm run make:clone -- src/react/components/item src/react/components/post Item Post
 ```
 
 Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un CRUD React complet prêt à personnaliser.
