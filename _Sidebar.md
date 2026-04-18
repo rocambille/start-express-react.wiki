@@ -25,6 +25,8 @@
 
 &emsp;[[Authentification]]
 
+&emsp;[[Autorisation]]
+
 &emsp;[[Sécurité]]
 
 &emsp;[[Tests]]

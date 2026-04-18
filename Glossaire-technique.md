@@ -1,30 +1,27 @@
 **Résumé** : Ce lexique définit les termes techniques, acronymes et concepts couramment employés dans la documentation de StartER.
 
-## Vocabulaire technique
+Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à venir vérifier sa signification ici.
 
-Comprendre le langage de StartER vous permet d'appréhender plus facilement l'architecture de votre application et de mieux naviguer dans la documentation technique.
-
-## Définitions
-
-| Terme | Définition |
-|-------|-----------|
-| **Action** | Fonction Express qui traite une requête et produit une réponse (équivalent d'un *controller* dans d'autres frameworks). |
-| **CSP** | Content-Security-Policy — en-tête HTTP qui restreint les sources autorisées pour les scripts, styles et autres ressources. |
-| **CSRF** | Cross-Site Request Forgery — attaque où un site malveillant exploite la session d'un utilisateur authentifié. |
-| **Double-submit** | Pattern de protection CSRF où le client envoie le même jeton dans un cookie et un en-tête HTTP. |
-| **Hydratation** | Phase côté client où React reprend le contrôle d'une page rendue par le serveur (SSR), en attachant les événements. |
-| **JWT** | JSON Web Token — jeton signé qui atteste l'identité d'un utilisateur sans état côté serveur. |
-| **Middleware** | Fonction intermédiaire dans Express qui traite la requête avant qu'elle n'atteigne l'action finale (ex. : validation, authentification). |
-| **Module** | Unité fonctionnelle isolée dans `src/express/modules/` regroupant routes, actions, repository et validateur pour une entité donnée. |
-| **Repository** | Classe d'accès aux données qui encapsule les requêtes SQL pour une entité (ex. : `itemRepository`). |
-| **Soft delete** | Stratégie de suppression douce : l'enregistrement est marqué avec un `deleted_at` au lieu d'être physiquement supprimé. |
-| **SSR** | Server-Side Rendering — le serveur génère le HTML de la page avant de l'envoyer au navigateur. |
-| **Stateless** | Architecture sans état côté serveur : chaque requête contient toutes les informations nécessaires à son traitement. |
-
-## Bonnes pratiques et Cas d'usage
-
-* **Référez-vous au glossaire** : Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à venir vérifier sa signification ici.
-
-## Voir aussi
-
-* [[Le cycle requête-réponse]]
+| Terme | Définition | Introduit dans |
+|-------|-----------|----------------|
+| **Action** | Fonction Express traitant une requête et produisant une réponse (Contrôleur). | [[API Express et Validation]] |
+| **Biome** | Outil tout-en-un ultra-rapide pour le formatage et le linting du code. | [[Installation]] |
+| **Cache (React)** | Utilitaire permettant de dédoublonner les appels API au sein d'un même rendu. | [[Composants React et Hooks]] |
+| **Contract-Driven Testing** | Méthode de test déclarative basée sur des contrats de réponse attendus. | [[Tests]] |
+| **CSRF / Double-submit** | Protection contre les attaques de type falsification de requête via cookie et header. | [[Sécurité]] |
+| **Environnement (.env)** | Variables de configuration critiques avec validation stricte au démarrage. | [[Installation]] |
+| **JWT** | JSON Web Token — jeton signé transportant la session utilisateur dans un cookie. | [[Authentification]] |
+| **Magic Link** | Système d'authentification sécurisé par email sans mot de passe. | [[Authentification]] |
+| **Middleware** | Fonction intermédiaire traitant la requête avant l'action (Auth, Validation). | [[API Express et Validation]] |
+| **Module** | Dossier auto-contenu regroupant toute la logique d'une ressource (ex: `item`). | [[Structure des répertoires]] |
+| **Opaque Token** | Jeton de connexion aléatoire et unique, haché et stocké en base de données. | [[Authentification]] |
+| **Param Converter** | Usine injectant automatiquement une entité de la base de données dans `req`. | [[API Express et Validation]] |
+| **RefreshContext** | Mécanisme React assurant la mise à jour de l'UI après une mutation de donnée. | [[Composants React et Hooks]] |
+| **Repository** | Couche d'accès aux données encapsulant les requêtes SQL (ex: `itemRepository`). | [[Le pattern Repository]] |
+| **Soft delete** | Stratégie de suppression marquant un item comme supprimé sans l'effacer (`deleted_at`). | [[Le pattern Repository]] |
+| **Stateless** | Architecture sans état côté serveur : chaque requête est autonome via son JWT. | [[Authentification]] |
+| **Suspense / use()** | Pattern React moderne permettant aux composants d'attendre leurs données. | [[Composants React et Hooks]] |
+| **useMutate** | Hook standard pour effectuer des modifications (POST/PUT/DELETE) et rafraîchir l'UI. | [[Composants React et Hooks]] |
+| **Validator** | Middleware utilisant Zod pour valider et typer les données reçues côté client. | [[API Express et Validation]] |
+| **Vite** | Serveur de développement et outil de build moderne pour le frontend React. | [[Installation]] |
+| **Zod** | Bibliothèque de schéma utilisée pour valider les données sur Express et React. | [[API Express et Validation]] |

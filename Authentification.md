@@ -1,16 +1,15 @@
-**Résumé** : StartER propose une implémentation complète et sécurisée d'authentification stateless, basée sur Express et React, avec un **JWT** stocké dans un **cookie sécurisé**.
+**Résumé** : StartER propose une implémentation complète et sécurisée d'authentification sans mot de passe (**Magic Link**), basée sur des jetons opaques stockés en base de données et un **JWT** de session stocké dans un **cookie sécurisé**.
 
 ## Le fonctionnement de l'authentification
 
-Le processus d'authentification dans StartER repose sur un échange simple :
+Le processus dans StartER repose sur un lien de connexion envoyé par email :
 
-1. L'utilisateur envoie ses identifiants (email, mot de passe)
-2. Le serveur Express les vérifie
-3. Un **token JWT** est généré et stocké dans un **cookie HTTP-only**
-4. Le frontend React est informé de la connexion
-5. À la déconnexion, le cookie est supprimé
-
-Cette approche assure à la fois **sécurité**, **simplicité** et **cohérence** entre le front et le back.
+1. L'utilisateur saisit son email.
+2. Le serveur génère un **jeton opaque** (random bytes), le hache, le stocke en base et envoie le lien par email via SMTP.
+3. L'utilisateur clique sur le lien, arrivant sur une page de vérification.
+4. Le serveur vérifie la validité du jeton (non expiré, non consommé).
+5. Un **token JWT** de session est généré et stocké dans un **cookie HTTP-only**.
+6. Le frontend React est informé de la connexion via le `AuthContext`.
 
 ## Implémentation dans StartER
 
@@ -20,246 +19,111 @@ Les fonctionnalités d'authentification sont regroupées dans le module `auth` :
 
 ```
 src/express/modules/auth/
-├── authRoutes.ts
-└── authActions.ts
+├── authActions.ts    (Logique métier et middleware)
+├── authRepository.ts (Accès aux jetons en base)
+└── authRoutes.ts     (Définition des endpoints)
 ```
 
 #### Endpoints principaux
 
-| Méthode | Route               | Action principale            | Description                            |
-| ------- | ------------------- | ---------------------------- | -------------------------------------- |
-| POST    | `/api/users`        | `createUserAndAccessToken`   | Inscription (crée l'utilisateur et le cookie) |
-| POST    | `/api/access-tokens`| `createAccessToken`          | Connexion (génère le JWT et le cookie) |
-| DELETE  | `/api/access-tokens`| `destroyAccessToken`         | Déconnexion (supprime le cookie)       |
-| GET     | `/api/me`           | `verifyAccessToken`          | Vérifie le JWT                         |
+| Méthode | Route                   | Action                   | Description                                  |
+| ------- | ----------------------- | ------------------------ | -------------------------------------------- |
+| POST    | `/api/auth/magic-link`  | `sendMagicLink`          | Envoie le lien de connexion par email        |
+| POST    | `/api/auth/verify`      | `verifyMagicLink`        | Vérifie le jeton opaque et pose le cookie    |
+| DELETE  | `/api/auth/logout`      | `destroyAccessToken`     | Déconnexion (supprime le cookie)             |
+| GET     | `/api/me`               | `readMe`                 | Renvoie l'utilisateur connecté (`req.me`)    |
 
-Ces routes sont montées dans `src/express/modules/auth/authRoutes.ts` et `src/express/modules/user/userRoutes.ts`.
+#### Envoi du lien (`sendMagicLink`)
 
-#### Inscription (`createUserAndAccessToken`)
-
-L'inscription crée un nouvel utilisateur et le connecte automatiquement en une seule requête.
-
-La route `POST /api/users` est définie dans `src/express/modules/user/userRoutes.ts` et passe par trois étapes :
-
-1. **Validation** (`userValidator.validate`) : vérifie l'email, le mot de passe et la confirmation via [Zod](https://zod.dev/)
-2. **Hachage** (`authActions.hashPassword`) : sécurise le mot de passe avec Argon2id
-3. **Création** (`authActions.createUserAndAccessToken`) : insère l'utilisateur en base et génère un cookie `__Host-auth`
+Lorsqu'un utilisateur demande un lien :
+1. Le serveur cherche ou crée l'utilisateur via son email.
+2. Il génère un jeton aléatoire sécurisé (32 octets).
+3. Il stocke le **hachage SHA-256** du jeton en base pour éviter de stocker le secret en clair.
+4. Il envoie l'email via `nodemailer`.
 
 ```typescript
-router.post(
-  "/api/users",
-  userValidator.validate,
-  authActions.hashPassword,
-  authActions.createUserAndAccessToken,
-);
+const rawToken = crypto.randomBytes(32).toString("hex");
+const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+
+await authRepository.insertToken(user.id, tokenHash, expiresAt);
 ```
 
-En cas de succès, le serveur répond avec un statut `201` et le cookie d'authentification est automatiquement posé.
+#### Vérification et session (`verifyMagicLink`)
 
-#### Création du token (`createAccessToken`)
-
-Lorsqu'un utilisateur se connecte :
-
-1. L'email est recherché dans la base via `userRepository.readByEmailWithPassword`
-2. Le mot de passe est vérifié avec **Argon2id**
-3. En cas de succès, un JWT est signé avec [`jsonwebtoken`](https://www.npmjs.com/package/jsonwebtoken)
-4. Ce token est stocké dans un cookie sécurisé :
+Lorsque l'utilisateur clique sur le lien :
+1. Le client envoie le jeton au serveur.
+2. Le serveur compare le hachage reçu avec celui en base.
+3. Si valide, il génère un JWT de session et le place dans un cookie sécurisé :
 
 ```typescript
 const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: "strict",
-  maxAge: 60 * 60 * 1000, // 1 hour
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 jours
 };
 
-res.cookie("__Host-auth", token, cookieOptions);
+res.cookie("__Host-auth", sessionToken, cookieOptions);
 ```
 
-> [!NOTE]
-> Le préfixe `__Host-` est une convention de sécurité qui impose au navigateur que le cookie soit envoyé uniquement via HTTPS, avec `Path=/`, et sans attribut `Domain`. Cela empêche un sous-domaine compromis de manipuler le cookie. Plus de détails dans la page [[Sécurité]].
+#### Middleware `verifyAccessToken` et `req.me`
 
-Le cookie est ainsi inaccessible au JavaScript client, prévenant les attaques XSS.
-
-#### Déconnexion (`destroyAccessToken`)
-
-Le serveur supprime simplement le cookie :
+Certaines routes nécessitent d'identifier l'utilisateur. StartER injecte l'**entité User complète** dans `req.me`.
 
 ```typescript
-res.clearCookie("__Host-auth", cookieOptions);
-res.sendStatus(204);
+const verifyAccessToken: RequestHandler = async (req, res, next) => {
+  const token = req.cookies["__Host-auth"];
+  const payload = auth.verify(token); // Vérifie la signature du JWT
+
+  // Récupère l'utilisateur depuis la base de données
+  const me = await userRepository.find(Number(payload.sub));
+
+  if (me == null) throw new Error("User not found");
+
+  req.me = me; // Injecte l'utilisateur dans la requête
+
+  next();
+};
 ```
 
-#### Vérification du token (`verifyAccessToken`)
-
-Certaines routes nécessitent un utilisateur connecté.
-Le middleware `verifyAccessToken` :
-
-1. Lit le cookie `__Host-auth`
-2. Vérifie la validité du JWT
-3. Ajoute le payload décodé à `req.auth`
-4. Rejette la requête (`401`) si le token est invalide
-
-```typescript
-const token = req.cookies["__Host-auth"];
-
-req.auth = jwt.verify(token, appSecret);
-
-next();
-```
-
-Cela permet dans les middlewares suivants d'accéder à `req.auth.sub` pour identifier l'utilisateur connecté.
+Cela sécurise l'application : si un utilisateur est supprimé de la base, son JWT devient instantanément invalide même s'il n'a pas expiré.
 
 ### Côté client : React
 
-Côté React, la logique d'authentification est centralisée dans un contexte :
-`src/react/components/auth/AuthContext.tsx`.
+La logique est centralisée dans `src/react/components/auth/AuthContext.tsx`.
 
-Ce contexte fournit :
+#### Flux de connexion
 
-* `user` : l'utilisateur courant
-* `check()` : indique si l'utilisateur est connecté
-* `login(credentials)` : connexion
-* `logout()` : déconnexion
-* `register(credentials)` : inscription
+1. `MagicLinkForm` : Saisie de l'email et appel à `/api/auth/magic-link`.
+2. `VerifyPage` : Route `/verify` qui récupère le token dans l'URL et l'envoie à `/api/auth/verify`.
 
-> [!NOTE]
-> Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/AuthContext.tsx) pour les détails.
+#### Persistance de la session
 
-#### Connexion
+Au chargement de l'application, le `AuthContext` appelle `/api/me`. Si le cookie est présent et valide, l'utilisateur est automatiquement reconnecté.
 
 ```typescript
-fetch("/api/access-tokens", {
-  method: "post",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(credentials),
-})
-  .then((response) => {
-    if (response.status === 201) {
-      return response.json();
-    }
-  })
-  .then((user: User) => {
-    setUser(user);
-  });
-```
+// src/react/components/auth/AuthContext.tsx
+const refreshUser = useCallback(async () => {
+  const response = await fetch("/api/me");
+  if (response.ok) {
+    const data = await response.json();
 
-Le cookie d'authentification est automatiquement géré par le navigateur.
-
-#### Déconnexion
-
-```typescript
-fetch("/api/access-tokens", {
-  method: "delete",
-}).then((response) => {
-  if (response.status === 204) {
+    setUser(data);
+  } else {
     setUser(null);
   }
-});
-```
-
-#### Interface utilisateur
-
-Le composant `AuthForm` affiche dynamiquement :
-
-* `LoginRegisterForm` si l'utilisateur n'est pas connecté
-* `LogoutForm` si l'utilisateur est connecté
-
-```tsx
-function AuthForm() {
-  const auth = useAuth();
-
-  return auth.check() ? <LogoutForm /> : <LoginRegisterForm />;
-}
-```
-
-Avec le contexte, ce composant est intégré dans le layout principal `src/react/components/Layout.tsx` :
-
-```tsx
-<AuthProvider>
-  <header>
-    <NavBar />
-    <BurgerMenu>
-      <AuthForm />
-    </BurgerMenu>
-  </header>
-  <main>{children}</main>
-</AuthProvider>
-```
-
-Ainsi, le contexte d'authentification est disponible dans toute l'application.
-
-### Persistance de la session
-
-L'authentification avec cookie HTTP-only permet déjà de maintenir la session côté serveur.
-Cependant, sans mécanisme de restauration, le **state React** (`user`) est perdu après un rechargement de page.
-Pour résoudre ce problème, StartER intègre un endpoint `/api/me` et un chargement automatique des informations utilisateur dans le contexte d'authentification (`AuthContext`).
-
-#### Endpoint `/api/me` côté Express
-
-L'endpoint `/api/me` permet de récupérer les informations de l'utilisateur actuellement authentifié.
-Il repose sur la présence du cookie `__Host-auth`, vérifié et décodé par le middleware `verifyAccessToken`.
-
-Dans `src/express/modules/auth/authRoutes.ts` :
-
-```typescript
-router.get("/api/me", authActions.verifyAccessToken, authActions.readMe);
-```
-
-Et dans `src/express/modules/auth/authActions.ts` :
-
-```typescript
-const readMe: RequestHandler = async (req, res) => {
-  const me = await userRepository.read(Number(req.auth.sub));
-
-  res.json(me);
-};
-```
-
-Cette route renvoie les informations de l'utilisateur (id, email) correspondant à l'identifiant (`sub`) contenu dans le token JWT.
-
-Ainsi, même après un redémarrage du navigateur ou un rafraîchissement de la page, le client peut récupérer les informations de session à partir du serveur.
-
-#### Restauration de la session côté React
-
-Le contexte d'authentification (`AuthContext`) interroge automatiquement `/api/me` au montage du composant pour restaurer l'état `user` si le cookie d'authentification est toujours valide.
-
-```typescript
-useEffect(() => {
-  fetch("/api/me")
-    .then((response) => {
-      if (response.status === 200) {
-        return response.json();
-      }
-    })
-    .then((user: User) => {
-      setUser(user);
-    });
 }, []);
 ```
 
-Grâce à cet effet, la connexion persiste entre les rechargements de page sans nécessiter de nouvelle authentification.
+## Bonnes pratiques et sécurité
 
-#### Récapitulatif
-
-1. Lors de la connexion ou de l'inscription, le serveur crée un cookie `__Host-auth` contenant un token JWT signé.
-2. Ce cookie est envoyé automatiquement par le navigateur à chaque requête.
-3. Au montage de l'application React, le `AuthContext` appelle `/api/me` pour restaurer l'utilisateur courant à partir du token.
-4. Si le token a expiré ou est invalide, la requête renvoie `401`, et `user` reste `null`.
-
-En résumé : le cookie persiste côté navigateur, Express le vérifie, React restaure l'état via `/api/me`.
-
-## Bonnes pratiques et Cas d'usage
-
-1. **Utiliser des cookies HTTP-only** : empêche tout accès JavaScript au JWT
-2. **Suivre les [recommandations de l'OWASP pour le hachage des mots de passe](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)** : au moment de la rédaction, Argon2id avec une configuration minimale de 19 Mio de mémoire, un nombre d'itérations de 2 et 1 degré de parallélisme.
-3. **Configurer `secure: true` et `sameSite: "strict"`** : protège contre les attaques CSRF
-4. **Limiter la durée de vie des tokens (`expiresIn: "1h"`)** : un token volé ne peut être exploité que pendant sa durée de validité. Une durée courte réduit la fenêtre d'attaque.
-5. **Toujours vérifier les tokens côté serveur** avant d'accéder à des ressources protégées : un JWT peut être falsifié côté client. Seule la vérification de la signature côté serveur garantit l'authenticité du token.
+1. **Jetons à usage unique** : une fois vérifié, le jeton de Magic Link est marqué comme "consommé" en base de données.
+2. **Hachage des jetons** : les jetons opaques ne sont jamais stockés en clair (SHA-256).
+3. **Cookies HTTP-only** : le JWT de session est invisible pour le JavaScript, protégeant contre les vols de session via XSS.
+4. **Trusted Identity (`req.me`)** : utiliser l'objet `req.me` dans vos controllers garantit que vous manipulez un utilisateur existant et à jour.
 
 ## Voir aussi
 
 * [[Sécurité]]
-* [[Un serveur unique]]
+* [[Autorisation]]
+* [[Composants React et Hooks]]

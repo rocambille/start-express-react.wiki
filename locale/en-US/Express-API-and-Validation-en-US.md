@@ -1,165 +1,101 @@
-**Summary**: This page details advanced concepts of Express routing in StartER, including converting URL parameters into business objects and validating incoming data.
+**Summary**: This page details advanced concepts of Express routing in StartER, including using factories to simplify URL parameter conversion and data validation with Zod.
 
 ## Request manipulation and security
 
-The backend must ensure that the data received via HTTP requests (in the URL or in the request body) matches expectations before processing it. Param converters simplify the retrieval of entities related to the URL, while a tool like Zod ensures strict validation of incoming data.
+The backend must ensure that the data received via HTTP requests matches expectations before processing it. To reduce boilerplate code, StartER provides two utilities in `src/express/modules/utils.ts`: `createParamConverter` and `createValidator`.
 
-## Advanced Express tools
+### Param converter (`createParamConverter`)
 
-### Param converter
+"Param converters" transform a URL parameter (like `:itemId`) into a fully loaded business object (an entity) from the database.
 
-StartER uses [Express param converters](https://expressjs.com/en/5x/api.html#app.param), a convenient mechanism for transforming URL identifiers into business objects. This approach has two advantages:
-
-* Invalid IDs are detected immediately.
-* No need to load the entity in each route.
-
-The [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) file shows how to implement this functionality:
+The [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) file uses the `createParamConverter` factory:
 
 ```typescript
-import type { RequestParamHandler } from "express";
-
+import { createParamConverter } from "../utils";
 import itemRepository from "./itemRepository";
 
-const convert: RequestParamHandler = async (req, res, next, itemId) => {
-  const item = await itemRepository.read(+itemId);
-
-  if (item == null) {
-    res.sendStatus(req.method === "DELETE" ? 204 : 404);
-    return;
-  }
-
-  req.item = item; // Store item in req to use it next
-
-  next();
-};
-
-export default { convert };
+export default createParamConverter(itemRepository, "item");
 ```
 
-A TypeScript word: The base `Request` type in Express does not define typing for custom properties like `req.item`. To complete typing with your properties, we recommend extending Express `Request` type using declaration merging (see [the manual](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-interfaces)).
+This single line of code:
+1. Declares that we want to convert a parameter using `itemRepository`.
+2. Specifies that the found entity will be injected into `req.item`.
+3. Automatically handles errors: if the ID does not exist, it returns a `404 Not Found` (or `204 No Content` for a `DELETE` request).
+
+#### TypeScript typing
+To make `req.item` recognized by TypeScript, we extend the `Request` interface:
 
 ```typescript
-import type { RequestParamHandler } from "express";
-
-import itemRepository from "./itemRepository";
-
-/* ************************************************************************ */
-
 declare global {
   namespace Express {
     interface Request {
-      item: Item; // Extends Request interface of Express
+      item: Item;
     }
   }
 }
-
-/* ************************************************************************ */
-
-const convert: RequestParamHandler = async (req, res, next, itemId) => {
-  // ...
-};
-
-export default { convert };
 ```
 
-To enable the converter, simply associate it with the `itemId` parameter in `itemRoutes.ts`:
+### Input validation (`createValidator`)
+
+Before modifying data, StartER uses [Zod](https://zod.dev/) via the `createValidator` factory to validate and sanitize `req.body`.
+
+Example in `itemValidator.ts`:
 
 ```typescript
-import itemParamConverter from "./itemParamConverter";
-
-itemRoutes.param("itemId", itemParamConverter.convert);
-```
-
-Then, any route containing `:itemId` in its path will automatically trigger the converter. For example:
-
-```typescript
-import itemParamConverter from "./itemParamConverter";
-
-itemRoutes.param("itemId", itemParamConverter.convert);
-
-/* ************************************************************************ */
-
-itemRoutes.get("/api/items/:itemId", itemActions.read);
-
-/* ************************************************************************ */
-```
-
-The `read` action in `itemActions.ts` can then directly access the `item` object without worrying about retrieval or validation:
-
-```typescript
-const read: RequestHandler = (req, res) => {
-  res.json(req.item); // item is fetched and valid
-};
-```
-
-### Input validation
-
-Before saving or modifying data, it is essential to verify its compliance. StartER relies on [Zod](https://zod.dev/) to perform this validation on server side.
-
-The `itemValidator.ts` file illustrates our approach:
-
-```typescript
-import type { RequestHandler } from "express";
-import { type ZodError, z } from "zod";
-
-/* ************************************************************************ */
-
-// Validation schema
+import { z } from "zod";
+import { createValidator } from "../utils";
 
 const itemDTOSchema = z.object({
-  id: z.number().optional(),
   title: z.string().max(255),
   user_id: z.number(),
 });
 
-/* ************************************************************************ */
-
-// Validation middleware
-
-const validate: RequestHandler = (req, res, next) => {
-  try {
-    // Valider et transformer les données d'entrée
-    req.body = itemDTOSchema.parse({
-      ...req.body,
-      user_id: Number(req.auth.sub),
-    });
-
-    next();
-  } catch (err) {
-    const { issues } = err as ZodError;
-
-    res.status(400).json(issues);
-  }
-};
-
-/* ************************************************************************ */
-
-export default { validate };
+export default createValidator(itemDTOSchema, (req) => ({
+  ...req.body,
+  // Injection of trusted server-side data (authenticated user ID)
+  user_id: req.me.id,
+}));
 ```
 
-The `validate` middleware is then used in routes that require validation:
+#### Why use this factory?
+* **Sanitization**: `req.body` is replaced by the result of `schema.parse()`. Only fields defined in the schema are kept.
+* **Formatting**: Zod can transform types (e.g., string to number).
+* **Fail Fast**: If data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
+* **Trusted Data**: The optional second argument allows "merging" client data with server data (like `req.me.id`).
+
+## Usage in routes
+
+Combining these tools keeps routes and actions extremely clean:
 
 ```typescript
-import itemValidator from "./itemValidator";
+// src/express/modules/item/itemRoutes.ts
+itemRoutes.param("itemId", itemParamConverter.convert);
 
-itemRoutes.post(
-  "/api/items",
-  itemValidator.validate, itemActions.add
-);
-itemRoutes.put(
-  "/api/items/:itemId",
-  itemValidator.validate, itemActions.edit
-);
+itemRoutes.post("/api/items", itemValidator.validate, itemActions.add);
+itemRoutes.put("/api/items/:itemId", itemValidator.validate, itemActions.edit);
 ```
 
-This step ensures that the data processed by your API is consistent, secure, and conforms to the expected model.
+Thanks to this structure, the `edit` action can assume that `req.item` exists and that `req.body` is perfectly valid and typed:
 
-## Best practices and Use cases
+```typescript
+// src/express/modules/item/itemActions.ts
+const edit: RequestHandler = async (req, res) => {
+  const item = { ...req.body, id: req.item.id };
 
-* **Systematically validate**: Never trust data sent by the client. Pass all your data through Zod before performing operations.
-* **Fail fast**: Param converters allow you to immediately return a 404 error if the requested resource does not exist, lightening the code burden at the actions level.
+  await itemRepository.update(item);
+
+  res.sendStatus(204);
+};
+```
+
+## Best practices
+
+* **Systematically validate**: never trust data sent by the client.
+* **Server-side injection**: prefer injecting the user ID (`req.me.id`) in the validator rather than receiving it from the client.
+* **Idempotency**: the converter returns `204` on a `DELETE` if the resource no longer exists, ensuring that repeated deletions do not cause unnecessary 404 errors.
 
 ## See also
 
+* [[Authentication|Authentication-en-US]]
 * [[Request lifecycle|Request-lifecycle-en-US]]
 * [[Security|Security-en-US]]

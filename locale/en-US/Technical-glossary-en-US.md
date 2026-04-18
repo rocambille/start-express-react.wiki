@@ -1,30 +1,27 @@
-**Summary**: This glossary defines the technical terms, acronyms, and concepts commonly used in the StartER documentation.
+**Summary**: This glossary defines technical terms, acronyms, and concepts commonly used in the StartER documentation.
 
-## Technical vocabulary
+Whenever a term seems obscure during a tutorial, feel free to come back and check its meaning here.
 
-Understanding StartER's language makes it easier to grasp your application's architecture and navigate the technical documentation.
-
-## Definitions
-
-| Term | Definition |
-|------|------------|
-| **Action** | An Express function that processes a request and produces a response (equivalent to a *controller* in other frameworks). |
-| **CSP** | Content-Security-Policy — an HTTP header that restricts allowed sources for scripts, styles, and other resources. |
-| **CSRF** | Cross-Site Request Forgery — an attack where a malicious site exploits an authenticated user's session. |
-| **Double-submit** | A CSRF protection pattern where the client sends the same token in both a cookie and an HTTP header. |
-| **Hydration** | The client-side phase where React takes control of a server-rendered (SSR) page by attaching event handlers. |
-| **JWT** | JSON Web Token — a signed token that attests a user's identity without server-side state. |
-| **Middleware** | An intermediate function in Express that processes the request before it reaches the final action (e.g., validation, authentication). |
-| **Module** | An isolated functional unit in `src/express/modules/` grouping routes, actions, repository, and validator for a given entity. |
-| **Repository** | A data access class that encapsulates SQL queries for an entity (e.g., `itemRepository`). |
-| **Soft delete** | A soft deletion strategy: the record is marked with a `deleted_at` timestamp instead of being physically removed. |
-| **SSR** | Server-Side Rendering — the server generates the HTML of the page before sending it to the browser. |
-| **Stateless** | A server-side architecture without state: each request contains all the information needed for processing. |
-
-## Best practices and Use cases
-
-* **Refer to the glossary**: Whenever a term seems unclear during a tutorial, feel free to check its meaning here.
-
-## See also
-
-* [[Request lifecycle|Request-lifecycle-en-US]]
+| Term | Definition | Introduced in |
+|------|------------|---------------|
+| **Action** | An Express function processing a request and producing a response (Controller). | [[Express API and Validation|express-api-and-validation-en-US]] |
+| **Biome** | An ultra-fast all-in-one tool for code formatting and linting. | [[Installation|installation-en-US]] |
+| **Cache (React)** | A utility to deduplicate API calls within a single render cycle. | [[React Components and Hooks|react-components-and-hooks-en-US]] |
+| **Contract-Driven Testing** | A declarative testing method based on expected response contracts. | [[Testing|testing-en-US]] |
+| **CSRF / Double-submit** | Protection against Cross-Site Request Forgery via cookie and header comparison. | [[Security|security-en-US]] |
+| **Environment (.env)** | Critical configuration variables with strict validation at startup. | [[Installation|installation-en-US]] |
+| **JWT** | JSON Web Token — a signed token carrying the user session in a cookie. | [[Authentication|authentication-en-US]] |
+| **Magic Link** | A secure passwordless authentication system via email links. | [[Authentication|authentication-en-US]] |
+| **Middleware** | An intermediate function processing a request before the action (Auth, Validation). | [[Express API and Validation|express-api-and-validation-en-US]] |
+| **Module** | A self-contained folder grouping all logic for a resource (e.g., `item`). | [[Directory structure|directory-structure-en-US]] |
+| **Opaque Token** | A unique random login token, hashed and stored in the database. | [[Authentication|authentication-en-US]] |
+| **Param Converter** | A factory for automatically injecting a database entity into `req`. | [[Express API and Validation|express-api-and-validation-en-US]] |
+| **RefreshContext** | A React mechanism ensuring UI updates after a data mutation. | [[React Components and Hooks|react-components-and-hooks-en-US]] |
+| **Repository** | A data access layer encapsulating SQL queries (e.g., `itemRepository`). | [[The Repository pattern|the-repository-pattern-en-US]] |
+| **Soft delete** | A deletion strategy marking an item as deleted without erasing it (`deleted_at`). | [[The Repository pattern|the-repository-pattern-en-US]] |
+| **Stateless** | Server-side stateless architecture: each request is standalone via its JWT. | [[Authentication|authentication-en-US]] |
+| **Suspense / use()** | A modern React pattern allowing components to wait for their data. | [[React Components and Hooks|react-components-and-hooks-en-US]] |
+| **useMutate** | The standard hook for performing mutations (POST/PUT/DELETE) and refreshing UI. | [[React Components and Hooks|react-components-and-hooks-en-US]] |
+| **Validator** | A middleware using Zod to validate and type data received from the client. | [[Express API and Validation|express-api-and-validation-en-US]] |
+| **Vite** | A modern build tool and dev server for the React frontend. | [[Installation|installation-en-US]] |
+| **Zod** | A schema library used to validate data on both Express and React. | [[Express API and Validation|express-api-and-validation-en-US]] |
