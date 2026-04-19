@@ -264,7 +264,9 @@ The rest of the deployment logic is in `server.ts`, where StartER adapts its beh
 
 ## Best practices and Use cases
 
-* **Understand SSR**: Only modify this behavior if you fully understand the React server rendering cycle and the mechanics of `renderToPipeableStream`.
+> [!WARNING]
+> **Sealed advanced code**: Consider the SSR architecture exposed in `entry-server.tsx` and `server.ts` as sealed. These advanced concepts should only be modified if you fully understand the React server rendering cycle and the mechanics of `renderToPipeableStream`. As a developer, strictly restrict your work to adding routes in `src/express/routes.ts` and developing features in the `modules` and `components` folders.
+
 * **Native usage**: Take advantage of this unified server to easily share state or authentication between the API and the client via secure HTTP-only cookies.
 
 ## See also

@@ -132,7 +132,7 @@ Une fois le serveur de développement démarré, votre application sera accessib
 - Mot de passe : (valeur de `MYSQL_ROOT_PASSWORD` dans votre fichier `.env`)
 - Base de données : (valeur de `MYSQL_DATABASE` dans votre fichier `.env`)
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Partagez les variables non sensibles** : Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. Cela permet aux membres de votre équipe d'identifier facilement la configuration nécessaire.
 * **Ne commitez jamais de secrets** : Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) nécessitant une configuration différente, cela protège vos identifiants sensibles d'éventuelles failles de sécurité.

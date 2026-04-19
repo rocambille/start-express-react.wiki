@@ -201,7 +201,7 @@ Le répertoire `types` contient les définitions de types TypeScript partagées 
 
 Ces répertoires constituent la base de votre application StartER.
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Partagez les variables non sensibles** : Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application StartER. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
 * **Ne commitez jamais de secrets** : Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) exécutant l'application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque critique de sécurité.

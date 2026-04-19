@@ -186,7 +186,7 @@ StartER inclut [Adminer](https://www.adminer.org/), une interface web légère p
 
 Pour importer le schéma ou le seeder, cliquez sur "Importer", ou utilisez ce [lien direct](http://localhost:8080/?server=database&username=root&db=starter&import=), et importez le fichier (`src/database/schema.sql` ou `src/database/seeder.sql`).
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 Nous vous recommandons d'inclure les champs suivants dans chaque table, lorsque cela est pertinent :
 

@@ -162,6 +162,10 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 
 Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un module Express complet prêt à personnaliser.
 
+> [!IMPORTANT]
+> **N'oubliez pas d'enregistrer vos routes !**
+> La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez importer et utiliser vos nouvelles routes dans le fichier `src/express/routes.ts` (ex: `await importAndUse("./modules/post/postRoutes");`).
+
 ### Isoler des actions
 
 Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
@@ -287,6 +291,10 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un CRUD React complet prêt à personnaliser.
+
+> [!IMPORTANT]
+> **N'oubliez pas d'enregistrer vos routes !**
+> La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez ajouter vos nouvelles routes dans le tableau exporté par le fichier `src/react/routes.tsx` pour les rendre accessibles.
 
 ### List
 
@@ -442,6 +450,11 @@ Le même composant `ItemForm` est utilisé pour les 2 pages. Les props permetten
 
 ```tsx
 import { type PropsWithChildren, useId } from "react";
+import { z } from "zod";
+
+const itemSchema = z.object({
+  title: z.string().min(1, "Le titre est requis"),
+});
 
 interface ItemFormProps extends PropsWithChildren {
   defaultValue: Omit<Item, "id" | "user_id">;
@@ -456,9 +469,14 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
       action={(formData) => {
         const title = formData.get("title")?.toString() ?? "";
 
-        // Data should be validated here
+        const parsed = itemSchema.safeParse({ title });
 
-        action({ title });
+        if (!parsed.success) {
+          console.error(parsed.error);
+          return;
+        }
+
+        action(parsed.data);
       }}
     >
       <p>
@@ -481,7 +499,7 @@ export default ItemForm;
 
 Ce pattern rend le code plus réutilisable : un seul composant gère la saisie et la soumission, quelle que soit la page où il est utilisé.
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Un fichier = une responsabilité** : Séparez toujours les déclarations de routes des callbacks en isolant vos actions.
 * **Architecture modulaire** : Regroupez vos fichiers par ressource (`item`, `user`, etc.) plutôt que par type de fichier.

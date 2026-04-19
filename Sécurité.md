@@ -160,7 +160,7 @@ Points importants :
 * le serveur ne stocke pas d'état de session,
 * la révocation se fait par expiration ou demande explicite au serveur de supprimer le cookie (logout).
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 ### Pas de cookies cross-site
 

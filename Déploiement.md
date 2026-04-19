@@ -172,7 +172,7 @@ example.com {
 
 L'application sera alors disponible à l'adresse configurée (`https://example.com`).
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Ne pas inclure** le fichier `.env` dans le dépôt Git.
 * En production, **utiliser une clé secrète différente** (`APP_SECRET`) de celle utilisée en développement.

@@ -128,7 +128,7 @@ Les requêtes de lecture (`readAll`, `read`) filtrent automatiquement les enregi
 > [!IMPORTANT]
 > Par défaut, l'action `destroy` dans `itemActions.ts` utilise `softDelete`. Pour supprimer définitivement un enregistrement, utilisez `hardDelete` en connaissance de cause.
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Typage strict des requêtes** : Utilisez les génériques de `databaseClient.query` (`<Rows>` ou `<Result>`) pour garantir un typage TypeScript robuste.
 * **Pagination par défaut** : Pensez à limiter vos requêtes SQL pour éviter de surcharger l'application sur de grandes tables.

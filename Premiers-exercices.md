@@ -170,7 +170,7 @@ Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 2. Créer une page React et la relier au routeur
 3. Connecter le frontend au backend pour afficher des données dynamiques
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Procédez par étapes** : Testez chaque partie (backend isolé, puis frontend isolé) avant de tenter de les connecter. Cela facilite grandement le débogage en cas de problème de récupération des données.
 

@@ -262,9 +262,11 @@ Le reste de la logique de déploiement se trouve dans `server.ts`, où StartER a
 > [!NOTE]
 > Voir les codes complets pour les détails : [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts), [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx), [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx).
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
-* **Compréhension du SSR** : Ne modifiez ce comportement que si vous comprenee parfaitement le cycle de rendu serveur de React et la mécanique de `renderToPipeableStream`.
+> [!WARNING]
+> **Code avancé scellé** : Considérez l'architecture SSR exposée dans `entry-server.tsx` et `server.ts` comme scellée. Ces concepts avancés ne doivent être modifiés que si vous maîtrisez le cycle de rendu serveur de React et la mécanique de `renderToPipeableStream`. En tant que développeur, ajoutez vos routes dans `src/express/routes.ts` et développez vos fonctionnalités dans les dossiers `modules` et `components`.
+
 * **Utilisation native** : Profitez de ce serveur unifié pour partager facilement l'état ou l'authentification entre l'API et le client via des cookies sécurisés HTTP-only.
 
 ## Voir aussi

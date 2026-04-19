@@ -78,7 +78,7 @@ req.item = item;  // OK: req.item exists
 
 Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de cascade sur le reste du projet. L'IDE et le compilateur TypeScript reconnaissent les propriétés ajoutées comme légitimes.
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 1. **Gardez les types communs dans `index.d.ts`** : ce sont ceux partagés entre Express et React. Cela évite la duplication et garantit que le frontend et le backend partagent le même contrat de données.
 2. **Une déclaration = une responsabilité** : chaque module doit étendre `Request` uniquement pour ses besoins. Si un module étend `Request` avec des propriétés qui ne le concernent pas, les types deviennent imprévisibles pour les autres modules.

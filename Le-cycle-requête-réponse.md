@@ -204,7 +204,7 @@ Cette hydratation utilise les données pré-chargées pendant le SSR pour évite
 > [!NOTE]
 > Voir le [code complet](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx) pour les détails.
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
 * **Gardez les actions légères** : déléguez la logique métier aux services ou aux repositories.
 * **Ne bloquez pas le thread principal** : utilisez les opérations asynchrones (`async`/`await`) pour vos opérations I/O (réseau, base de données).

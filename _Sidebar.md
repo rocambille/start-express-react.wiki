@@ -17,8 +17,6 @@
 
 &emsp;[[Le cycle requête-réponse]]
 
-&emsp;[[Un serveur unique]]
-
 &emsp;[[Le pattern Repository]]
 
 **Guides**
@@ -30,6 +28,8 @@
 &emsp;[[Sécurité]]
 
 &emsp;[[Tests]]
+
+&emsp;[[Comment utiliser Zod]]
 
 &emsp;[[Déploiement]]
 
@@ -46,3 +46,7 @@
 &emsp;[[Scripts CLI]]
 
 &emsp;[[Glossaire technique]]
+
+**Sous le capot**
+
+&emsp;[[Un serveur unique]]

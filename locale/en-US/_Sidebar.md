@@ -17,8 +17,6 @@
 
 &emsp;[[Request lifecycle|request-lifecycle-en-US]]
 
-&emsp;[[One server|one-server-en-US]]
-
 &emsp;[[The Repository pattern|the-repository-pattern-en-US]]
 
 **How-To Guides**
@@ -30,6 +28,8 @@
 &emsp;[[Security|security-en-US]]
 
 &emsp;[[Testing|testing-en-US]]
+
+&emsp;[[Using Zod|Using-Zod-en-US]]
 
 &emsp;[[Deployment|deployment-en-US]]
 
@@ -46,3 +46,7 @@
 &emsp;[[CLI scripts|cli-scripts-en-US]]
 
 &emsp;[[Technical glossary|technical-glossary-en-US]]
+
+**Deep Dives**
+
+&emsp;[[One server|one-server-en-US]]

@@ -162,6 +162,10 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 
 This script duplicates all module files and automatically replaces `Item` identifiers with `Post`. This gives you a complete Express module ready to customize.
 
+> [!IMPORTANT]
+> **Don't forget to register your routes!**
+> The command created the files, but your application doesn't know them yet. You must import and use your new routes in the `src/express/routes.ts` file (e.g., `await importAndUse("./modules/post/postRoutes");`).
+
 ### Isolating actions
 
 Once the routes are in place, it's time to isolate business logic into reusable actions.
@@ -287,6 +291,10 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 This script duplicates all module files and automatically replaces `Item` identifiers with `Post`. This gives you a complete React CRUD ready to customize.
+
+> [!IMPORTANT]
+> **Don't forget to register your routes!**
+> The command created the files, but your application doesn't know them yet. You must add your new routes to the array exported by the `src/react/routes.tsx` file to make them accessible.
 
 ### List
 
@@ -442,6 +450,11 @@ The same `ItemForm` component is used for both pages. Props allow you to:
 
 ```tsx
 import { type PropsWithChildren, useId } from "react";
+import { z } from "zod";
+
+const itemSchema = z.object({
+  title: z.string().min(1, "The title is required"),
+});
 
 interface ItemFormProps extends PropsWithChildren {
   defaultValue: Omit<Item, "id" | "user_id">;
@@ -456,9 +469,14 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
       action={(formData) => {
         const title = formData.get("title")?.toString() ?? "";
 
-        // Data should be validated here
+        const parsed = itemSchema.safeParse({ title });
 
-        action({ title });
+        if (!parsed.success) {
+          console.error(parsed.error);
+          return;
+        }
+
+        action(parsed.data);
       }}
     >
       <p>
