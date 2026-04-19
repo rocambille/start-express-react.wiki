@@ -75,4 +75,4 @@ It provides a "global signaling" mechanism: as soon as a mutation succeeds, all 
 
 * [[Authentication|Authentication-en-US]]
 * [[Express API and Validation|Express-API-and-Validation-en-US]]
-* [[Authorization Middlewares|Authorization-Middlewares-en-US]]
+* [[Authorization|Authorization-en-US]]

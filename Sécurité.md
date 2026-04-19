@@ -182,7 +182,7 @@ Si ajouté, il doit être filtré, stocké hors du document root et validé (typ
 
 ### En-têtes HTTP
 
-Helmet configure automatiquement les en-têtes de sécurité essentiels (voir la section [Middlewares de sécurité](#middlewares-de-sécurité) ci-dessus). En complément, le serveur de production (Caddy, Nginx ou autre) peut être configuré pour renforcer ces en-têtes :
+Helmet configure automatiquement les en-têtes de sécurité essentiels. En complément, le serveur de production (Caddy, Nginx ou autre) peut être configuré pour renforcer ces en-têtes :
 
 * `Strict-Transport-Security` : force l'utilisation de HTTPS
 * `X-Content-Type-Options: nosniff` : empêche le navigateur de deviner le type MIME

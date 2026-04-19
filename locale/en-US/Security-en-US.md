@@ -185,7 +185,7 @@ If added, it must be filtered, stored outside the root document and validated (t
 
 ### HTTP headers
 
-Helmet automatically configures essential security headers (see the [Security middlewares](#security-middlewares) section above). Additionally, the production server (Caddy, Nginx, or other) can be configured to reinforce these headers:
+Helmet automatically configures essential security headers. Additionally, the production server (Caddy, Nginx, or other) can be configured to reinforce these headers:
 
 * `Strict-Transport-Security`: forces HTTPS usage
 * `X-Content-Type-Options: nosniff`: prevents the browser from guessing the MIME type
