@@ -12,7 +12,7 @@ In StartER, tests are not just for avoiding bugs; they serve as **living documen
 
 ## API integration: Contract-Driven Testing
 
-StartER uses an innovative approach: instead of writing imperative test files (repetitive `expect(res.status).toBe(200)`), we define **contracts**.
+Instead of writing imperative test files (repetitive `expect(res.status).toBe(200)`), StartER uses a **contract-based** approach.
 
 ### The `tests/contracts.ts` file
 
@@ -32,7 +32,7 @@ const contracts = {
           response: { status: 200, body: { id: 1, title: "My Item", user_id: 1 } },
         },
         not_found: {
-          path: "/api/items/NaN",
+          specialPath: "/api/items/NaN",
           request: {},
           response: { status: 404, body: {} },
         },
@@ -101,8 +101,7 @@ Where `expectContractCall("items", "read", "success");` verifies that the `succe
 | Command | Action |
 | --- | --- |
 | `npm run test` | Run all tests |
-| `npm run coverage` | Display coverage report (V8) |
-| `npx vitest tests/react` | Run React tests only |
+| `npm run test -- tests/react` | Run React tests only |
 
 ## See also
 

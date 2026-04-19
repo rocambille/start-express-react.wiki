@@ -8,84 +8,105 @@ StartER est livré avec plusieurs scripts centralisant les tâches répétitives
 
 StartER fournit plusieurs scripts de productivité dans le dossier `bin/`, exécutables via les commandes `npm run` définies dans `package.json` :
 
-| Commande             | Description                                                 |
-|----------------------|-------------------------------------------------------------|
-| `npm run make:clone` | Duplique un module existant avec renommage automatique      |
-| `npm run make:purge` | Supprime les modules d'exemple (item, auth, user)           |
-| `npm run database:sync` | Réinitialise la base de données depuis le schéma SQL     |
-| `npm run biome:check` | Vérifie le style et la qualité du code avec Biome          |
-| `npm run biome:fix`  | Corrige automatiquement les problèmes détectés par Biome    |
-| `npm run types:check` | Vérifie le typage TypeScript sans compiler (`tsc --noEmit`)|
+## Utilisation des scripts
+
+Les scripts de StartER se répartissent en deux catégories selon qu'ils nécessitent ou non l'infrastructure (base de données) gérée par Docker.
+
+### Scripts locaux (fichiers et qualité)
+
+Ces scripts manipulent des fichiers ou vérifient le code. Ils peuvent être exécutés directement avec `npm run` si Node.js est installé sur votre machine.
+
+| Commande | Description |
+| :--- | :--- |
+| `npm run make:clone` | Duplique un module existant avec renommage automatique |
+| `npm run make:purge` | Supprime les modules d'exemple (item, auth, user) |
+| `npm run biome:check` | Vérifie le style et la qualité du code avec Biome |
+| `npm run biome:fix` | Corrige automatiquement les problèmes (Biome) |
+| `npm run types:check` | Vérifie le typage TypeScript (`tsc --noEmit`) |
+
+### Scripts d'environnement (infrastructure)
+
+Ces scripts interagissent avec la base de données. Ils **doivent** être exécutés via Docker pour accéder au service `database`.
+
+| Commande | Description |
+| :--- | :--- |
+| `npm run database:sync` | Réinitialise la base de données depuis le schéma SQL |
+| `npm run install:check` | Vérifie la validité de l'installation et de la connexion DB |
+
+---
 
 ### `make:clone`
 
-Duplique un fichier ou un dossier en remplaçant automatiquement toutes les occurrences d'un nom par un autre (noms de fichiers, imports, références dans le code) :
+Duplique un fichier ou un dossier en remplaçant automatiquement toutes les occurrences d'un nom par un autre :
 
 ```bash
 npm run make:clone -- <source> <destination> <AncienNom> <NouveauNom>
 ```
 
 Par exemple, pour créer un module `post` à partir du module `item` :
-
 ```bash
 npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
 > [!TIP]
-> Pensez à enregistrer les nouvelles routes du module cloné dans `src/express/routes.ts` avec `importAndUse`.
+> Pensez à enregistrer les nouvelles routes du module cloné dans `src/express/routes.ts`.
 
 ### `make:purge`
 
-Supprime les modules d'exemple fournis par StartER pour démarrer un projet vierge :
+Supprime les modules d'exemple pour démarrer un projet vierge :
 
 ```bash
 npm run make:purge
 ```
 
-Par défaut, les modules `item`, `auth` et `user` sont tous supprimés. Pour conserver l'authentification :
-
+Pour conserver l'authentification :
 ```bash
 npm run make:purge -- --keep-auth
 ```
 
 > [!WARNING]
-> Cette opération est **irréversible**. Le script supprime les fichiers, les routes, les imports, les types et les données de test associés aux modules ciblés.
+> Cette opération est **réversible** grâce au suivi des versions avec Git.
 
 ### `database:sync`
 
-Réinitialise la base de données en exécutant le fichier `schema.sql`. **La base existante est supprimée et recréée** :
+Réinitialise la base de données. Puisque ce script doit accéder au conteneur de base de données, lancez-le via `docker compose` :
 
 ```bash
-npm run database:sync
+docker compose run --rm server npm run database:sync
 ```
 
-Pour également insérer les données de test depuis `seeder.sql` :
-
+Pour inclure les données de test (`seeder.sql`) :
 ```bash
-npm run database:sync -- --use-seeder
+docker compose run --rm server npm run database:sync -- --use-seeder
 ```
 
-Pour ignorer l'invite de confirmation (utile dans les scripts CI/CD) :
+Pour ignorer l'invite de confirmation (CI/CD) :
+```bash
+docker compose run --rm server npm run database:sync -- -n
+```
+
+### `install:check`
+
+Vérifie que votre fichier `.env` est correct et que le serveur parvient à communiquer avec la base de données :
 
 ```bash
-npm run database:sync -- --no-interaction
-# ou avec l'alias court
-npm run database:sync -- -n
+docker compose run --rm server npm run install:check
 ```
 
 ### Qualité du code
 
 ```bash
-npm run biome:check    # Vérifie le format et la qualité du code
-npm run biome:fix      # Corrige automatiquement les problèmes
-npm run types:check    # Vérifie le typage TypeScript
+npm run biome:check    # Vérifie le format
+npm run biome:fix      # Corrige le format
+npm run types:check    # Vérifie le typage
 ```
 
-## Bonnes pratiques et Cas d'usage
+## Bonnes pratiques et cas d'usage
 
-* **Utilisez `make:clone`** : C'est le moyen le plus sûr de créer ou d'itérer sur un nouveau module Backend ou Frontend sans oublier de fichiers ni de renommages.
-* **Intégration continue** : Les scripts de vérification (`biome:check`, `types:check`) sont idéaux pour être intégrés dans vos pipelines de CI/CD.
+* **Docker pour les données** : Utilisez toujours `docker compose run` pour les scripts qui touchent à la base de données. Cela garantit que vous utilisez les mêmes versions et configurations que le reste de l'équipe.
+* **Local pour le code** : Les scripts Biome et TypeScript sont plus rapides lancés localement pendant que vous tapez du code.
 
 ## Voir aussi
 
+* [[Installation]]
 * [[Structure des répertoires]]

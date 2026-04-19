@@ -10,7 +10,7 @@ Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à ve
 | **Contract-Driven Testing** | Méthode de test déclarative basée sur des contrats de réponse attendus. | [[Tests]] |
 | **CSRF / Double-submit** | Protection contre les attaques de type falsification de requête via cookie et header. | [[Sécurité]] |
 | **Environnement (.env)** | Variables de configuration critiques avec validation stricte au démarrage. | [[Installation]] |
-| **JWT** | JSON Web Token — jeton signé transportant la session utilisateur dans un cookie. | [[Authentification]] |
+| **JWT** | JSON Web Token : jeton signé transportant la session utilisateur dans un cookie. | [[Authentification]] |
 | **Magic Link** | Système d'authentification sécurisé par email sans mot de passe. | [[Authentification]] |
 | **Middleware** | Fonction intermédiaire traitant la requête avant l'action (Auth, Validation). | [[API Express et Validation]] |
 | **Module** | Dossier auto-contenu regroupant toute la logique d'une ressource (ex: `item`). | [[Structure des répertoires]] |

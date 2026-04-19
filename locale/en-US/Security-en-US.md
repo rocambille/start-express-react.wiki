@@ -187,10 +187,10 @@ If added, it must be filtered, stored outside the root document and validated (t
 
 Helmet automatically configures essential security headers (see the [Security middlewares](#security-middlewares) section above). Additionally, the production server (Caddy, Nginx, or other) can be configured to reinforce these headers:
 
-* `Strict-Transport-Security` — forces HTTPS usage
-* `X-Content-Type-Options: nosniff` — prevents the browser from guessing the MIME type
-* `X-Frame-Options: DENY` — blocks iframe embedding of the page
-* `Referrer-Policy: strict-origin-when-cross-origin` — limits information transmitted via the `Referer` header
+* `Strict-Transport-Security`: forces HTTPS usage
+* `X-Content-Type-Options: nosniff`: prevents the browser from guessing the MIME type
+* `X-Frame-Options: DENY`: blocks iframe embedding of the page
+* `Referrer-Policy: strict-origin-when-cross-origin`: limits information transmitted via the `Referer` header
 
 ## Error handling and security messages
 

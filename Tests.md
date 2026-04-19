@@ -12,7 +12,7 @@ Dans StartER, les tests ne sont pas seulement là pour éviter les bugs, ils ser
 
 ## Intégration API : Contract-Driven Testing
 
-StartER utilise une approche innovante : au lieu d'écrire des fichiers de test impératifs (`expect(res.status).toBe(200)` répétitifs), on définit des **contrats**.
+Au lieu d'écrire des fichiers de test impératifs (`expect(res.status).toBe(200)` répétitifs), StartER utilise une approche basée sur des **contrats**.
 
 ### Le fichier `tests/contracts.ts`
 
@@ -33,7 +33,7 @@ const contracts = {
           response: { status: 200, body: { id: 1, title: "Mon Item", user_id: 1 } },
         },
         not_found: {
-          path: "/api/items/NaN",
+          specialPath: "/api/items/NaN",
           request: {},
           response: { status: 404, body: {} },
         },
@@ -102,8 +102,7 @@ Où `expectContractCall("items", "browse", "success");` vérifie que le cas `suc
 | Commande | Action |
 | --- | --- |
 | `npm run test` | Lance tous les tests |
-| `npm run coverage` | Affiche le rapport de couverture (V8) |
-| `npx vitest tests/react` | Lance uniquement les tests React |
+| `npm run test -- tests/react` | Lance uniquement les tests React |
 
 ## Voir aussi
 

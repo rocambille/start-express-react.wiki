@@ -24,7 +24,7 @@ const checkAccess: RequestHandler = (req, res, next) => {
 
 ### Application fine avec `.all()`
 
-Pour protéger toutes les méthodes HTTP d'une route spécifique (PUT, DELETE), on utilise `.all()` :
+Pour protéger toutes les méthodes HTTP d'un chemin spécifique, vous pouvez utiliser `.all()` :
 
 ```typescript
 router

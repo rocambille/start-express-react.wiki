@@ -114,8 +114,6 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
 
-Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
-
 ### Démarrer l'application
 
 Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.

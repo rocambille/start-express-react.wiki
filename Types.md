@@ -84,7 +84,7 @@ Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de
 2. **Une déclaration = une responsabilité** : chaque module doit étendre `Request` uniquement pour ses besoins. Si un module étend `Request` avec des propriétés qui ne le concernent pas, les types deviennent imprévisibles pour les autres modules.
 3. **Nommez les propriétés de manière cohérente** (par exemple `req.item`, `req.user`...) : des conventions de nommage facilitent la lecture du code et réduisent les erreurs de saisie (autocomplétion fiable).
 4. **Évitez les collisions de noms entre modules** : deux modules utilisant le même nom de propriété sur `Request` produiraient un conflit de types silencieux.
-5. **Documentez pourquoi une propriété est ajoutée** : le `declare global` est invisible dans le fichier qui l'utilise — un commentaire expliquant le besoin aide le futur contributeur (souvent vous-même).
+5. **Documentez pourquoi une propriété est ajoutée** : le `declare global` est invisible dans le fichier qui l'utilise, donc un commentaire expliquant le besoin aide le futur contributeur (souvent vous-même).
 
 ## Voir aussi
 

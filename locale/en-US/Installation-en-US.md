@@ -114,8 +114,6 @@ Here are the required variables that you must fill in with your own values:
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
-For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
-
 ### Start the application
 
 Once the application is built and configured, you can start the development server and other StartER services with `docker compose`.

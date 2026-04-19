@@ -10,7 +10,7 @@ StartER separates data retrieval (Reading) from data modification (Writing).
 
 ### Reading: `use()` and `cache()`
 
-To display data, we use React's standard `use` hook coupled with the `cache` utility function. This function ensures that the same request is not sent repeatedly during re-renders.
+To fetch data, we advise to use React's `use` function with the `cache` utility function of StartER. These functions ensure that the same request is not sent repeatedly during re-renders.
 
 Example in `ItemList.tsx`:
 

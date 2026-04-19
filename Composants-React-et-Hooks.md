@@ -10,7 +10,7 @@ StartER sépare la récupération des données (Lecture) de leur modification (�
 
 ### Lecture : `use()` et `cache()`
 
-Pour afficher des données, on utilise le hook standard `use` de React couplé à la fonction utilitaire `cache`. Cette fonction garantit que la même requête n'est pas envoyée en boucle lors des re-rendus.
+Pour charger des données, nous conseillons d'utiliser la fonction `use` de React couplé à la fonction utilitaire `cache` de StartER. Ces fonctions garantissent que la même requête n'est pas envoyée en boucle lors des re-rendus.
 
 Exemple dans `ItemList.tsx` :
 
