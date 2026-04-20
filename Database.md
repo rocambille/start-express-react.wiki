@@ -111,10 +111,19 @@ Voici un exemple de schéma minimal fourni avec StartER :
 create table user (
   id int unsigned primary key auto_increment not null,
   email varchar(255) not null unique,
-  password varchar(255) not null,
+  name varchar(255) not null,
   created_at datetime default current_timestamp,
   updated_at datetime default current_timestamp on update current_timestamp,
   deleted_at datetime default null
+);
+
+create table magic_link_token (
+  id int unsigned primary key auto_increment not null,
+  user_id int unsigned not null,
+  token_hash char(64) not null,
+  expires_at datetime not null,
+  consumed_at datetime default null,
+  foreign key(user_id) references user(id) on delete cascade
 );
 
 create table item (
@@ -128,7 +137,7 @@ create table item (
 );
 ```
 
-Ce schéma définit deux tables (`user` et `item`) avec leurs relations.
+Ce schéma définit trois tables (`user`, `magic_link_token` et `item`) avec leurs relations.
 
 le fichier est exécuté automatiquement lors du premier démarrage du conteneur MySQL. Passé le premier démarrage, vous pouvez recharger le schéma avec la commande suivante :
 
@@ -149,9 +158,9 @@ Le contenu de la base de données peut être défini dans le fichier `src/databa
 Voici un exemple de "seeder" minimal fourni avec StartER :
 
 ```sql
-insert into user(id, email, password)
+insert into user(id, email, name)
 values
-  (1, "jdoe@mail.com", "$argon2id$v=19$m=19456,t=2,p=1$M6cNKyAnMbdydp1xs6voqA$BNdO1lV91bQBqzOpvkROZJKbSHqEW5PzFAp5C/bgvwY");
+  (1, "jdoe@mail.com", "J. Doe");
 
 insert into item(id, title, user_id)
 values

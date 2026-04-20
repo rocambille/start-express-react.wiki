@@ -111,10 +111,19 @@ Here is an example of a minimal schema provided with StartER:
 create table user (
   id int unsigned primary key auto_increment not null,
   email varchar(255) not null unique,
-  password varchar(255) not null,
+  name varchar(255) not null,
   created_at datetime default current_timestamp,
   updated_at datetime default current_timestamp on update current_timestamp,
   deleted_at datetime default null
+);
+
+create table magic_link_token (
+  id int unsigned primary key auto_increment not null,
+  user_id int unsigned not null,
+  token_hash char(64) not null,
+  expires_at datetime not null,
+  consumed_at datetime default null,
+  foreign key(user_id) references user(id) on delete cascade
 );
 
 create table item (
@@ -128,7 +137,7 @@ create table item (
 );
 ```
 
-This schema defines two tables (`user` and `item`) with their relationships.
+This schema defines three tables (`user`, `magic_link_token` and `item`) with their relationships.
 
 The file is automatically executed when the MySQL container is first started. After the first startup, you can reload the schema with the following command:
 
@@ -149,9 +158,9 @@ The database content can be defined in the file `src/database/seeder.sql`.
 Here is an example of a minimal seeder provided with StartER:
 
 ```sql
-insert into user(id, email, password)
+insert into user(id, email, name)
 values
-  (1, "jdoe@mail.com", "$argon2id$v=19$m=19456,t=2,p=1$M6cNKyAnMbdydp1xs6voqA$BNdO1lV91bQBqzOpvkROZJKbSHqEW5PzFAp5C/bgvwY");
+  (1, "jdoe@mail.com", "J. Doe");
 
 insert into item(id, title, user_id)
 values

@@ -103,16 +103,8 @@ Au chargement de l'application, le `AuthContext` appelle `/api/me`. Si le cookie
 
 ```typescript
 // src/react/components/auth/AuthContext.tsx
-const refreshUser = useCallback(async () => {
-  const response = await fetch("/api/me");
-  if (response.ok) {
-    const data = await response.json();
-
-    setUser(data);
-  } else {
-    setUser(null);
-  }
-}, []);
+const sessionUser = use(cache("/api/me"));
+const [user, setUser] = useState<User | null>(sessionUser);
 ```
 
 ## Bonnes pratiques et sécurité

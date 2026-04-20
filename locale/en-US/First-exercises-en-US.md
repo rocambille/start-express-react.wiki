@@ -138,7 +138,7 @@ Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 ```tsx
 import { use } from "react";
 
-import { cache } from "./item/utils";
+import { cache } from "./utils";
 
 function About() {
   const { message } = use<{ message: string }>(cache("/api/hello"));

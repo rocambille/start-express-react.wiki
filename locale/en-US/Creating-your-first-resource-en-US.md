@@ -231,8 +231,6 @@ StartER provides examples of components for manipulating items (an *item* is her
 
 These components form a <abbr title="Create Read Update Delete">CRUD</abbr> for items, as they provide graphical interfaces for creating, reading, updating, and deleting items.
 
-Each component uses the data and logic provided by a custom hook: in the case of items, this is the `useItems` hook.
-
 Finally, an `index.tsx` file defines the routes related to the items.
 
 ```tsx
@@ -270,7 +268,6 @@ src/react
 ├── routes.tsx
 └── components
     └── item
-        ├── hooks.ts
         ├── index.tsx
         ├── ItemCreate.tsx
         ├── ItemDeleteForm.tsx
@@ -305,17 +302,18 @@ Objectives:
 * Provide a link to the *Create* page.
 
 ```tsx
+import { use } from "react";
 import { Link } from "react-router";
 
-import { useItems } from "./hooks";
+import { cache } from "../utils";
 
 function ItemList() {
-  const { items } = useItems();
+  const items = use<Item[]>(cache("/api/items"));
 
   return (
     <>
       <h1>Items</h1>
-      <Link to="/items/new">Add</Link>
+      <Link to="/items/new">Ajouter</Link>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
@@ -339,13 +337,16 @@ Objectives:
 * Display the deletion form.
 
 ```tsx
-import { Link } from "react-router";
+import { use } from "react";
+import { Link, useParams } from "react-router";
 
-import { useItems } from "./hooks";
+import { cache } from "../utils";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
-  const { item } = useItems();
+  const { id } = useParams();
+
+  const item = use<Item | null>(cache(`/api/items/${id}`));
 
   if (item == null) {
     throw new Error("404");
@@ -354,7 +355,7 @@ function ItemShow() {
   return (
     <>
       <h1>{item.title}</h1>
-      <Link to={`/items/${item.id}/edit`}>Edit</Link>
+      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
       <ItemDeleteForm />
     </>
   );
@@ -364,7 +365,7 @@ export default ItemShow;
 ```
 
 > [!NOTE]
-> `useItems` reads the id from the URL with `useParams` and provides the corresponding item.
+> `useParams` reads the id from the current location (`/items/:id`).
 
 ### Delete
 
@@ -374,14 +375,30 @@ Objectives:
 * Trigger the delete action upon submission.
 
 ```tsx
-import { useItems } from "./hooks";
+import { useNavigate, useParams } from "react-router";
+
+import { useMutate } from "../utils";
 
 function ItemDeleteForm() {
-  const { deleteItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
+
+  const { id } = useParams();
+
+  const deleteItem = async () => {
+    const response = await mutate(`/api/items/${id}`, "delete", null, [
+      "/api/items",
+      `/api/items/${id}`,
+    ]);
+
+    if (response.ok) {
+      navigate("/items");
+    }
+  };
 
   return (
     <form action={deleteItem}>
-      <button type="submit">Delete</button>
+      <button type="submit">Supprimer</button>
     </form>
   );
 }
@@ -397,19 +414,32 @@ Objectives for the *Create* page:
 * Create a new "empty" item.
 
 ```tsx
-import { useItems } from "./hooks";
+import { useNavigate } from "react-router";
+
+import { useMutate } from "../utils";
 import ItemForm from "./ItemForm";
 
 function ItemCreate() {
-  const { addItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
 
   const newItem = {
     title: "",
   };
 
+  const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
+    const response = await mutate("/api/items", "post", partialItem, [
+      "/api/items",
+    ]);
+
+    if (response.ok) {
+      navigate("/items");
+    }
+  };
+
   return (
     <ItemForm defaultValue={newItem} action={addItem}>
-      <button type="submit">Add</button>
+      <button type="submit">Ajouter</button>
     </ItemForm>
   );
 }
@@ -420,14 +450,32 @@ export default ItemCreate;
 Objectives for the *Edit* page:
 
 * Display the form.
-* Pass the existing item provided by `useItems`.
+* Pass the existing item provided by the API (`cache("/api/items/:id")`).
 
 ```tsx
-import { useItems } from "./hooks";
+import { use } from "react";
+import { useNavigate, useParams } from "react-router";
+
+import { cache, useMutate } from "../utils";
 import ItemForm from "./ItemForm";
 
 function ItemEdit() {
-  const { item, editItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
+  const { id } = useParams();
+
+  const editItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
+    const response = await mutate(`/api/items/${id}`, "put", partialItem, [
+      "/api/items",
+      `/api/items/${id}`,
+    ]);
+
+    if (response.ok) {
+      navigate(`/items/${id}`);
+    }
+  };
+
+  const item = use<Item | null>(cache(`/api/items/${id}`));
 
   if (item == null) {
     throw new Error("404");
@@ -435,7 +483,7 @@ function ItemEdit() {
 
   return (
     <ItemForm defaultValue={item} action={editItem}>
-      <button type="submit">Edit</button>
+      <button type="submit">Modifier</button>
     </ItemForm>
   );
 }

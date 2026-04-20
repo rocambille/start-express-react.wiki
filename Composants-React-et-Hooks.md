@@ -69,7 +69,6 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 
 * **Composants atomiques** : gardez vos composants UI "purs". Ils devraient se contenter de `use(cache(...))` pour lire et `useMutate()` pour écrire.
 * **Invalidation explicite** : n'oubliez pas de passer la liste des chemins impactés à `useMutate` pour que l'utilisateur ne voie pas de données obsolètes.
-* **Pas de hooks par domaine** : à moins d'avoir une logique métier très complexe (calculs, transformations lourdes), évitez de créer des hooks `useItems` ou `useUsers`. L'usage direct de `cache` est plus simple et plus performant.
 
 ## Voir aussi
 

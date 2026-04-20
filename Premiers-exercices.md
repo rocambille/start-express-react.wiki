@@ -138,7 +138,7 @@ Modifiez le composant `About.tsx` pour y ajouter un appel au endpoint `/api/hell
 ```tsx
 import { use } from "react";
 
-import { cache } from "./item/utils";
+import { cache } from "./utils";
 
 function About() {
   const { message } = use<{ message: string }>(cache("/api/hello"));

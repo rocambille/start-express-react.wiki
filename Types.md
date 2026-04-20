@@ -11,11 +11,6 @@ StartER utilise TypeScript pour garantir un contrat strict et partagé entre vot
 Le fichier `src/types/index.d.ts` constitue le point central de définition des types partagés entre toutes les parties de l'application. Il fournit un ensemble de types qui sont accessibles globalement sans avoir besoin d'imports explicites.
 
 ```typescript
-type Credentials = {
-  email: string;
-  password: string;
-};
-
 type Item = {
   id: number;
   title: string;
@@ -25,16 +20,13 @@ type Item = {
 type User = {
   id: number;
   email: string;
-};
-
-type UserWithPassword = User & {
-  password: string;
+  name: string;
 };
 ```
 
 Les types définis ici sont automatiquement disponibles dans tout le code, sans import.
 
-Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/hooks.ts` :
+Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/ItemList.tsx` :
 
 ```typescript
 const items = use<Item[]>(cache("/api/items"));

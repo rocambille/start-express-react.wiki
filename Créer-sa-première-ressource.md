@@ -231,8 +231,6 @@ StartER propose des exemples de composants pour manipuler des items (un *item* e
 
 Ces composants forment un <abbr title="Create Read Update Delete">CRUD</abbr> pour les items, car ils fournissent les interfaces graphiques pour créer, lire, mettre à jour et supprimer des items.
 
-Chaque composant utilise les données et la logique fournies par un hook personnalisé : dans le cas des items, c'est le hook `useItems`.
-
 Enfin, un fichier `index.tsx` définit les routes liées aux items.
 
 ```tsx
@@ -270,7 +268,6 @@ src/react
 ├── routes.tsx
 └── components
     └── item
-        ├── hooks.ts
         ├── index.tsx
         ├── ItemCreate.tsx
         ├── ItemDeleteForm.tsx
@@ -305,12 +302,13 @@ Objectifs :
 * Fournir un lien d'accès vers la page *Create*.
 
 ```tsx
+import { use } from "react";
 import { Link } from "react-router";
 
-import { useItems } from "./hooks";
+import { cache } from "../utils";
 
 function ItemList() {
-  const { items } = useItems();
+  const items = use<Item[]>(cache("/api/items"));
 
   return (
     <>
@@ -339,13 +337,16 @@ Objectifs :
 * Afficher le formulaire de suppression.
 
 ```tsx
-import { Link } from "react-router";
+import { use } from "react";
+import { Link, useParams } from "react-router";
 
-import { useItems } from "./hooks";
+import { cache } from "../utils";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
-  const { item } = useItems();
+  const { id } = useParams();
+
+  const item = use<Item | null>(cache(`/api/items/${id}`));
 
   if (item == null) {
     throw new Error("404");
@@ -364,7 +365,7 @@ export default ItemShow;
 ```
 
 > [!NOTE]
-> `useItems` lit l'id dans l'URL avec `useParams` et fournit l'item correspondant.
+> `useParams()` lit l'id dans l'adresse courante (`/items/:id`).
 
 ### Delete
 
@@ -374,10 +375,26 @@ Objectifs :
 * Déclencher l'action de suppression à la soumission.
 
 ```tsx
-import { useItems } from "./hooks";
+import { useNavigate, useParams } from "react-router";
+
+import { useMutate } from "../utils";
 
 function ItemDeleteForm() {
-  const { deleteItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
+
+  const { id } = useParams();
+
+  const deleteItem = async () => {
+    const response = await mutate(`/api/items/${id}`, "delete", null, [
+      "/api/items",
+      `/api/items/${id}`,
+    ]);
+
+    if (response.ok) {
+      navigate("/items");
+    }
+  };
 
   return (
     <form action={deleteItem}>
@@ -397,14 +414,27 @@ Objectifs pour la page *Create* :
 * Créer un nouvel item "vide".
 
 ```tsx
-import { useItems } from "./hooks";
+import { useNavigate } from "react-router";
+
+import { useMutate } from "../utils";
 import ItemForm from "./ItemForm";
 
 function ItemCreate() {
-  const { addItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
 
   const newItem = {
     title: "",
+  };
+
+  const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
+    const response = await mutate("/api/items", "post", partialItem, [
+      "/api/items",
+    ]);
+
+    if (response.ok) {
+      navigate("/items");
+    }
   };
 
   return (
@@ -420,14 +450,32 @@ export default ItemCreate;
 Objectifs pour la page *Edit* :
 
 * Afficher le formulaire.
-* Passer l'item existant fourni par `useItems`.
+* Passer l'item existant fourni par l'API (`cache("/api/items/:id")`).
 
 ```tsx
-import { useItems } from "./hooks";
+import { use } from "react";
+import { useNavigate, useParams } from "react-router";
+
+import { cache, useMutate } from "../utils";
 import ItemForm from "./ItemForm";
 
 function ItemEdit() {
-  const { item, editItem } = useItems();
+  const mutate = useMutate();
+  const navigate = useNavigate();
+  const { id } = useParams();
+
+  const editItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
+    const response = await mutate(`/api/items/${id}`, "put", partialItem, [
+      "/api/items",
+      `/api/items/${id}`,
+    ]);
+
+    if (response.ok) {
+      navigate(`/items/${id}`);
+    }
+  };
+
+  const item = use<Item | null>(cache(`/api/items/${id}`));
 
   if (item == null) {
     throw new Error("404");
