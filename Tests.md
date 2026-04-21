@@ -48,14 +48,23 @@ const contracts = {
 Cette approche permet :
 * en un coup d'œil, de voir tous les cas d'erreur gérés (401, 404, 400).
 * d'ajouter un test en ajoutant un objet dans une liste.
-* d'assurer la consistance des tests grâce au lanceur de tests (`tests/api/contracts.test.ts`) qui s'assure que chaque contrat est testé de la même manière (gestion automatique du JWT, des tokens CSRF et des mocks de base de données).
+* d'assurer la consistance des tests grâce au lanceur de tests (`tests/api/contracts.test.ts`) qui s'assure que chaque contrat est testé de la même manière.
+
+### Isolation et performance (SQLite)
+
+Une force majeure de StartER réside dans l'utilisation de **SQLite en mémoire** pour les tests :
+
+1. **Isolation parfaite** : chaque test d'API démarre avec une base de données vide et indépendante créée en mémoire (`:memory:`). Cela garantit qu'un test ne peut jamais corrompre les données d'un autre test.
+2. **Respect du schéma** : avant chaque scénario, le schéma (`schema.sql`) est appliqué. Vous testez donc toujours contre une structure de base de données réelle et à jour.
+3. **Zéro effet de bord** : votre fichier de base de données local (`database.sqlite`) n'est jamais touché par les tests.
+4. **Vitesse** : l'exécution est quasi instantanée car aucun accès disque n'est nécessaire.
 
 ### Le helper `check()`
 
 Sous le capot, StartER utilise un utilitaire `check()` (dans `tests/api/test-utils.ts`) qui automatise les tâches répétitives :
 1. Mocking de l'utilisateur connecté via JWT.
 2. Injection des cookies de session.
-3. Simulation de la base de données.
+3. **Mocking de la base de données** (chargement des données spécifiques au scénario).
 4. Validation de la structure de la réponse.
 
 ## Tests React
@@ -78,17 +87,17 @@ it("should display an item", async () => {
 
   await screen.findByRole("heading", { level: 1, name: allItems[0].title });
 
-  expectContractCall("items", "browse", "success");
+  expectContractCall("items", "read", "success");
 });
 ```
 
-Où `expectContractCall("items", "browse", "success");` vérifie que le cas `success` du test `browse` pour le contrat `items` est bien fetché.
+Où `expectContractCall("items", "read", "success");` vérifie que le cas `success` du test `read` pour le contrat `items` est bien fetché.
 
 ## Organisation des fichiers
 
 * `tests/contracts.ts` : définition de tous les scénarios API.
 * `tests/api/contracts.test.ts` : le moteur qui vérifie les contrats.
-* `tests/api/test-utils.ts` : mocks de base de données et helper `check()`.
+* `tests/api/test-utils.ts` : initialisation de la base SQLite `:memory:` et helper `check()`.
 * `tests/react/` : tests des composants et de la navigation.
 
 ## Bonnes pratiques
@@ -108,3 +117,4 @@ Où `expectContractCall("items", "browse", "success");` vérifie que le cas `suc
 
 * [[Authentification]]
 * [[API Express et Validation]]
+* [[Database]]

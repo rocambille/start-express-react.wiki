@@ -42,8 +42,6 @@ The StartER GitHub repository is a [template repository](https://docs.github.com
 
 6. Click <kbd>Create repository</kbd>.
 
-6. Click <kbd>Create repository</kbd>.
-
 ### Cloning the application locally
 
 Now you can [clone your repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
@@ -64,30 +62,30 @@ Now you can [clone your repository](https://docs.github.com/en/repositories/crea
 
 6. Type `git clone`, then paste the URL you copied earlier.
 
-```
-git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
-```
+    ```bash
+    git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
+    ```
 
 7. Press <kbd>Enter</kbd> to create your local clone.
 
-```
-$ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
-> Cloning into `Spoon-Knife`...
-> remote: Counting objects: 10, done.
-> remote: Compressing objects: 100% (8/8), done.
-> remove: Total 10 (delta 1), reused 10 (delta 1)
-> Unpacking objects: 100% (10/10), done.
-```
+    ```bash
+    $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
+    > Cloning into `Spoon-Knife`...
+    > remote: Counting objects: 10, done.
+    > remote: Compressing objects: 100% (8/8), done.
+    > remove: Total 10 (delta 1), reused 10 (delta 1)
+    > Unpacking objects: 100% (10/10), done.
+    ```
 
 8. Change the current working directory to your local clone.
 
-```
-cd YOUR-REPOSITORY
-```
+    ```bash
+    cd YOUR-REPOSITORY
+    ```
 
 Now you can install the dependencies into your project's local `node_modules` directory.
 
-```
+```bash
 npm install
 ```
 
@@ -106,36 +104,43 @@ Here are the required variables that you must fill in with your own values:
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Secret key used to generate the signature for authentication           |
-| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account                          |
-| MYSQL_DATABASE      | Name of your application's database                                    |
 
 > [!TIP]
-> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). You don't need to modify it unless port 5173 is already in use.
+> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). The `SMTP_HOST` and `SMTP_PORT` variables are also optional in development.
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
 ### Start the application
 
-Once the application is built and configured, you can start the development server and other StartER services with `docker compose`.
+Once the application is built and configured, you can start the development server.
 
+First, generate your local database (`database.sqlite` file) from the provided default schema:
+
+```bash
+npm run database:sync -- --use-seeder
 ```
-docker compose up --build
+
+Then, launch the development server:
+
+```bash
+npm run dev
 ```
 
-Once the development server is started, your application will be accessible in your web browser at http://localhost:5173.
+Once the server is started, your application will be accessible in your web browser at http://localhost:5173.
 
-Also, the database management tool [Adminer](https://www.adminer.org/) will be accessible in your web browser at http://localhost:8080. Log in with the following credentials:
-
-- System: MySQL
-- Server: database
-- User: root
-- Password: (value of `MYSQL_ROOT_PASSWORD` in your `.env` file)
-- Database: (value of `MYSQL_DATABASE` in your `.env` file)
+> [!NOTE]
+> StartER uses a "Zero-Config" architecture with SQLite, so there is no longer a need to configure a complex database server.
+>
+> If you want to test email sending locally, it is possible not to configure SMTP variables in the `.env` file. The server will then use a fallback that will display the emails in the console. However, it is recommended to use the optional Mailpit tool with Docker. You can start it with the command:
+>
+> ```bash
+> docker compose up --build
+> ```
 
 ## Best practices and Use cases
 
-* **Share non-sensitive variables**: You can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
-* **Never commit secrets**: Your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
+* **Share non-sensitive variables**: you can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
+* **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
 
 ## See also
 

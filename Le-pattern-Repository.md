@@ -6,39 +6,38 @@ Cela permet de séparer le code SQL du reste de l'application et de faciliter la
 
 ## Implémentation du Repository
 
-Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`.
+Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`. StartER tire parti de l'API synchrone native de SQLite, ce qui simplifie grandement le code : pas de `async`, pas de `await`.
 
 ```typescript
-import databaseClient, {
-  type Result,
-  type Rows,
-} from "../../../database/client";
+import database from "../../../database";
 
 class ItemRepository {
-  // The C of CRUD - Create operation
-  async create(item: Omit<Item, "id">) {
-    const [result] = await databaseClient.query<Result>(
+  // Le C de CRUD - Opération Create
+  create(item: Omit<Item, "id">): number | bigint {
+    const query = database.prepare(
       "insert into item (title, user_id) values (?, ?)",
-      [item.title, item.user_id],
     );
 
-    return result.insertId;
+    const result = query.run(item.title, item.user_id);
+
+    return result.lastInsertRowid;
   }
 
-  // The Rs of CRUD - Read operations
-  async read(byId: number): Promise<Item | null> {
-    const [rows] = await databaseClient.query<Rows>(
+  // Le R de CRUD - Opération Read
+  find(byId: number): Item | null {
+    const query = database.prepare(
       "select id, title, user_id from item where id = ? and deleted_at is null",
-      [byId],
     );
 
-    if (rows[0] == null) {
+    const row = query.get(byId);
+
+    if (row == null) {
       return null;
     }
 
-    const { id, title, user_id } = rows[0];
+    const { id, title, user_id } = row;
 
-    return { id, title, user_id };
+    return { id: Number(id), title: String(title), user_id: Number(user_id) };
   }
 
   // ...
@@ -49,17 +48,26 @@ export default new ItemRepository();
 
 Ainsi, chaque module Express peut disposer de son propre repository, ce qui garantit une organisation claire et extensible du code.
 
-Un mot sur TypeScript : la méthode `databaseClient.query` est générique pour toutes les requêtes SQL. Pour permettre à TypeScript d'inférer le type du retour, vous devez préciser si votre requête produit des lignes (requête avec `select` : utilisez `databaseClient.query<Rows>`) ou un résultat d'opération (requête avec `insert`, `update` ou `delete` : utilisez `databaseClient.query<Result>`).
+### Un mot sur TypeScript et la robustesse
+
+SQLite ne retourne pas des types TypeScript stricts, mais des valeurs SQL de base (`string | number | bigint | null`, etc.).
+Au lieu d'utiliser une simple assertion de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER privilégie le "casting" explicite au runtime** lors de la reconstruction de l'objet :
+
+```typescript
+return { id: Number(id), title: String(title), user_id: Number(user_id) };
+```
+
+Cette approche garantit que l'objet retourné correspond exactement au contrat attendu par le reste de l'application. Si la base de données retourne une donnée inattendue, le casting explicite prévient des comportements imprévisibles (bugs silencieux) en imposant le bon type.
 
 ### Utilisation dans Express (Actions)
 
-Une action Express gère le cycle requête/réponse et fait appel au repository pour la donnée.
+Une action Express gère le cycle requête/réponse et fait appel au repository pour la donnée. Même si le repository est **synchrone**, l'action Express reste généralement asynchrone (`async`) pour pouvoir interagir avec d'autres modules (lecture du `req.body`, requêtes externes, etc.).
 
 ```typescript
 import itemRepository from "./itemRepository";
 
 const browse = async (req, res) => {
-  const items = await itemRepository.readAll();
+  const items = itemRepository.findAll(10, 0); // Appel direct et synchrone
   res.json(items);
 };
 
@@ -68,26 +76,28 @@ export default { browse };
 
 Toutes les actions des items et le repository complet (lié à la base de données) sont disponibles dans les fichiers suivants :
 
-* [itemActions.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemActions.ts)
-* [itemRepository.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemRepository.ts)
+* `src/express/modules/item/itemActions.ts`
+* `src/express/modules/item/itemRepository.ts`
 
 ### Aller plus loin : pagination
 
-Le repository propose une pagination intégrée via `readAll(limit, offset)` :
+Le repository propose une pagination intégrée via `findAll(limit, offset)` :
 
 ```typescript
-async readAll(limit: number, offset: number): Promise<Item[]> {
-  const [rows] = await databaseClient.query<Rows>(
-    "select id, title, user_id from item where deleted_at is null limit ? offset ?",
-    [limit, offset],
-  );
+  findAll(limit: number, offset: number): Item[] {
+    const query = database.prepare(
+      "select id, title, user_id from item where deleted_at is null limit ? offset ?",
+    );
+    
+    const rows = query.all(limit, offset);
 
-  return rows.map<Item>(({ id, title, user_id }) => ({
-    id,
-    title,
-    user_id,
-  }));
-}
+    // On utilise map() avec casting explicite pour chaque ligne
+    return rows.map<Item>(({ id, title, user_id }) => ({
+      id: Number(id),
+      title: String(title),
+      user_id: Number(user_id),
+    }));
+  }
 ```
 
 L'action `browse` dans `itemActions.ts` utilise un `offset` calculé depuis le paramètre de requête `?start=` :
@@ -95,7 +105,7 @@ L'action `browse` dans `itemActions.ts` utilise un `offset` calculé depuis le p
 ```typescript
 const offset = Number(req.query.start ?? "0");
 
-const items = await itemRepository.readAll(10, offset);
+const items = itemRepository.findAll(10, offset);
 ```
 
 > [!TIP]
@@ -109,30 +119,31 @@ Le repository propose trois méthodes complémentaires :
 
 | Méthode         | Comportement                                                    |
 |-----------------|-----------------------------------------------------------------|
-| `softDelete`    | Marque l'enregistrement comme supprimé (`deleted_at = now()`)   |
+| `softDelete`    | Marque l'enregistrement comme supprimé (`deleted_at = datetime('now')`) |
 | `softUndelete`  | Restaure un enregistrement supprimé (`deleted_at = null`)       |
 | `hardDelete`    | Supprime **définitivement** l'enregistrement de la base         |
 
 ```typescript
-async softDelete(id: number) {
-  const [result] = await databaseClient.query<Result>(
-    "update item set deleted_at = now() where id = ?",
-    [id],
-  );
-  return result.affectedRows;
-}
+  softDelete(id: number): number | bigint {
+    const query = database.prepare(
+      "update item set deleted_at = datetime('now') where id = ?",
+    );
+    const result = query.run(id);
+
+    return result.changes; // Retourne le nombre de lignes affectées
+  }
 ```
 
-Les requêtes de lecture (`readAll`, `read`) filtrent automatiquement les enregistrements supprimés grâce à la clause `WHERE deleted_at IS NULL`.
+Les requêtes de lecture (`findAll`, `find`) filtrent automatiquement les enregistrements supprimés grâce à la clause `where deleted_at is null`.
 
 > [!IMPORTANT]
 > Par défaut, l'action `destroy` dans `itemActions.ts` utilise `softDelete`. Pour supprimer définitivement un enregistrement, utilisez `hardDelete` en connaissance de cause.
 
 ## Bonnes pratiques et cas d'usage
 
-* **Typage strict des requêtes** : Utilisez les génériques de `databaseClient.query` (`<Rows>` ou `<Result>`) pour garantir un typage TypeScript robuste.
-* **Pagination par défaut** : Pensez à limiter vos requêtes SQL pour éviter de surcharger l'application sur de grandes tables.
-* **Privilégier le Soft Delete** : Garder un historique avec `deleted_at` sécurise la donnée et simplifie les restaurations si un utilisateur fait une erreur.
+* **Privilégier le casting explicite au runtime** : évitez les assertions TypeScript aveugles (`as Type`). Reconstruisez vos objets avec `Number()`, `String()`, etc., pour garantir la sécurité et l'intégrité de vos données en cours d'exécution.
+* **Pagination par défaut** : pensez à limiter vos requêtes SQL pour éviter de surcharger l'application sur de grandes tables.
+* **Privilégier le Soft Delete** : garder un historique avec `deleted_at` sécurise la donnée et simplifie les restaurations en cas d'erreur.
 
 ## Voir aussi
 

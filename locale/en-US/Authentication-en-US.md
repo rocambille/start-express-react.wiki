@@ -5,7 +5,7 @@
 The process in StartER relies on a login link sent by email:
 
 1. The user enters their email address.
-2. The server generates an **opaque token** (random bytes), hashes it, stores it in the database, and sends the link via SMTP.
+2. The server generates an **opaque token** (random bytes), hashes it, stores it in the database, and sends the link via SMTP (or displays it in the terminal during development).
 3. The user clicks the link and reaches a verification page.
 4. The server checks the token's validity (not expired, not consumed).
 5. A session **JWT token** is generated and stored in an **HTTP-only cookie**.
@@ -33,19 +33,31 @@ src/express/modules/auth/
 | DELETE  | `/api/auth/logout`      | `destroyAccessToken`     | Logout (deletes the cookie)                  |
 | GET     | `/api/me`               | `readMe`                 | Returns the connected user (`req.me`)        |
 
-#### Sending the link (`sendMagicLink`)
+#### Sending the link (`sendMagicLink`) and hybrid email strategy
 
-When a user requests a link:
-1. The server finds or creates the user via their email.
-2. It generates a secure random token (32 bytes).
-3. It stores the **SHA-256 hash** of the token in the database to avoid storing the secret in plain text.
-4. It sends the email via `nodemailer`.
+When a user requests a link, the server finds or creates the user, generates a secure random token, and then stores its SHA-256 hash in the database.
+
+To facilitate local development without requiring the immediate configuration of a tool like Docker or Mailpit, StartER adopts a **hybrid email** approach:
+
+* **In development**: If the `SMTP_HOST` and `SMTP_PORT` variables are not defined in your `.env`, the magic login link will not be sent by email, but will be **displayed in the console** of your terminal. You can click on it to log in.
+* **In production**: SMTP variables become mandatory. The server will refuse to start without them to ensure the application is actually capable of delivering emails to real users.
 
 ```typescript
-const rawToken = crypto.randomBytes(32).toString("hex");
-const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+const magicLink = `${trustedBaseUrl}/verify?token=${rawToken}`;
 
-await authRepository.insertToken(user.id, tokenHash, expiresAt);
+if (transporter) {
+  // The transporter has been configured with the SMTP variables from the .env
+  await transporter.sendMail({
+    from: "starter@mail.com",
+    to: email,
+    subject: "Lien de connexion",
+    html: `<a href="${magicLink}">Cliquez ici pour vous connecter</a>`,
+  });
+} else {
+  // Development fallback: display the link in the console
+  console.info(`Magic Link for ${email}:`);
+  console.info(magicLink);
+}
 ```
 
 #### Verification and session (`verifyMagicLink`)

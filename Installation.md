@@ -106,36 +106,43 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
-| MYSQL_ROOT_PASSWORD | Mot de passe du compte superutilisateur root MySQL                     |
-| MYSQL_DATABASE      | Nom de la base de données de votre application                         |
 
 > [!TIP]
-> La variable `APP_PORT` est **optionnelle** : elle permet de modifier le port du serveur (5173 par défaut). Vous n'avez pas besoin de la modifier sauf si le port 5173 est déjà utilisé.
+> La variable `APP_PORT` est **optionnelle**. Elle permet de modifier le port du serveur (5173 par défaut). Les variables `SMTP_HOST` et `SMTP_PORT` sont également optionnelles en développement.
 
 Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
 
 ### Démarrer l'application
 
-Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement et les autres services de StartER avec `docker compose`.
+Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement.
+
+Commencez par générer votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
 
 ```bash
-docker compose up --build
+npm run database:sync -- --use-seeder
 ```
 
-Une fois le serveur de développement démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
+Ensuite, lancez le serveur de développement :
 
-Également, l'outil de gestion de base de données [Adminer](https://www.adminer.org/) sera accessible dans votre navigateur Web à l'adresse http://localhost:8080. Connectez-vous avec les identifiants suivants :
+```bash
+npm run dev
+```
 
-- Système : MySQL
-- Serveur : database
-- Utilisateur : root
-- Mot de passe : (valeur de `MYSQL_ROOT_PASSWORD` dans votre fichier `.env`)
-- Base de données : (valeur de `MYSQL_DATABASE` dans votre fichier `.env`)
+Une fois le serveur démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
+
+> [!NOTE]
+> StartER utilise une architecture "Zéro-Config" avec SQLite, il n'est donc pas nécessaire de configurer un serveur de base de données complexe.
+>
+> Si vous souhaitez tester localement l'envoi d'emails, il est possible de ne pas configurer les variables SMTP dans le fichier `.env`. Le serveur utilisera alors un fallback qui affichera les emails dans la console. Toutefois, il est conseillé d'utiliser l'outil optionnel Mailpit avec Docker. Vous pouvez le démarrer avec la commande :
+>
+> ```bash
+> docker compose up --build
+> ```
 
 ## Bonnes pratiques et cas d'usage
 
-* **Partagez les variables non sensibles** : Vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. Cela permet aux membres de votre équipe d'identifier facilement la configuration nécessaire.
-* **Ne commitez jamais de secrets** : Votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) nécessitant une configuration différente, cela protège vos identifiants sensibles d'éventuelles failles de sécurité.
+* **Partagez les variables non sensibles** : vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. Cela permet aux membres de votre équipe d'identifier facilement la configuration nécessaire.
+* **Ne commitez jamais de secrets** : votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) nécessitant une configuration différente, cela protège vos identifiants sensibles d'éventuelles failles de sécurité.
 
 ## Voir aussi
 

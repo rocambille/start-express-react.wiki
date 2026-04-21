@@ -19,6 +19,7 @@ Instead of writing imperative test files (repetitive `expect(res.status).toBe(20
 This file is the single source of truth for your API's behavior. Each endpoint is documented by a set of scenarios.
 
 ```typescript
+// Example contract for reading an item
 const contracts = {
   // ...
   items: {
@@ -45,26 +46,35 @@ const contracts = {
 ```
 
 This approach allows:
-* at a glance, to see all the handled error cases (401, 404, 400).
+* seeing all handled error cases (401, 404, 400) at a glance.
 * adding a test by adding an object to a list.
-* to ensure each contract is tested the same way (automatic management of JWT, CSRF tokens, and database mocks) by the test runner (`tests/api/contracts.test.ts`).
+* ensuring consistency through the test runner (`tests/api/contracts.test.ts`) which ensures that every contract is tested the same way.
+
+### Isolation and performance (SQLite)
+
+A major strength of StartER lies in using **in-memory SQLite** for testing:
+
+1. **Perfect isolation**: each API test starts with a fresh, independent database created in memory (`:memory:`). This ensures that one test can never corrupt the data of another.
+2. **Schema compliance**: before each scenario, the schema (`schema.sql`) is applied. You are always testing against a real, up-to-date database structure.
+3. **Zero side effects**: your local database file (`database.sqlite`) is never touched by the tests.
+4. **Speed**: execution is near-instant because no disk access is required.
 
 ### The `check()` helper
 
-Under the hood, StartER uses a `check()` utility (in `tests/api/test-utils.ts`) that automates the heavy lifting:
+Under the hood, StartER uses a `check()` utility (in `tests/api/test-utils.ts`) that automates repetitive tasks:
 1. Mocking the logged-in user via JWT.
 2. Injecting session cookies.
-3. Simulating the database.
+3. **Database mocking** (loading scenario-specific data).
 4. Validating the response structure.
 
-## React Tests
+## React tests
 
 React tests are located in `tests/react/` and focus on user behavior.
 
-* **React Testing Library**: To interact with the DOM semantically (`getByRole`, `userEvent.click`).
-* **Data Mocks**: The cache system is simulated to return the necessary data to the component without real network calls.
+* **React Testing Library**: to interact with the DOM semantically (`getByRole`, `userEvent.click`).
+* **Data mocks**: the cache system is simulated to return the necessary data to the component without real network calls.
 
-Example of a component test:
+Example component test:
 
 ```tsx
 it("should display an item", async () => {
@@ -83,20 +93,20 @@ it("should display an item", async () => {
 
 Where `expectContractCall("items", "read", "success");` verifies that the `success` case of the `read` test for the `items` contract is indeed fetched.
 
-## File Organization
+## File organization
 
 * `tests/contracts.ts`: definition of all API scenarios.
 * `tests/api/contracts.test.ts`: the engine that executes the contracts.
-* `tests/api/test-utils.ts`: database mocks and `check()` helper.
+* `tests/api/test-utils.ts`: SQLite `:memory:` initialization and `check()` helper.
 * `tests/react/`: component and navigation tests.
 
-## Best Practices
+## Best practices
 
-* **Order by status**: In contracts, list cases by increasing HTTP code (200, 201, 400, 401...).
-* **Snake Case**: Name your error scenarios in snake_case (e.g., `bad_request`, `unauthorized`).
-* **Realistic data**: Use data close to reality in your mocks so the tests also serve as examples for future developers.
+* **Order by status**: in contracts, list cases by increasing HTTP code (200, 201, 400, 401...).
+* **Snake Case**: name your error scenarios in snake_case (e.g., `bad_request`, `unauthorized`).
+* **Realistic data**: use data close to reality in your mocks so the tests also serve as examples for future developers.
 
-## CLI (Command Line)
+## CLI (Command Line Interface)
 
 | Command | Action |
 | --- | --- |

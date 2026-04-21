@@ -4,34 +4,17 @@
 
 StartER comes with several scripts centralizing repetitive tasks (module creation, cleaning, database synchronization, code quality checking). These commands facilitate development and ensure project consistency.
 
-## Using the scripts
-
-StartER provides several productivity scripts in the `bin/` folder, executable via the `npm run` commands defined in `package.json`:
-
-## Using the scripts
-
-StartER scripts are divided into two categories based on whether they require the infrastructure (database) managed by Docker.
-
-### Local Scripts (Files and Quality)
-
-These scripts manipulate files or check code. They can be run directly with `npm run` if Node.js is installed on your machine.
+All the commands listed below can be run directly in your terminal with `npm run`.
 
 | Command | Description |
 | :--- | :--- |
 | `npm run make:clone` | Duplicates an existing module with automatic renaming |
 | `npm run make:purge` | Removes example modules (item, auth, user) |
+| `npm run database:sync` | Resets the local SQLite database from the SQL schema |
+| `npm run install:check` | Verifies the installation and the database file accessibility |
 | `npm run biome:check` | Checks code style and quality with Biome |
-| `npm run biome:fix` | Automatically fixes issues (Biome) |
+| `npm run biome:fix` | Automatically fixes formatting issues (Biome) |
 | `npm run types:check` | Checks TypeScript typing (`tsc --noEmit`) |
-
-### Environment Scripts (Infrastructure)
-
-These scripts interact with the database. They **must** be run via Docker to access the `database` service.
-
-| Command | Description |
-| :--- | :--- |
-| `npm run database:sync` | Resets the database from the SQL schema |
-| `npm run install:check` | Verifies the installation and the database connection |
 
 ---
 
@@ -69,28 +52,28 @@ npm run make:purge -- --keep-auth
 
 ### `database:sync`
 
-Resets the database. Since this script needs to access the database container, run it via `docker compose`:
+Resets your local SQLite database (`src/database/data/database.sqlite`) from the SQL schema.
 
 ```bash
-docker compose run --rm server npm run database:sync
+npm run database:sync
 ```
 
 To include test data (`seeder.sql`):
 ```bash
-docker compose run --rm server npm run database:sync -- --use-seeder
+npm run database:sync -- --use-seeder
 ```
 
-To bypass the confirmation prompt (CI/CD):
+To bypass the confirmation prompt (useful in CI/CD):
 ```bash
-docker compose run --rm server npm run database:sync -- -n
+npm run database:sync -- -n
 ```
 
 ### `install:check`
 
-Verifies that your `.env` file is correct and that the server can communicate with the database:
+Verifies that your `.env` file is correct and that the application can access the SQLite database file:
 
 ```bash
-docker compose run --rm server npm run install:check
+npm run install:check
 ```
 
 ### Code quality
@@ -103,10 +86,12 @@ npm run types:check    # Checks typing
 
 ## Best practices and use cases
 
-* **Docker for data**: Always use `docker compose run` for scripts that touch the database. This ensures you are using the same versions and configurations as the rest of the team.
-* **Local for code**: Biome and TypeScript scripts are faster when run locally while you are coding.
+* **Clean reset**: use `npm run database:sync -- --use-seeder` regularly during development to restart from a known and clean database state.
+* **Pre-commit check**: always run `npm run biome:check` and `npm run types:check` before committing your changes to ensure the code meets project standards.
+* **Zero-Config**: thanks to SQLite, none of these scripts require launching Docker beforehand, making the development cycle much faster.
 
 ## See also
 
 * [[Installation|Installation-en-US]]
 * [[Directory structure|Directory-structure-en-US]]
+* [[Database|Database-en-US]]

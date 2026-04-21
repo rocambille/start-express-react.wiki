@@ -6,7 +6,7 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 
 ## Detailed view of StartER
 
-```
+```text
 .
 ├── .env
 ├── .env.sample
@@ -19,6 +19,8 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
+    │   ├── data
+    │   │   └── database.sqlite
     │   └── schema.sql
     ├── express
     │   ├── routes.ts
@@ -44,20 +46,19 @@ StartER uses a `.env` file to separate environment variables from code. During a
 cp .env.sample .env
 ```
 
-Here are the required variables that you must fill in with your own values:
+> [!TIP]
+> For the initial `.env` file setup, see the [[Installation|installation-en-US]] page.
+
+Here are the recommended variables that you should fill in with your own values:
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Secret key used to generate the signature for authentication           |
-| MYSQL_ROOT_PASSWORD | Password for the MySQL root superuser account                          |
-| MYSQL_DATABASE      | Name of your application's database                                    |
+| APP_PORT            | (Optional) Port for the application server (5173 by default)           |
+| SMTP_HOST           | (Optional) SMTP host for sending emails (e.g., `mailpit`)              |
+| SMTP_PORT           | (Optional) SMTP port for sending emails (e.g., `1025`)                 |
 
-StartER allows an additional variable `APP_PORT` to specify server port (5173 by default).
-
-> [!TIP]
-> For the initial `.env` file setup, see the [[Installation|installation-en-US]] page.
-
-The MySQL Docker image allows additional variables such as `MYSQL_USER`, `MYSQL_PASSWORD`, or `MYSQL_RANDOM_ROOT_PASSWORD`. Refer to the [mysql image documentation](https://hub.docker.com/_/mysql) for more details.
+Thanks to its Zero-Config architecture with SQLite, StartER does not require any complex configuration variables for the database.
 
 Also in your `.env` file, you can add:
 
@@ -66,18 +67,13 @@ Also in your `.env` file, you can add:
 
 To start your application, StartER uses [`tsx`](https://tsx.is) (which uses the `node` command under the hood) with the `--env-file` option to load your `.env` file. Your variables are then available in `process.env`.
 
-```typescript
-// Get variables from .env file for database connection
-const { MYSQL_ROOT_PASSWORD, MYSQL_DATABASE } = process.env;
-```
-
 You can edit the `tsx` command options in the scripts in the `package.json` file at the root of the project.
 
 ```json
 {
   "scripts": {
-  "dev": "tsx --env-file=.env server",
-  "start": "tsx --env-file=.env server",
+    "dev": "tsx --env-file=.env server",
+    "start": "tsx --env-file=.env server",
     ...
   },
   ...
@@ -115,15 +111,14 @@ The `.dockerignore` file excludes files not needed to build the image (such as `
 
 ---
 
-Additionally, a `compose.yaml` file allows you to define a multi-container application. In an isolated network, the StartER `compose.yaml` file defines:
+**Docker is optional but recommended**. Additionally, a `compose.yaml` file allows you to define a multi-container application. In an isolated network, the StartER `compose.yaml` file defines:
 
 * a `server` container for your StartER application,
-* a `database` container to provide a MySQL server for your application,
-* an `adminer` container to provide a graphical database management interface with [Adminer](https://www.adminer.org/).
+* a `mailpit` container to locally capture emails sent by the application (without complex configuration).
 
 To create and start the containers in development mode, run the command:
 
-```
+```bash
 docker compose up --build
 ```
 
@@ -132,12 +127,11 @@ More options are available in the [`docker compose up` documentation](https://do
 The `compose.prod.yaml` file specializes the containers for production:
 
 * The `NODE_ENV` environment variable is set to `production`.
-* The `server` container is started with `npm run build && npm run start`, rather than `npm run dev`.
-* The `adminer` container is not provided.
+* The `server` container is started with `npm run build && npm start`, rather than `npm run dev`.
 
 To create and start the containers in production mode, run the command:
 
-```
+```bash
 docker compose -f compose.prod.yaml up --build
 ```
 
@@ -195,7 +189,7 @@ Most of your StartER application is hosted in the `src` directory. By default, t
 
 The `express` and `react` directories are explained in more detail on their respective pages, but think of them as the heart of your StartER application. The `express` directory contains all your backend routes, while the `react` directory contains all your frontend routes.
 
-The `database` directory contains your database schema as well as a client declaration to connect to the "database" service in your StartER application's Docker network.
+The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), the SQLite client declaration, and most importantly, the `data/` subdirectory which will host the local `database.sqlite` database file generated on the fly.
 
 The `types` directory contains the TypeScript type definitions shared throughout your StartER application.
 
@@ -203,8 +197,9 @@ These directories form the basis of your StartER application.
 
 ## Best practices and Use cases
 
-* **Share non-sensitive variables**: You can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
-* **Never commit secrets**: Your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
+* **Share non-sensitive variables**: you can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
+* **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
+* **Ignore your local database**: the `src/database/data/` directory containing `database.sqlite` is intentionally ignored by Git via the `.gitignore` file. Do not commit it to avoid overwriting the local data of other developers.
 
 ## See also
 

@@ -5,7 +5,7 @@
 Le processus dans StartER repose sur un lien de connexion envoyé par email :
 
 1. L'utilisateur saisit son email.
-2. Le serveur génère un **jeton opaque** (random bytes), le hache, le stocke en base et envoie le lien par email via SMTP.
+2. Le serveur génère un **jeton opaque** (random bytes), le hache, le stocke en base et envoie le lien par email via SMTP (ou l'affiche dans le terminal en développement).
 3. L'utilisateur clique sur le lien, arrivant sur une page de vérification.
 4. Le serveur vérifie la validité du jeton (non expiré, non consommé).
 5. Un **token JWT** de session est généré et stocké dans un **cookie HTTP-only**.
@@ -33,19 +33,31 @@ src/express/modules/auth/
 | DELETE  | `/api/auth/logout`      | `destroyAccessToken`     | Déconnexion (supprime le cookie)             |
 | GET     | `/api/me`               | `readMe`                 | Renvoie l'utilisateur connecté (`req.me`)    |
 
-#### Envoi du lien (`sendMagicLink`)
+#### Envoi du lien (`sendMagicLink`) et stratégie d'email hybride
 
-Lorsqu'un utilisateur demande un lien :
-1. Le serveur cherche ou crée l'utilisateur via son email.
-2. Il génère un jeton aléatoire sécurisé (32 octets).
-3. Il stocke le **hachage SHA-256** du jeton en base pour éviter de stocker le secret en clair.
-4. Il envoie l'email via `nodemailer`.
+Lorsqu'un utilisateur demande un lien, le serveur cherche ou crée l'utilisateur, génère un jeton aléatoire sécurisé, puis stocke son hachage SHA-256 en base.
+
+Afin de faciliter le développement local sans imposer la configuration immédiate d'un outil comme Docker ou Mailpit, StartER adopte une approche d'**email hybride** :
+
+* **En développement** : Si les variables `SMTP_HOST` et `SMTP_PORT` ne sont pas définies dans votre `.env`, le lien magique de connexion ne sera pas envoyé par email, mais sera **affiché dans la console** de votre terminal. Vous pourrez cliquer dessus pour vous connecter.
+* **En production** : Les variables SMTP deviennent obligatoires. Le serveur refusera de démarrer sans elles pour s'assurer que l'application est bien capable de relayer les emails aux véritables utilisateurs.
 
 ```typescript
-const rawToken = crypto.randomBytes(32).toString("hex");
-const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+const magicLink = `${trustedBaseUrl}/verify?token=${rawToken}`;
 
-await authRepository.insertToken(user.id, tokenHash, expiresAt);
+if (transporter) {
+  // Le transporteur a pu être configuré avec les variables SMTP du .env
+  await transporter.sendMail({
+    from: "starter@mail.com",
+    to: email,
+    subject: "Lien de connexion",
+    html: `<a href="${magicLink}">Cliquez ici pour vous connecter</a>`,
+  });
+} else {
+  // Fallback de développement : affiche le lien dans la console
+  console.info(`Magic Link for ${email}:`);
+  console.info(magicLink);
+}
 ```
 
 #### Vérification et session (`verifyMagicLink`)

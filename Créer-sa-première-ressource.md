@@ -4,7 +4,22 @@
 
 Dans le développement web moderne, une **ressource** représente une entité métier (un utilisateur, un article, un produit, ou n'importe quel *item*). La gestion de cette ressource implique de créer des points d'accès sur le serveur (via une API) et des vues correspondantes côté client (via des composants React) pour permettre les opérations de création, lecture, mise à jour et suppression (CRUD).
 
-## Partie 1 : Le Backend Express
+## Partie 1 : la base de données avec SQLite
+
+Dans notre architecture "Zéro-Config" avec SQLite, lorsque vous ajoutez une nouvelle ressource, la première chose à faire est de définir sa table dans la base de données.
+
+1. **Mise à jour du schéma** : ouvrez le fichier `src/database/schema.sql` et ajoutez la déclaration `CREATE TABLE` pour votre nouvelle ressource.
+2. **Mise à jour des données (optionnel)** : si vous le souhaitez, vous pouvez ajouter quelques données de test (des *fixtures* ou *seeds*) dans `src/database/seeder.sql`.
+3. **Synchronisation** : pour que votre fichier local `database.sqlite` prenne en compte ces modifications, exécutez la commande suivante dans votre terminal :
+
+```bash
+npm run database:sync -- --use-seeder
+```
+
+> [!CAUTION]
+> Attention, cette commande réinitialise complètement votre base de données locale. Toutes les données existantes seront effacées et remplacées par celles du `seeder.sql`.
+
+## Partie 2 : le backend avec Express
 
 Dans StartER, la création du [[serveur unique|Un serveur unique]] s'appuie sur les routes définies dans `src/express/routes.ts`.
 
@@ -166,6 +181,9 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 > **N'oubliez pas d'enregistrer vos routes !**
 > La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez importer et utiliser vos nouvelles routes dans le fichier `src/express/routes.ts` (ex: `await importAndUse("./modules/post/postRoutes");`).
 
+> [!TIP]
+> C'est notamment dans le fichier `postRepository.ts` généré par cette commande que vous écrirez les requêtes SQL ciblant la nouvelle table créée dans la **Partie 1**.
+
 ### Isoler des actions
 
 Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
@@ -218,7 +236,7 @@ export default { browse };
 
 > 👉 Pour accéder et manipuler les données dans vos actions, consultez : [[Le pattern Repository]] et [[API Express et Validation]].
 
-## Partie 2 : Le Frontend React
+## Partie 3 : le frontend avec React
 
 Une fois l'API prête, il faut construire l'interface.
 
