@@ -16,7 +16,7 @@ Example in `ItemList.tsx`:
 
 ```tsx
 import { use } from "react";
-import { cache } from "../utils";
+import { cache } from "../helpers/cache";
 
 function ItemList() {
   // Suspends the component until data arrives
@@ -32,10 +32,10 @@ function ItemList() {
 
 ### Writing: `useMutate()` and reactivity
 
-The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via **RefreshContext** and the `useMutate` hook.
+The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via **DataRefreshContext** and the `useMutate` hook.
 
 #### The mutation lifecycle:
-1. **Mutation**: API call (POST/PUT/DELETE) via the `mutate()` function.
+1. **Mutation**: API call (POST/PUT/DELETE) via the `apiMutate()` function.
 2. **Invalidation**: Removal of stale data from the cache via `invalidateCache()`.
 3. **Refresh**: Triggering a global refresh via a "tick" (counter) that forces React to re-suspend components and thus re-fetch fresh data.
 
@@ -59,9 +59,9 @@ const addItem = async (partialItem) => {
 };
 ```
 
-### RefreshContext
+### DataRefreshContext
 
-For this system to work, the application must be wrapped in a `<RefreshProvider>`. This is already configured in `src/react/components/Layout.tsx`.
+For this system to work, the application must be wrapped in a `<DataRefreshProvider>`. This is already configured in `src/react/routes.tsx`.
 
 It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and invalidated) data will automatically update to display the most recent data.
 

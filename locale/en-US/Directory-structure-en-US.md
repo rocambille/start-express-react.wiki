@@ -16,22 +16,26 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 ├── index.html
 ├── server.ts
 └── src
-    ├── entry-client.tsx
-    ├── entry-server.tsx
-    ├── database
-    │   ├── data
-    │   │   └── database.sqlite
-    │   └── schema.sql
-    ├── express
-    │   ├── routes.ts
-    │   └── modules
-    │       └── ...
-    ├── react
-    │   ├── routes.tsx
-    │   └── components
-    │       └── ...
-    └── types
-        └── index.d.ts
+     ├── entry-client.tsx
+     ├── entry-server.tsx
+     ├── database
+     │   ├── data
+     │   │   └── database.sqlite
+     │   └── schema.sql
+     ├── express
+     │   ├── routes.ts
+     │   ├── helpers
+     │   │   └── ...
+     │   └── modules
+     │       └── ...
+     ├── react
+     │   ├── routes.tsx
+     │   ├── helpers
+     │   │   └── ...
+     │   └── components
+     │       └── ...
+     └── types
+         └── index.d.ts
 ```
 
 You can use the `make:clone` script provided with StartER to duplicate this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
@@ -187,7 +191,10 @@ Most of your StartER application is hosted in the `src` directory. By default, t
 * `react`,
 * `types`.
 
-The `express` and `react` directories are explained in more detail on their respective pages, but think of them as the heart of your StartER application. The `express` directory contains all your backend routes, while the `react` directory contains all your frontend routes.
+The `express` and `react` directories are the heart of your StartER application. They are organized in a similar way:
+* A **`helpers`** folder: contains infrastructure tools (cache, mutations, validation, converters).
+* A **`modules`** (Express) or **`components`** (React) folder: contains your business logic and UI.
+* A **`routes`** file: centralizes the registration of all endpoints or pages in the application.
 
 The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), the SQLite client declaration, and most importantly, the `data/` subdirectory which will host the local `database.sqlite` database file generated on the fly.
 

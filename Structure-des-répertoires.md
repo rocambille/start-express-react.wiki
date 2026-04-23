@@ -14,23 +14,27 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 ├── Dockerfile
 ├── index.html
 ├── server.ts
-└── src
-    ├── entry-client.tsx
-    ├── entry-server.tsx
-    ├── database
-    │   ├── data
-    │   │   └── database.sqlite
-    │   └── schema.sql
-    ├── express
-    │   ├── routes.ts
-    │   └── modules
-    │       └── ...
-    ├── react
-    │   ├── routes.tsx
-    │   └── components
-    │       └── ...
-    └── types
-        └── index.d.ts
+ └── src
+     ├── entry-client.tsx
+     ├── entry-server.tsx
+     ├── database
+     │   ├── data
+     │   │   └── database.sqlite
+     │   └── schema.sql
+     ├── express
+     │   ├── routes.ts
+     │   ├── helpers
+     │   │   └── ...
+     │   └── modules
+     │       └── ...
+     ├── react
+     │   ├── routes.tsx
+     │   ├── helpers
+     │   │   └── ...
+     │   └── components
+     │       └── ...
+     └── types
+         └── index.d.ts
 ```
 
 Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
@@ -186,7 +190,10 @@ La majeure partie de votre application StartER est hébergée dans le répertoir
 * `react`,
 * `types`.
 
-Les répertoires `express` et `react` sont expliqués plus en détail dans leurs pages respectives, mais considérez-les comme le cœur de votre application StartER. Le répertoire `express` contient toutes vos routes backend, tandis que le répertoire `react` contient toutes vos routes frontend.
+Les répertoires `express` et `react` sont le cœur de votre application StartER. Ils sont organisés de manière similaire :
+* Un dossier **`helpers`** : contient les outils d'infrastructure (cache, mutations, validation, convertisseurs).
+* Un dossier **`modules`** (Express) ou **`components`** (React) : contient votre logique métier et votre UI.
+* Un fichier **`routes`** : centralise l'enregistrement de tous les endpoints ou pages de l'application.
 
 Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`), la déclaration du client SQLite, et surtout le sous-répertoire `data/` qui va héberger le fichier de base de données local `database.sqlite` généré à la volée.
 
