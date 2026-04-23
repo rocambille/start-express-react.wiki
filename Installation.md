@@ -111,7 +111,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 > Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
 > `openssl rand -hex 32`
 >
-> La variable `APP_PORT` est **optionnelle**. Elle permet de modifier le port du serveur (5173 par défaut). Les variables `SMTP_HOST` et `SMTP_PORT` sont également optionnelles en développement.
+> La variable `APP_PORT` est **optionnelle**. Elle permet de modifier le port du serveur (5173 par défaut). La variable `SMTP_URL` est également optionnelle en développement.
 
 Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
 

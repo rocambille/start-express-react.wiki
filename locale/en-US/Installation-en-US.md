@@ -109,7 +109,7 @@ Here are the required variables that you must fill in with your own values:
 > To generate a robust `APP_SECRET`, you can use the following command in your terminal:
 > `openssl rand -hex 32`
 >
-> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). The `SMTP_HOST` and `SMTP_PORT` variables are also optional in development.
+> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). The `SMTP_URL` variable is also optional in development.
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
