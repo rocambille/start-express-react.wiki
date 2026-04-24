@@ -99,14 +99,21 @@ Ainsi, même si vous recréez le conteneur, le fichier SQLite restera intact sur
 Les variables nécessaires au fonctionnement de StartER sont définies dans le fichier `.env`. Contrairement aux systèmes de bases de données relationnelles traditionnelles (MySQL, Postgres...), il n'y a aucune variable de connexion réseau à configurer pour SQLite.
 
 ```env
-APP_PORT=5173
-APP_SECRET=votre_cle_secrete_aleatoire
-# Variables SMTP (optionnelles en développement)
-SMTP_HOST=localhost
-SMTP_PORT=1025
-```
+# .env - Environment Variables Configuration
 
-Le fichier `.env` est automatiquement lu par les scripts `npm` et par les services Docker.
+# The base URL where your application is accessible (used for magic links)
+APP_BASE_URL=http://localhost:5173
+
+# The port on which the Express server will listen (default: 5173)
+APP_PORT=5173
+
+# Secret key used for signing JWTs and other security features.
+# TIP: You can use `openssl rand -hex 32` to generate a secure random key.
+APP_SECRET=YOUR_APP_SECRET_KEY
+
+# The SMTP connection URL used by the application to send emails.
+SMTP_URL=smtps://username:password@smtp.example.com/?pool=true
+```
 
 ### Déploiement avec Caddy
 

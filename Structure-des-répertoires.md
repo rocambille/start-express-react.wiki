@@ -58,8 +58,7 @@ Voici les variables recommandées que vous devez renseigner avec vos propres val
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
 | APP_PORT            | (Optionnel) Port d'écoute du serveur de l'application (5173 par défaut)|
-| SMTP_HOST           | (Optionnel) Hôte SMTP pour l'envoi d'emails (ex: `mailpit`)            |
-| SMTP_PORT           | (Optionnel) Port SMTP pour l'envoi d'emails (ex: `1025`)               |
+| SMTP_URL            | (Optionnel) URL SMTP pour l'envoi d'emails (ex: `smtp://mailpit:1025`) |
 
 Grâce à son architecture Zéro-Config avec SQLite, StartER ne requiert aucune variable de configuration pour la base de données.
 

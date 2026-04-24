@@ -39,14 +39,14 @@ When a user requests a link, the server finds or creates the user, generates a s
 
 To facilitate local development without requiring the immediate configuration of a tool like Docker or Mailpit, StartER adopts a **hybrid email** approach:
 
-* **In development**: If the `SMTP_HOST` and `SMTP_PORT` variables are not defined in your `.env`, the magic login link will not be sent by email, but will be **displayed in the console** of your terminal. You can click on it to log in.
-* **In production**: SMTP variables become mandatory. The server will refuse to start without them to ensure the application is actually capable of delivering emails to real users.
+* **In development**: if the `SMTP_URL` variable is not defined in your `.env`, the magic login link will not be sent by email, but will be **displayed in the console** of your terminal. You can click on it to log in.
+* **In production**: `SMTP_URL` becomes mandatory. The server will refuse to start without it to ensure the application is actually capable of sending emails to real users.
 
 ```typescript
 const magicLink = `${trustedBaseUrl}/verify?token=${rawToken}`;
 
 if (transporter) {
-  // The transporter has been configured with the SMTP variables from the .env
+  // The transporter has been configured with the SMTP_URL variable from the .env
   await transporter.sendMail({
     from: "starter@mail.com",
     to: email,
