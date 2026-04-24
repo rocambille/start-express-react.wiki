@@ -18,7 +18,7 @@ StartER combines what we believe to be the best packages in the JS ecosystem to 
 
 ### Requirements
 
-Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download) and [Docker Engine](https://docs.docker.com/engine/install/) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
+Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/en/download) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
 
 ### Creating an application from the template
 
@@ -115,9 +115,7 @@ For a detailed description of each variable and advanced options, see the [[Dire
 
 ### Start the application
 
-Once the application is built and configured, you can start the development server.
-
-First, generate your local database (`database.sqlite` file) from the provided default schema:
+Once the application is built and configured, generate your local database (`database.sqlite` file) from the provided default schema:
 
 ```bash
 npm run database:sync -- --use-seeder
@@ -140,7 +138,7 @@ Once the server is started, your application will be accessible in your web brow
 > [!NOTE]
 > StartER uses a "Zero-Config" architecture with SQLite, so there is no longer a need to configure a complex database server.
 >
-> If you want to test email sending locally, it is possible not to configure SMTP variables in the `.env` file. The server will then use a fallback that will display the emails in the console. However, it is recommended to use the optional Mailpit tool with Docker. You can start it with the command:
+> If you want to test email sending locally, it is possible not to configure SMTP variables in the `.env` file. The server will then use a fallback that will display the emails in the console. However, it is recommended to use the optional Mailpit tool with Docker (you must have [Docker Engine](https://docs.docker.com/engine/install/) installed on your machine). You can start it with the command:
 >
 > ```bash
 > docker compose up --build

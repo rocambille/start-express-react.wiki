@@ -18,7 +18,7 @@ StartER combine ce que nous pensons être les meilleurs packages de l'écosystè
 
 ### Pré-requis
 
-Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/fr/download) et [Docker Engine](https://docs.docker.com/engine/install/) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt StartER comme modèle (template).
+Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads) et [Node.js](https://nodejs.org/fr/download) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt StartER comme modèle (template).
 
 ### Créer une application depuis le modèle
 
@@ -117,9 +117,7 @@ Pour une description détaillée de chaque variable et des options avancées, co
 
 ### Démarrer l'application
 
-Une fois l'application créée et configurée, vous pouvez démarrer le serveur de développement.
-
-Commencez par générer votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
+Une fois l'application créée et configurée, générez votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
 
 ```bash
 npm run database:sync -- --use-seeder
@@ -142,7 +140,7 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 > [!NOTE]
 > StartER utilise une architecture "Zéro-Config" avec SQLite, il n'est donc pas nécessaire de configurer un serveur de base de données complexe.
 >
-> Si vous souhaitez tester localement l'envoi d'emails, il est possible de ne pas configurer les variables SMTP dans le fichier `.env`. Le serveur utilisera alors un fallback qui affichera les emails dans la console. Toutefois, il est conseillé d'utiliser l'outil optionnel Mailpit avec Docker. Vous pouvez le démarrer avec la commande :
+> Si vous souhaitez tester localement l'envoi d'emails, il est possible de ne pas configurer les variables SMTP dans le fichier `.env`. Le serveur utilisera alors un fallback qui affichera les emails dans la console. Toutefois, il est conseillé d'utiliser l'outil optionnel Mailpit avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Vous pouvez le démarrer avec la commande :
 >
 > ```bash
 > docker compose up --build
