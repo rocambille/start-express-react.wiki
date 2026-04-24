@@ -123,6 +123,12 @@ First, generate your local database (`database.sqlite` file) from the provided d
 npm run database:sync -- --use-seeder
 ```
 
+We recommend checking that the installation and configuration are correct before continuing:
+
+```bash
+npm run install:check
+```
+
 Then, launch the development server:
 
 ```bash

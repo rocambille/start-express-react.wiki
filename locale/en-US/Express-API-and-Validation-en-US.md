@@ -79,10 +79,10 @@ Thanks to this structure, the `edit` action can assume that `req.item` exists an
 
 ```typescript
 // src/express/modules/item/itemActions.ts
-const edit: RequestHandler = async (req, res) => {
+const edit: RequestHandler = (req, res) => {
   const item = { ...req.body, id: req.item.id };
 
-  await itemRepository.update(item);
+  itemRepository.update(item);
 
   res.sendStatus(204);
 };

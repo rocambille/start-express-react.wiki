@@ -127,8 +127,8 @@ Avant d'arriver à leur action finale, les requêtes traversent une chaîne de m
 Les actions sont responsables du traitement final et de la génération des réponses :
 
 ```typescript
-const add: RequestHandler = async (req, res) => {
-  const insertId = await itemRepository.create(req.body);
+const add: RequestHandler = (req, res) => {
+  const insertId = itemRepository.create(req.body);
 
   res.status(201).json({ insertId });
 };

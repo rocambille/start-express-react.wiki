@@ -127,8 +127,8 @@ Before reaching their final action, requests pass through a chain of middleware:
 Actions are responsible for final processing and response generation:
 
 ```typescript
-const add: RequestHandler = async (req, res) => {
-  const insertId = await itemRepository.create(req.body);
+const add: RequestHandler = (req, res) => {
+  const insertId = itemRepository.create(req.body);
 
   res.status(201).json({ insertId });
 };
