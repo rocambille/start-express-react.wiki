@@ -146,10 +146,9 @@ Once the server is started, your application will be accessible in your web brow
 > SMTP_URL=smtp://mailpit:1025
 > ```
 > You can start your application with Mailpit using the command:
-
-```bash
+> ```bash
 > docker compose up --build
-```
+> ```
 
 ## Best practices and Use cases
 
