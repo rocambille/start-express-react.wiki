@@ -105,11 +105,12 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Clé secrète utilisée pour signer les jetons d'authentification. Choisissez une chaîne aléatoire longue et complexe. |
 
+> [!NOTE]
+> Les variables `APP_PORT` et `SMTP_URL` sont **optionnelles**. Elles permettent de modifier le port du serveur (5173 par défaut) et de configurer le serveur SMTP (désactivé par défaut).
+
 > [!TIP]
 > Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
 > `openssl rand -hex 32`
->
-> La variable `APP_PORT` est **optionnelle**. Elle permet de modifier le port du serveur (5173 par défaut). La variable `SMTP_URL` est également optionnelle en développement.
 
 Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
 

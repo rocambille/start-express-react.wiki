@@ -105,11 +105,12 @@ Here are the required variables that you must fill in with your own values:
 |---------------------|------------------------------------------------------------------------|
 | APP_SECRET          | Secret key used to sign authentication tokens. Choose a long and complex random string. |
 
+> [!NOTE]
+> The `APP_PORT` and `SMTP_URL` variables are **optional**. They allow you to change the server port (5173 by default) and to configure the SMTP server (disabled by default).
+
 > [!TIP]
 > To generate a robust `APP_SECRET`, you can use the following command in your terminal:
 > `openssl rand -hex 32`
->
-> The `APP_PORT` variable is **optional**: it allows you to change the server port (5173 by default). The `SMTP_URL` variable is also optional in development.
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
