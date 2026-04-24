@@ -42,8 +42,6 @@ Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/e
 
 6. Cliquez sur <kbd>Create repository</kbd>.
 
-6. Cliquez sur <kbd>Create repository</kbd>.
-
 ### Cloner l'application localement
 
 Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
