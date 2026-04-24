@@ -139,8 +139,14 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 
 > [!NOTE]
 > StartER utilise une architecture "Zéro-Config" avec SQLite, il n'est donc pas nécessaire de configurer un serveur de base de données complexe.
+
+> [!TIP]
+> Pour tester localement l'envoi d'emails, vous pouvez utiliser [Mailpit](https://mailpit.axllent.org/) avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Configurez la variable `SMTP_URL` dans le fichier `.env` :
 >
-> Si vous souhaitez tester localement l'envoi d'emails, il est possible de ne pas configurer les variables SMTP dans le fichier `.env`. Le serveur utilisera alors un fallback qui affichera les emails dans la console. Toutefois, il est conseillé d'utiliser l'outil optionnel Mailpit avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Vous pouvez le démarrer avec la commande :
+> ```
+> SMTP_URL=smtp://mailpit:1025
+> ```
+> Vous pouvez démarrer votre application avec Mailpit en utilisant la commande :
 >
 > ```bash
 > docker compose up --build
