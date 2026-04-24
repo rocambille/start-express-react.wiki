@@ -1,8 +1,11 @@
 **Résumé** : Dans StartER, l'architecture s'appuie sur un **serveur unique** en attachant un serveur de développement Vite au serveur Express. Cela simplifie le développement tout en permettant le rendu côté serveur (SSR) de manière fluide.
 
+> [!TIP]
+> Si certains termes vous semblent complexes (SSR, HMR, Middleware...), n'hésitez pas à consulter le [[Glossaire technique]].
+
 ## Les concepts de base
 
-Vite fournit un serveur de développement qui intègre des [fonctionnalités avancées](https://vite.dev/guide/features.html) (par exemple, le <abbr title="Hot Module Replacement">HMR</abbr> ou la gestion native de JSX). L'outil fonctionne parfaitement pour notre application React. Mais lorsque vous souhaitez inclure une application Express, les choses peuvent devenir compliquées pour gérer 2 serveurs indépendants (le serveur de développement Vite et le serveur Express) et les faire communiquer ensemble.
+Vite fournit un serveur de développement qui intègre des [fonctionnalités avancées](https://vite.dev/guide/features.html) (par exemple, le <abbr title="Hot Module Replacement">HMR</abbr> ou la gestion native de JSX). L'outil fonctionne parfaitement pour notre application React. Mais lorsque nous souhaitons inclure une application Express, les choses peuvent devenir compliquées pour gérer 2 serveurs indépendants (le serveur de développement Vite et le serveur Express) et les faire communiquer ensemble.
 
 La documentation de Vite fournit un [guide sur le SSR](https://vite.dev/guide/ssr.html). Cette page reprend les étapes implémentées dans StartER et les complète avec des éléments spécifiques à React Router.
 
@@ -265,9 +268,9 @@ Le reste de la logique de déploiement se trouve dans `server.ts`, où StartER a
 ## Bonnes pratiques et cas d'usage
 
 > [!WARNING]
-> **Code avancé scellé** : Considérez l'architecture SSR exposée dans `entry-server.tsx` et `server.ts` comme scellée. Ces concepts avancés ne doivent être modifiés que si vous maîtrisez le cycle de rendu serveur de React et la mécanique de `renderToPipeableStream`. En tant que développeur, ajoutez vos routes dans `src/express/routes.ts` et développez vos fonctionnalités dans les dossiers `modules` et `components`.
+> **Code avancé scellé** : considérez l'architecture SSR exposée dans `entry-server.tsx` et `server.ts` comme scellée. Ces concepts avancés ne doivent être modifiés que si vous maîtrisez le cycle de rendu serveur de React et la mécanique de `renderToPipeableStream`. En tant que développeur, développez vos fonctionnalités dans les dossiers `express/modules` et `react/components`.
 
-* **Utilisation native** : Profitez de ce serveur unifié pour partager facilement l'état ou l'authentification entre l'API et le client via des cookies sécurisés HTTP-only.
+* **Utilisation native** : profitez de ce serveur unifié pour partager facilement l'état ou l'authentification entre l'API et le client via des cookies sécurisés HTTP-only.
 
 ## Voir aussi
 

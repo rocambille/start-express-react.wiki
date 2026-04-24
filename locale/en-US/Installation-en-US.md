@@ -103,10 +103,13 @@ Here are the required variables that you must fill in with your own values:
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
+| APP_BASE_URL        | Base URL of the application (used for magic links).                    |
 | APP_SECRET          | Secret key used to sign authentication tokens. Choose a long and complex random string. |
 
 > [!NOTE]
-> The `APP_PORT` and `SMTP_URL` variables are **optional**. They allow you to change the server port (5173 by default) and to configure the SMTP server (disabled by default).
+> StartER uses a "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.html), so there is no need to configure a database server.
+>
+> `APP_PORT` and `SMTP_URL` variables are available in the `.env.sample` file but are **optional**. They allow you to change the server port (5173 by default) and to configure an SMTP server (disabled by default).
 
 > [!TIP]
 > To generate a robust `APP_SECRET`, you can use the following command in your terminal:
@@ -138,9 +141,6 @@ npm run dev
 
 Once the server is started, your application will be accessible in your web browser at http://localhost:5173.
 
-> [!NOTE]
-> StartER uses a "Zero-Config" architecture with SQLite, so there is no longer a need to configure a complex database server.
-
 > [!TIP]
 > To test sending emails locally, you can use [Mailpit](https://mailpit.axllent.org/) with Docker (you must have [Docker Engine](https://docs.docker.com/engine/install/) installed on your machine). Configure the `SMTP_URL` variable in the `.env` file:
 >
@@ -152,7 +152,7 @@ Once the server is started, your application will be accessible in your web brow
 > docker compose up --build
 > ```
 
-## Best practices and Use cases
+## Best practices and use cases
 
 * **Share non-sensitive variables**: you can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
 * **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
@@ -161,6 +161,6 @@ Once the server is started, your application will be accessible in your web brow
 
 Now that you've created your StartER application, you might be wondering what you need to learn next. We strongly recommend checking out the following documentation:
 
-* [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
 * [[First exercises|first-exercises-en-US]] (for beginners who enjoy doing)
+* [[Directory structure|directory-structure-en-US]] (for beginners who enjoy reading)
 * [[One server|one-server-en-US]] (for experienced beginners)

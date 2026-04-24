@@ -16,29 +16,29 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 ├── index.html
 ├── server.ts
 └── src
-     ├── entry-client.tsx
-     ├── entry-server.tsx
-     ├── database
-     │   ├── data
-     │   │   └── database.sqlite
-     │   └── schema.sql
-     ├── express
-     │   ├── routes.ts
-     │   ├── helpers
-     │   │   └── ...
-     │   └── modules
-     │       └── ...
-     ├── react
-     │   ├── routes.tsx
-     │   ├── helpers
-     │   │   └── ...
-     │   └── components
-     │       └── ...
-     └── types
-         └── index.d.ts
+    ├── entry-client.tsx
+    ├── entry-server.tsx
+    ├── database
+    │   ├── data
+    │   │   └── database.sqlite
+    │   └── schema.sql
+    ├── express
+    │   ├── routes.ts
+    │   ├── helpers
+    │   │   └── ...
+    │   └── modules
+    │       └── ...
+    ├── react
+    │   ├── routes.tsx
+    │   ├── helpers
+    │   │   └── ...
+    │   └── components
+    │       └── ...
+    └── types
+        └── index.d.ts
 ```
 
-You can use the `make:clone` script provided with StartER to duplicate this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
+You can use the `make:clone` script provided with StartER to duplicate part of this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
 
 ### The root directory
 
@@ -50,22 +50,34 @@ StartER uses a `.env` file to separate environment variables from code. During a
 cp .env.sample .env
 ```
 
-> [!TIP]
-> For the initial `.env` file setup, see the [[Installation|installation-en-US]] page.
-
 Here are the recommended variables that you should fill in with your own values:
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
+| APP_BASE_URL        | Base URL of the application (used for magic links).                    |
 | APP_SECRET          | Secret key used to generate the signature for authentication           |
 | APP_PORT            | (Optional) Port for the application server (5173 by default)           |
 | SMTP_URL            | (Optional) SMTP URL for sending emails (e.g., `smtp://mailpit:1025`)   |
 
-Thanks to its Zero-Config architecture with SQLite, StartER does not require any complex configuration variables for the database.
+A minimal version of your local `.env` file for development could look like this:
+
+```ini
+APP_BASE_URL=http://localhost:5173
+APP_SECRET=18a7a18ac0db9b781836f82c080e1c82314b9b56b51f9a914c39cc41113280e8
+```
+
+> [!NOTE]
+> Thanks to its Zero-Config architecture with [SQLite](https://www.sqlite.org/index.html), StartER does not require any complex configuration variables for the database.
+
+> [!TIP]
+> To generate a robust `APP_SECRET`, you can use the following command in your terminal:
+> ```bash
+> openssl rand -hex 32
+> ```
 
 Also in your `.env` file, you can add:
 
-* additional variables for third-party tools you have installed,
+* more variables for third-party tools you have installed,
 * your own variables.
 
 To start your application, StartER uses [`tsx`](https://tsx.is) (which uses the `node` command under the hood) with the `--env-file` option to load your `.env` file. Your variables are then available in `process.env`.
@@ -96,7 +108,7 @@ According to the [official documentation](https://docs.docker.com/get-started/do
 A Dockerfile defines the contents and startup behavior of a single container. A StartER application image is based on an [Alpine Linux](https://www.alpinelinux.org/about/) image with the latest LTS version of Node.js pre-installed.
 
 ```docker
-ARG NODE_VERSION=22.14.0
+ARG NODE_VERSION=24
 
 FROM node:${NODE_VERSION}-alpine
 ```
@@ -140,13 +152,13 @@ docker compose -f compose.prod.yaml up --build
 
 #### The `index.html` file
 
-The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [["one server"|one-server-en-us]] of StartER for advanced details).
+The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [["one server"|one-server-en-us]] of StartER for details [warning: the page is more technical than the rest of the wiki]).
 
 Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.com/) by linking the library and adjusting some basic variables.
 
 ```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -191,17 +203,17 @@ Most of your StartER application is hosted in the `src` directory. By default, t
 * `types`.
 
 The `express` and `react` directories are the heart of your StartER application. They are organized in a similar way:
-* A **`helpers`** folder: contains infrastructure tools (cache, mutations, validation, converters).
-* A **`modules`** (Express) or **`components`** (React) folder: contains your business logic and UI.
-* A **`routes`** file: centralizes the registration of all endpoints or pages in the application.
+* A **`helpers`** folder contains infrastructure tools (cache, mutations, validation, converters).
+* A **`modules`** (Express) or **`components`** (React) folder contains your business logic and UI.
+* A **`routes`** file centralizes the registration of all endpoints or pages in the application.
 
-The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), the SQLite client declaration, and most importantly, the `data/` subdirectory which will host the local `database.sqlite` database file generated on the fly.
+The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), the [SQLite](https://www.sqlite.org/index.html) database declaration, and most importantly, the `data/` subdirectory which will host the local `database.sqlite` database file generated on the fly.
 
-The `types` directory contains the TypeScript type definitions shared throughout your StartER application.
+The `types` directory contains the [TypeScript](https://www.typescriptlang.org/) type definitions shared throughout your StartER application.
 
 These directories form the basis of your StartER application.
 
-## Best practices and Use cases
+## Best practices and use cases
 
 * **Share non-sensitive variables**: you can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
 * **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
@@ -209,8 +221,5 @@ These directories form the basis of your StartER application.
 
 ## See also
 
-* [[Database|Database-en-US]]
+* [[First exercises|First exercises-en-US]]
 * [[Creating your first resource|Creating-your-first-resource-en-US]]
-* [[Express API and Validation|Express-API-and-Validation-en-US]]
-* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
-* [[Types|Types-en-US]]

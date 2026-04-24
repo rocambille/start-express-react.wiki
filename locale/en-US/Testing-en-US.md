@@ -115,5 +115,4 @@ Where `expectContractCall("items", "read", "success");` verifies that the `succe
 
 ## See also
 
-* [[Authentication|Authentication-en-US]]
-* [[Express API and Validation|Express-API-and-Validation-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]

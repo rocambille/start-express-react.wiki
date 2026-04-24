@@ -1,4 +1,4 @@
-**Summary**: StartER relies on a native **SQLite** database for persistent storage. This page details its configuration, usage, and best practices for extending it to suit your needs.
+**Summary**: StartER relies on a native [SQLite](https://www.sqlite.org/index.html) database for persistent storage. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
 ## Why SQLite?
 
@@ -152,7 +152,7 @@ We recommend:
 - **If you use VS Code**: the [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) extension allows you to open and view the `.sqlite` file directly in your editor.
 - **Desktop application**: the free software [DB Browser for SQLite](https://sqlitebrowser.org/) for viewing, editing, and executing SQL queries on your file.
 
-## Best practices and Use cases
+## Best practices and use cases
 
 We recommend including the following fields in each table, where relevant:
 
@@ -170,5 +170,5 @@ foreign key(user_id) references user(id) on delete cascade
 
 ## See also
 
-* [[Creating your first resource|Creating-your-first-resource-en-US]]
 * [[The Repository pattern|The-Repository-pattern-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]

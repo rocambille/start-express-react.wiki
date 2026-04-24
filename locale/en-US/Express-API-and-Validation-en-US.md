@@ -96,6 +96,6 @@ const edit: RequestHandler = (req, res) => {
 
 ## See also
 
-* [[Authentication|Authentication-en-US]]
-* [[Request lifecycle|Request-lifecycle-en-US]]
-* [[Security|Security-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
+* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
+* [[Testing|Testing-en-US]]

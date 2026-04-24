@@ -59,4 +59,4 @@ router.post("/api/items", itemValidator.validate, itemActions.add);
 ## Voir aussi
 
 * [[Authentification]]
-* [[API Express et Validation]]
+* [[Sécurité]]

@@ -121,8 +121,8 @@ router.post("/api/items", validateItem.validate, itemActions.add);
 
 ## Best practices and use cases
 
-* **Shared code**: You can theoretically share your Zod schemas between frontend and backend by placing them in a shared directory (e.g., `src/types`), although StartER advises by default to keep frontend validations dedicated to user experience and backend validations dedicated to database strictness.
-* **Displaying errors**: On the client side, `z.treeifyError(parsed.error)` easily structures error messages so they can be displayed below the faulty inputs.
+* **Shared code**: you can theoretically share your Zod schemas between frontend and backend by placing them in a shared directory (e.g., `src/types`), although StartER advises by default to keep frontend validations dedicated to user experience and backend validations dedicated to database strictness.
+* **Displaying errors**: on the client side, `z.treeifyError(parsed.error)` easily structures error messages so they can be displayed below the faulty inputs.
 
 ## See also
 

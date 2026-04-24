@@ -130,7 +130,7 @@ my-domain.com {
 2. Launch Caddy with this configuration.
 3. Your application is available in HTTPS at `https://my-domain.com`.
 
-## Best practices and Use cases
+## Best practices and use cases
 
 * **Never commit** the `.env` file or the `database.sqlite` file (they are excluded by default in the `.gitignore`).
 * In production, always use a strong and unique `APP_SECRET` key.

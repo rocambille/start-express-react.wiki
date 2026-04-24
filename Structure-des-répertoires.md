@@ -14,30 +14,30 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 ├── Dockerfile
 ├── index.html
 ├── server.ts
- └── src
-     ├── entry-client.tsx
-     ├── entry-server.tsx
-     ├── database
-     │   ├── data
-     │   │   └── database.sqlite
-     │   └── schema.sql
-     ├── express
-     │   ├── routes.ts
-     │   ├── helpers
-     │   │   └── ...
-     │   └── modules
-     │       └── ...
-     ├── react
-     │   ├── routes.tsx
-     │   ├── helpers
-     │   │   └── ...
-     │   └── components
-     │       └── ...
-     └── types
-         └── index.d.ts
+└── src
+    ├── entry-client.tsx
+    ├── entry-server.tsx
+    ├── database
+    │   ├── data
+    │   │   └── database.sqlite
+    │   └── schema.sql
+    ├── express
+    │   ├── routes.ts
+    │   ├── helpers
+    │   │   └── ...
+    │   └── modules
+    │       └── ...
+    ├── react
+    │   ├── routes.tsx
+    │   ├── helpers
+    │   │   └── ...
+    │   └── components
+    │       └── ...
+    └── types
+        └── index.d.ts
 ```
 
-Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
+Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer des morceaux de cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
 
 ### Le répertoire racine
 
@@ -49,18 +49,30 @@ StartER utilise un fichier `.env` pour séparer les variables d'environnement du
 cp .env.sample .env
 ```
 
-> [!NOTE]
-> Pour le guide complet de configuration initiale du `.env`, consultez la page [[Installation]].
-
 Voici les variables recommandées que vous devez renseigner avec vos propres valeurs :
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
+| APP_BASE_URL        | URL de base de l'application (utilisée pour les liens magiques).       |
 | APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
 | APP_PORT            | (Optionnel) Port d'écoute du serveur de l'application (5173 par défaut)|
 | SMTP_URL            | (Optionnel) URL SMTP pour l'envoi d'emails (ex: `smtp://mailpit:1025`) |
 
-Grâce à son architecture Zéro-Config avec SQLite, StartER ne requiert aucune variable de configuration pour la base de données.
+En développement, une version minimale de votre fichier `.env` pourrait donc ressembler à ceci :
+
+```ini
+APP_BASE_URL=http://localhost:5173
+APP_SECRET=18a7a18ac0db9b781836f82c080e1c82314b9b56b51f9a914c39cc41113280e8
+```
+
+> [!NOTE]
+> Grâce à son architecture Zéro-Config avec [SQLite](https://www.sqlite.org/index.html), StartER ne requiert aucune variable de configuration pour la base de données.
+
+> [!TIP]
+> Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
+> ```bash
+> openssl rand -hex 32
+> ```
 
 Également dans votre fichier `.env`, vous pouvez ajouter :
 
@@ -95,7 +107,7 @@ D'après la [documentation officielle](https://docs.docker.com/get-started/docke
 Un fichier `Dockerfile` définit le contenu et le comportement au démarrage d'un conteneur unique. L'image d'une application StartER est basée sur une image [d'Alpine Linux](https://www.alpinelinux.org/about/) avec la dernière version LTS de Node.js pré-installée.
 
 ```docker
-ARG NODE_VERSION=22.14.0
+ARG NODE_VERSION=24
 
 FROM node:${NODE_VERSION}-alpine
 ```
@@ -139,13 +151,13 @@ docker compose -f compose.prod.yaml up --build
 
 #### Le fichier `index.html`
 
-Le fichier `index.html` fait référence à `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[le serveur unique|un serveur unique]] de StartER pour les détails avancés).
+Le fichier `index.html` fait référence à `entry-client` et inclut un marqueur `<!--ssr-outlet-->` où le balisage rendu par le serveur est injecté (voir les explications sur [[le serveur unique|un serveur unique]] de StartER pour les détails [attention : la page est d'un niveau technique plus élevé que le reste du wiki]).
 
 Également, le fichier `index.html` est le point d'ancrage pour [Pico CSS](https://picocss.com/) en liant la bibliothèque et en ajustant quelques variables de base.
 
 ```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -190,13 +202,13 @@ La majeure partie de votre application StartER est hébergée dans le répertoir
 * `types`.
 
 Les répertoires `express` et `react` sont le cœur de votre application StartER. Ils sont organisés de manière similaire :
-* Un dossier **`helpers`** : contient les outils d'infrastructure (cache, mutations, validation, convertisseurs).
-* Un dossier **`modules`** (Express) ou **`components`** (React) : contient votre logique métier et votre UI.
-* Un fichier **`routes`** : centralise l'enregistrement de tous les endpoints ou pages de l'application.
+* Un dossier **`helpers`** contient les outils d'infrastructure (cache, mutations, validation, convertisseurs).
+* Un dossier **`modules`** (Express) ou **`components`** (React) contient votre logique métier et votre UI.
+* Un fichier **`routes`** centralise l'enregistrement de tous les endpoints ou pages de l'application.
 
-Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`), la déclaration du client SQLite, et surtout le sous-répertoire `data/` qui va héberger le fichier de base de données local `database.sqlite` généré à la volée.
+Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`), la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html), et surtout le sous-répertoire `data/` qui va héberger le fichier de base de données local `database.sqlite` généré à la volée.
 
-Le répertoire `types` contient les définitions de types TypeScript partagées par l'ensemble de votre application StartER.
+Le répertoire `types` contient les définitions de types [TypeScript](https://www.typescriptlang.org/) partagées par l'ensemble de votre application StartER.
 
 Ces répertoires constituent la base de votre application StartER.
 
@@ -208,8 +220,5 @@ Ces répertoires constituent la base de votre application StartER.
 
 ## Voir aussi
 
-* [[Database]]
+* [[Premiers exercices]]
 * [[Créer sa première ressource]]
-* [[API Express et Validation]]
-* [[Composants React et Hooks]]
-* [[Types]]

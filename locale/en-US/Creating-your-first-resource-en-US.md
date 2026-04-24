@@ -6,11 +6,11 @@ In modern web development, a **resource** represents a business entity (a user, 
 
 ## Part 1: the database with SQLite
 
-In our "Zero-Config" architecture with SQLite, when adding a new resource, the very first thing to do is define its table in the database.
+In our "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.html), when adding a new resource, the very first thing to do is define its table in the database.
 
 1. **Schema update**: open the `src/database/schema.sql` file and add the `CREATE TABLE` declaration for your new resource.
-2. **Data update (optional)**: if you wish, you can add some test data (*fixtures*) to `src/database/seeder.sql`.
-3. **Synchronization**: To make your local `database.sqlite` file take these changes into account, run the following command in your terminal:
+2. **Data update (optional)**: if you wish, you can add some test data (called *fixtures* or *seeds* in other ecosystems) to `src/database/seeder.sql`.
+3. **Synchronization**: to make your local `database.sqlite` file take these changes into account, run the following command in your terminal:
 
 ```bash
 npm run database:sync -- --use-seeder
@@ -21,7 +21,7 @@ npm run database:sync -- --use-seeder
 
 ## Part 2: the backend with Express
 
-In StartER, the creation of the [[single server|single-server-en-US]] relies on the routes defined in `src/express/routes.ts`.
+In StartER, the creation of the [[single server|single-server-en-US]] (in the `server.ts` file) relies on the definition of routes in the `src/express/routes.ts` file.
 
 ```typescript
 const app = express();
@@ -565,14 +565,17 @@ export default ItemForm;
 
 This pattern makes the code more reusable: a single component handles input and submission, regardless of the page where it is used.
 
-## Best practices and Use cases
+## Best practices and use cases
 
-* **One file = one responsibility**: Always separate route declarations from callbacks by isolating your actions.
-* **Modular architecture**: Group your files by resource (`item`, `user`, etc.) rather than by file type.
-* **Reusable components**: Centralize form logic into a single component populated by different props depending on the case (creation, editing).
+* **One file = one responsibility**: always separate route declarations from callbacks by isolating your actions.
+* **Modular architecture**: group your files by resource (`item`, `user`, etc.) rather than by file type.
+* **Reusable components**: centralize form logic into a single component populated by different props depending on the case (creation, editing).
 
 ## See also
 
-* [[The Repository pattern|The-Repository-pattern-en-US]]
+* [[Database|Database-en-US]]
+* [[Types|Types-en-US]]
 * [[Express API and Validation|Express-API-and-Validation-en-US]]
 * [[React Components and Hooks|React-Components-and-Hooks-en-US]]
+* [[Authentication|Authentication-en-US]]
+* [[Testing|Testing-en-US]]

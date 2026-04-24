@@ -1,4 +1,4 @@
-**Résumé** : StartER repose sur une base de données **SQLite** native pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
+**Résumé** : StartER repose sur une base de données [SQLite](https://www.sqlite.org/index.html) native pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
 
 ## Pourquoi SQLite ?
 
@@ -170,5 +170,5 @@ foreign key(user_id) references user(id) on delete cascade
 
 ## Voir aussi
 
-* [[Créer sa première ressource]]
 * [[Le pattern Repository]]
+* [[Créer sa première ressource]]

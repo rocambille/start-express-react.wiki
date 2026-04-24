@@ -6,10 +6,10 @@ Dans le développement web moderne, une **ressource** représente une entité m�
 
 ## Partie 1 : la base de données avec SQLite
 
-Dans notre architecture "Zéro-Config" avec SQLite, lorsque vous ajoutez une nouvelle ressource, la première chose à faire est de définir sa table dans la base de données.
+Dans notre architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/index.html), lorsque vous ajoutez une nouvelle ressource, la première chose à faire est de définir sa table dans la base de données.
 
 1. **Mise à jour du schéma** : ouvrez le fichier `src/database/schema.sql` et ajoutez la déclaration `CREATE TABLE` pour votre nouvelle ressource.
-2. **Mise à jour des données (optionnel)** : si vous le souhaitez, vous pouvez ajouter quelques données de test (des *fixtures* ou *seeds*) dans `src/database/seeder.sql`.
+2. **Mise à jour des données (optionnel)** : si vous le souhaitez, vous pouvez ajouter quelques données de test (appelées *fixtures* ou *seeds* dans d'autres écosystèmes) dans `src/database/seeder.sql`.
 3. **Synchronisation** : pour que votre fichier local `database.sqlite` prenne en compte ces modifications, exécutez la commande suivante dans votre terminal :
 
 ```bash
@@ -21,7 +21,7 @@ npm run database:sync -- --use-seeder
 
 ## Partie 2 : le backend avec Express
 
-Dans StartER, la création du [[serveur unique|Un serveur unique]] s'appuie sur les routes définies dans `src/express/routes.ts`.
+Dans StartER, la création du [[serveur unique|Un serveur unique]] (dans le fichier `server.ts`) repose sur la définition des routes dans le fichier `src/express/routes.ts`.
 
 ```typescript
 const app = express();
@@ -567,12 +567,15 @@ Ce pattern rend le code plus réutilisable : un seul composant gère la saisie e
 
 ## Bonnes pratiques et cas d'usage
 
-* **Un fichier = une responsabilité** : Séparez toujours les déclarations de routes des callbacks en isolant vos actions.
-* **Architecture modulaire** : Regroupez vos fichiers par ressource (`item`, `user`, etc.) plutôt que par type de fichier.
-* **Composants réutilisables** : Centralisez la logique de formulaire dans un seul composant alimenté par des props différentes selon les cas (création, édition).
+* **Un fichier = une responsabilité** : séparez toujours les déclarations de routes des callbacks en isolant vos actions.
+* **Architecture modulaire** : regroupez vos fichiers par ressource (`item`, `user`, etc.) plutôt que par type de fichier.
+* **Composants réutilisables** : centralisez la logique de formulaire dans un seul composant alimenté par des props différentes selon les cas (création, édition).
 
 ## Voir aussi
 
-* [[Le pattern Repository]]
+* [[Database]]
+* [[Types]]
 * [[API Express et Validation]]
 * [[Composants React et Hooks]]
+* [[Authentification]]
+* [[Tests]]

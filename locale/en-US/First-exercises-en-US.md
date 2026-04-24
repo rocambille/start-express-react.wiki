@@ -47,7 +47,7 @@ Modify the `src/express/routes.ts` file to integrate your new module at the end 
 
 /* ************************************************************************ */
 
-importAndUse("./modules/hello/helloRoutes");
+await importAndUse("./modules/hello/helloRoutes");
 
 /* ************************************************************************ */
 
@@ -86,20 +86,17 @@ export default About;
 Modify the `src/react/routes.tsx` file to integrate your new page:
 
 ```tsx
-import { Outlet, type RouteObject } from "react-router";
+// ...
+
 import About from "./components/About";
+
 // ...
 
 import "./index.css";
 
 const routes: RouteObject[] = [
   {
-    path: "/",
-    element: (
-      <Layout>
-        <Outlet />
-      </Layout>
-    ),
+    // ...
     children: [
       {
         index: true,
@@ -170,14 +167,11 @@ You have completed the introductory exercises for StartER! You know how to:
 2. Create a React page and connect it to the router
 3. Connect the frontend to the backend to display dynamic data
 
-## Best practices and Use cases
+## Best practices and use cases
 
-* **Proceed step by step**: Test each part (backend isolated, then frontend isolated) before attempting to connect them. This greatly facilitates debugging in case of data retrieval issues.
+* **Proceed step by step**: test each part (backend isolated, then frontend isolated) before attempting to connect them. This greatly facilitates debugging in case of data retrieval issues.
 
 ## See also
 
-* [[Database|Database-en-US]]
+* [[Directory Structure|Directory Structure-en-US]]
 * [[Creating your first resource|Creating-your-first-resource-en-US]]
-* [[Express API and Validation|Express-API-and-Validation-en-US]]
-* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
-* [[Types|Types-en-US]]

@@ -1,8 +1,11 @@
 **Summary**: In StartER, the architecture relies on **a single server** by attaching a Vite development server to the Express server. This simplifies development while enabling seamless Server-Side Rendering (SSR).
 
+> [!TIP]
+> If some terms seem complex (SSR, HMR, Middleware...), feel free to consult the [[Technical glossary|Technical-glossary-en-US]].
+
 ## Core concepts
 
-Vite provides a development server that integrates [advanced features](https://vite.dev/guide/features.html) (e.g., <abbr title="Hot Module Replacement">HMR</abbr> or native JSX support). The tool works perfectly for our React application. But when you want to include an Express application, things can get complicated when managing two independent servers (the Vite development server and the Express server) and making them communicate with each other.
+Vite provides a development server that integrates [advanced features](https://vite.dev/guide/features.html) (e.g., <abbr title="Hot Module Replacement">HMR</abbr> or native JSX support). The tool works perfectly for our React application. But when we want to include an Express application, things can get complicated when managing two independent servers (the Vite development server and the Express server) and making them communicate with each other.
 
 The Vite documentation provides a [guide to SSR](https://vite.dev/guide/ssr.html). This page summarizes the steps implemented in StartER and supplements them with elements specific to React Router.
 
@@ -262,12 +265,12 @@ The rest of the deployment logic is in `server.ts`, where StartER adapts its beh
 > [!NOTE]
 > See the full code for details: [`server.ts`](https://github.com/rocambille/start-express-react/blob/main/server.ts), [`entry-server.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-server.tsx), [`entry-client.tsx`](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx).
 
-## Best practices and Use cases
+## Best practices and use cases
 
 > [!WARNING]
-> **Sealed advanced code**: Consider the SSR architecture exposed in `entry-server.tsx` and `server.ts` as sealed. These advanced concepts should only be modified if you fully understand the React server rendering cycle and the mechanics of `renderToPipeableStream`. As a developer, strictly restrict your work to adding routes in `src/express/routes.ts` and developing features in the `modules` and `components` folders.
+> **Sealed advanced code**: consider the SSR architecture exposed in `entry-server.tsx` and `server.ts` as sealed. These advanced concepts should only be modified if you fully understand the React server rendering cycle and the mechanics of `renderToPipeableStream`. As a developer, strictly restrict your work to developing features in the `express/modules` and `react/components` folders.
 
-* **Native usage**: Take advantage of this unified server to easily share state or authentication between the API and the client via secure HTTP-only cookies.
+* **Native usage**: take advantage of this unified server to easily share state or authentication between the API and the client via secure HTTP-only cookies.
 
 ## See also
 

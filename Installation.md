@@ -103,10 +103,13 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
+| APP_BASE_URL        | URL de base de l'application (utilisée pour les liens magiques).       |
 | APP_SECRET          | Clé secrète utilisée pour signer les jetons d'authentification. Choisissez une chaîne aléatoire longue et complexe. |
 
 > [!NOTE]
-> Les variables `APP_PORT` et `SMTP_URL` sont **optionnelles**. Elles permettent de modifier le port du serveur (5173 par défaut) et de configurer le serveur SMTP (désactivé par défaut).
+> StartER utilise une architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/index.html), il n'est donc pas nécessaire de configurer un serveur de base de données.
+>
+> Des variables `APP_PORT` et `SMTP_URL` sont disponibles dans le fichier `.env.sample` mais elles sont **optionnelles**. Elles permettent de modifier le port du serveur (5173 par défaut) et de configurer un serveur SMTP (désactivé par défaut).
 
 > [!TIP]
 > Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
@@ -138,9 +141,6 @@ npm run dev
 
 Une fois le serveur démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
 
-> [!NOTE]
-> StartER utilise une architecture "Zéro-Config" avec SQLite, il n'est donc pas nécessaire de configurer un serveur de base de données complexe.
-
 > [!TIP]
 > Pour tester localement l'envoi d'emails, vous pouvez utiliser [Mailpit](https://mailpit.axllent.org/) avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Configurez la variable `SMTP_URL` dans le fichier `.env` :
 >
@@ -162,6 +162,6 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 
 Maintenant que vous avez créé votre application StartER, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de consulter la documentation suivante :
 
-* [[Structure des répertoires]] (pour les novices qui aiment lire)
 * [[Premiers exercices]] (pour les novices qui aiment faire)
+* [[Structure des répertoires]] (pour les novices qui aiment lire)
 * [[Un serveur unique]] (pour les novices avec de l'expérience)

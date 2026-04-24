@@ -47,7 +47,7 @@ Modifiez le fichier `src/express/routes.ts` en ajoutant votre nouveau module à 
 
 /* ************************************************************************ */
 
-importAndUse("./modules/hello/helloRoutes");
+await importAndUse("./modules/hello/helloRoutes");
 
 /* ************************************************************************ */
 
@@ -86,20 +86,17 @@ export default About;
 Modifiez le fichier `src/react/routes.tsx` pour intégrer votre nouvelle page :
 
 ```tsx
-import { Outlet, type RouteObject } from "react-router";
+// ...
+
 import About from "./components/About";
+
 // ...
 
 import "./index.css";
 
 const routes: RouteObject[] = [
   {
-    path: "/",
-    element: (
-      <Layout>
-        <Outlet />
-      </Layout>
-    ),
+    // ...
     children: [
       {
         index: true,
@@ -172,12 +169,9 @@ Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
 ## Bonnes pratiques et cas d'usage
 
-* **Procédez par étapes** : Testez chaque partie (backend isolé, puis frontend isolé) avant de tenter de les connecter. Cela facilite grandement le débogage en cas de problème de récupération des données.
+* **Procédez par étapes** : testez chaque partie (backend isolé, puis frontend isolé) avant de tenter de les connecter. Cela facilite grandement le débogage en cas de problème de récupération des données.
 
 ## Voir aussi
 
-* [[Database]]
+* [[Structure des répertoires]]
 * [[Créer sa première ressource]]
-* [[API Express et Validation]]
-* [[Composants React et Hooks]]
-* [[Types]]

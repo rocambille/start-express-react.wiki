@@ -51,7 +51,7 @@ Ainsi, chaque module Express peut disposer de son propre repository, ce qui gara
 ### Un mot sur TypeScript et la robustesse
 
 SQLite ne retourne pas des types TypeScript stricts, mais des valeurs SQL de base (`string | number | bigint | null`, etc.).
-Au lieu d'utiliser une simple assertion de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER privilégie le "casting" explicite au runtime** lors de la reconstruction de l'objet :
+Au lieu d'utiliser des assertions de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER privilégie le "casting" explicite au runtime** lors de la reconstruction de l'objet :
 
 ```typescript
 return { id: Number(id), title: String(title), user_id: Number(user_id) };

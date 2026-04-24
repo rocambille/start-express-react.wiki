@@ -204,15 +204,12 @@ This hydration uses the data preloaded during the SSR to avoid repeating the ini
 > [!NOTE]
 > See the [full code](https://github.com/rocambille/start-express-react/blob/main/src/entry-client.tsx) for details.
 
-## Best practices and Use cases
+## Best practices and use cases
 
 * **Keep actions lightweight**: delegate business logic to services or repositories.
 * **Don't block the main thread**: use asynchronous operations (`async`/`await`) for I/O operations (network, database).
 
 ## See also
 
-* [[Database|Database-en-US]]
 * [[Creating your first resource|Creating-your-first-resource-en-US]]
-* [[Express API and Validation|Express-API-and-Validation-en-US]]
-* [[React Components and Hooks|React-Components-and-Hooks-en-US]]
-* [[Types|Types-en-US]]
+* [[One server|One-server-en-US]]

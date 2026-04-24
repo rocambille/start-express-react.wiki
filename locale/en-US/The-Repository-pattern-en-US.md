@@ -51,7 +51,7 @@ This way, each Express module can have its own repository, ensuring a clear and 
 ### A word on TypeScript and robustness
 
 SQLite does not return strict TypeScript types, but basic SQL values (`string | number | bigint | null`, etc.).
-Instead of using a simple TypeScript type assertion (like `as Item` which would hide potential errors at compile-time without protecting execution), **StartER favors explicit runtime "casting"** when reconstructing the object:
+Instead of using TypeScript type assertions (like `as Item` which would hide potential errors at compile-time without protecting execution), **StartER favors explicit runtime "casting"** when reconstructing the object:
 
 ```typescript
 return { id: Number(id), title: String(title), user_id: Number(user_id) };
@@ -139,7 +139,7 @@ Read queries (`findAll`, `find`) automatically filter out deleted records using 
 > [!IMPORTANT]
 > By default, the `destroy` action in `itemActions.ts` uses `softDelete`. To permanently delete a record, use `hardDelete` with full awareness of the consequences.
 
-## Best practices and Use cases
+## Best practices and use cases
 
 * **Favor explicit runtime casting**: avoid blind TypeScript assertions (`as Type`). Reconstruct your objects with `Number()`, `String()`, etc., to guarantee data security and integrity at runtime.
 * **Default Pagination**: remember to limit SQL queries to avoid overloading the application on large tables.

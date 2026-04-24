@@ -211,8 +211,5 @@ Cette hydratation utilise les données pré-chargées pendant le SSR pour évite
 
 ## Voir aussi
 
-* [[Database]]
 * [[Créer sa première ressource]]
-* [[API Express et Validation]]
-* [[Composants React et Hooks]]
-* [[Types]]
+* [[Un serveur unique]]

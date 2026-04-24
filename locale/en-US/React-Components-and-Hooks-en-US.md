@@ -72,6 +72,6 @@ It provides a "global signaling" mechanism: as soon as a mutation succeeds, all 
 
 ## See also
 
-* [[Authentication|Authentication-en-US]]
+* [[Creating your first resource|Creating-your-first-resource-en-US]]
 * [[Express API and Validation|Express-API-and-Validation-en-US]]
-* [[Authorization|Authorization-en-US]]
+* [[Testing|Testing-en-US]]

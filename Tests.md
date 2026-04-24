@@ -115,6 +115,4 @@ Où `expectContractCall("items", "read", "success");` vérifie que le cas `succe
 
 ## Voir aussi
 
-* [[Authentification]]
-* [[API Express et Validation]]
-* [[Database]]
+* [[Créer sa première ressource]]

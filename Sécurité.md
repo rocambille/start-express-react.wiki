@@ -229,4 +229,4 @@ Un mécanisme périodique (mensuel / trimestriel) est recommandé pour prévenir
 ## Voir aussi
 
 * [[Authentification]]
-* [[Glossaire technique]]
+* [[Autorisation]]

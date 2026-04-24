@@ -128,6 +128,5 @@ const [user, setUser] = useState<User | null>(sessionUser);
 
 ## Voir aussi
 
-* [[Sécurité]]
 * [[Autorisation]]
-* [[Composants React et Hooks]]
+* [[Sécurité]]

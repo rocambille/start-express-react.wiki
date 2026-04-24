@@ -234,4 +234,4 @@ A periodic mechanism (monthly/quarterly) is recommended to prevent:
 ## See also
 
 * [[Authentication|Authentication-en-US]]
-* [[Technical glossary|Technical-glossary-en-US]]
+* [[Authorization|Authorization-en-US]]

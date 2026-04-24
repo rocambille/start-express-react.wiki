@@ -72,6 +72,6 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 
 ## Voir aussi
 
-* [[Authentification]]
+* [[Créer sa première ressource]]
 * [[API Express et Validation]]
-* [[Autorisation]]
+* [[Tests]]
