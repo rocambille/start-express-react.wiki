@@ -110,7 +110,9 @@ Here are the required variables that you must fill in with your own values:
 
 > [!TIP]
 > To generate a robust `APP_SECRET`, you can use the following command in your terminal:
-> `openssl rand -hex 32`
+> ```bash
+> openssl rand -hex 32
+> ```
 
 For a detailed description of each variable and advanced options, see the [[Directory structure|directory-structure-en-US]] page.
 
