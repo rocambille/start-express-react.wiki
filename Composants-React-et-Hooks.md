@@ -36,7 +36,7 @@ Le challenge des applications React "data-driven" est de mettre à jour l'interf
 
 #### Le cycle de vie d'une mutation :
 1. **Mutation** : appel API (POST/PUT/DELETE) via la fonction `apiMutate()`.
-2. **Invalidation** : suppression des données périmées du cache via `invalidateCache()`.
+2. **Invalidation** : suppression des données périmées du cache via `invalidateCache()`. Il est également possible de vider intégralement le cache en utilisant `invalidateCache("*")`.
 3. **Refresh** : déclenchement d'un rafraîchissement global via un "tick" (compteur) qui force React à re-suspendre les composants et donc à re-fetcher la donnée fraîche.
 
 Le hook `useMutate` encapsule ces trois étapes :

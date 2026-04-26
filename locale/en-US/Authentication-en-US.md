@@ -109,12 +109,26 @@ Logic is centralized in `src/react/components/auth/AuthContext.tsx`.
 2. `VerifyPage`: `/verify` route that retrieves the token from the URL and sends it to `/api/auth/verify`.
 
 #### Session Persistence
-When the application loads, the `AuthContext` calls `/api/me`. If the cookie is present and valid, the user is automatically reconnected.
+When the application loads, the React router (via the root route `loader` function) calls `/api/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `AuthProvider` component.
 
 ```typescript
-// src/react/components/auth/AuthContext.tsx
-const sessionUser = use(cache("/api/me"));
-const [user, setUser] = useState<User | null>(sessionUser);
+// src/react/routes.tsx
+export const routes = [
+  {
+    loader: async ({ request }) => {
+      // On the server: explicit cookie forwarding
+      const response = await fetch("/api/me", {
+        headers: { cookie: request.headers.get("cookie") ?? "" },
+      });
+      const me = response.ok ? await response.json() : null;
+      return { me };
+    },
+    Component: () => {
+      const { me } = useLoaderData<{ me: User | null }>();
+      return <AuthProvider initialUser={me}>...</AuthProvider>;
+    }
+  }
+];
 ```
 
 ## Best practices and security

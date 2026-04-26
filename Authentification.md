@@ -111,12 +111,26 @@ La logique est centralisée dans `src/react/components/auth/AuthContext.tsx`.
 
 #### Persistance de la session
 
-Au chargement de l'application, le `AuthContext` appelle `/api/me`. Si le cookie est présent et valide, l'utilisateur est automatiquement reconnecté.
+Au chargement de l'application, le routeur React (via la fonction `loader` de la route racine) appelle `/api/me`. Si le cookie est présent et valide, l'utilisateur est récupéré et automatiquement injecté dans le composant `AuthProvider`.
 
 ```typescript
-// src/react/components/auth/AuthContext.tsx
-const sessionUser = use(cache("/api/me"));
-const [user, setUser] = useState<User | null>(sessionUser);
+// src/react/routes.tsx
+export const routes = [
+  {
+    loader: async ({ request }) => {
+      // Sur le serveur : transfert explicite des cookies
+      const response = await fetch("/api/me", {
+        headers: { cookie: request.headers.get("cookie") ?? "" },
+      });
+      const me = response.ok ? await response.json() : null;
+      return { me };
+    },
+    Component: () => {
+      const { me } = useLoaderData<{ me: User | null }>();
+      return <AuthProvider initialUser={me}>...</AuthProvider>;
+    }
+  }
+];
 ```
 
 ## Bonnes pratiques et sécurité

@@ -80,26 +80,28 @@ The next step is to implement the `*` handler (`/(.*)/` as of Express 5) to serv
 app.use(/(.*)/, async (req, res, next) => {
   const url = req.originalUrl;
 
-  const indexHtml = fs.readFileSync("index.html", "utf-8");
+  try {
+    // Prevent caching of the HTML page
+    // SSR rendering depends on the user (authentication)
+    res.set("Cache-Control", "private, no-store");
 
-  // 1. Apply Vite HTML transforms. This injects the Vite HMR client,
-  //    and also applies HTML transforms from Vite plugins, e.g. global
-  //    preambles from @vitejs/plugin-react
-  const template = await vite.transformIndexHtml(url, indexHtml);
+    const indexHtml = fs.readFileSync("index.html", "utf-8");
 
-  // 2. Load the server entry. ssrLoadModule automatically transforms
-  //    ESM source code to be usable in Node.js! There is no bundling
-  //    required, and provides efficient invalidation similar to HMR.
-  const { render } = await vite.ssrLoadModule("/src/entry-server");
+    // 1. Apply Vite HTML transforms
+    const template = await vite.transformIndexHtml(url, indexHtml);
 
-  // 3. render the app HTML. This assumes entry-server.js's exported
-  //     `render` function calls appropriate framework SSR APIs,
-  //    e.g. ReactDOMServer.renderToString()
-  await render(template, req, res);
+    // 2. Load the server entry
+    const { render } = await vite.ssrLoadModule("/src/entry-server");
+
+    // 3. Render the app HTML
+    await render(template, req, res);
+  } catch (err) {
+    next(err);
+  }
 });
 ```
 
-The role of the `render` function in `entry-server.tsx` is to render the application's HTML and inject it into the template in place of the `<!--ssr-outlet-->` tag.
+The role of the `render` function (imported from `entry-server.tsx`) is to render the application's HTML and inject it into the template in place of the `<!--ssr-outlet-->` tag.
 
 ```typescript
 import type { Request, Response } from "express";
@@ -242,7 +244,7 @@ export const render = async (template: string, req: Request, res: Response) => {
 
 ### Deploy in production
 
-To deploy an SSR project in production, we need to:
+To deploy an SSR project in production, you need to:
 
 * Produce a client build as usual;
 * Produce an SSR build, which can be loaded directly via `import()` to avoid using Vite's `ssrLoadModule` module.

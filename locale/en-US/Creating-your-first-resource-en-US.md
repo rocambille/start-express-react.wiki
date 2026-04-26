@@ -532,6 +532,7 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
 
   return (
     <form
+      aria-label="item form"
       action={(formData) => {
         const title = formData.get("title")?.toString() ?? "";
 
