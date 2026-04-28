@@ -16,7 +16,7 @@ Cela permet de bénéficier du rechargement à chaud, d'un rendu serveur (SSR) d
 Commencez par initialiser votre base de données locale si ce n'est pas déjà fait :
 
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:sync
 ```
 
 Ensuite, lancez le serveur :

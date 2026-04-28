@@ -15,7 +15,7 @@ In development mode, the server is launched with Vite configured in *middleware 
 First, initialize your local database if you haven't already:
 
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:sync
 ```
 
 Then, launch the server:

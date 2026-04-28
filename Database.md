@@ -127,22 +127,27 @@ Ce seeder insère quelques enregistrements d'exemple dans les tables `user` et `
 
 ### Synchronisation
 
-Pour appliquer le schéma à votre fichier SQLite local, utilisez la commande de synchronisation :
+Pour appliquer le schéma à votre fichier SQLite local, utilisez la commande :
+
+```bash
+npm run database:schema:load
+```
+
+Pour utiliser le seeder :
+
+```bash
+npm run database:seeder:load
+```
+
+Vous pouvez faire les deux en une commande avec :
 
 ```bash
 npm run database:sync
 ```
 
-Cette commande est utile pendant le développement pour réinitialiser facilement votre base à un état propre. Elle demande par défaut une confirmation à l'utilisateur, qui peut être ignorée en ajoutant l'argument `--no-interaction` ou `-n` (utile pour les environnements de CI/CD).
-
-Pour utiliser le seeder lors de la synchronisation, ajoutez l'option `--use-seeder` :
-
-```bash
-npm run database:sync -- --use-seeder
-```
-
 > [!CAUTION]
-> **Attention :** le script `database:sync` supprime le fichier de base de données existant pour en créer un nouveau. Toutes les données non sauvegardées dans le seeder seront perdues.
+> **Attention :** ces commandes sont utiles pendant le développement pour réinitialiser facilement votre base de données, mais **toutes les données précédentes** seront **perdues**.
+> Les commandes demandent confirmation avant l'exécution, sauf si l'argument `--no-interaction` ou `-n` est passé (utile pour les environnements CI/CD).
 
 ## Explorer la base de données
 

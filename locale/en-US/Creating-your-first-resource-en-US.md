@@ -13,7 +13,7 @@ In our "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.htm
 3. **Synchronization**: to make your local `database.sqlite` file take these changes into account, run the following command in your terminal:
 
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:sync
 ```
 
 > [!CAUTION]

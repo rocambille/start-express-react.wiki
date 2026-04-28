@@ -127,22 +127,27 @@ This seeder inserts some example records into the `user` and `item` tables.
 
 ### Synchronization
 
-To apply the schema to your local SQLite file, use the synchronization command:
+To apply the schema to your local SQLite file, use the command:
+
+```bash
+npm run database:schema:load
+```
+
+To use the seeder:
+
+```bash
+npm run database:seeder:load
+```
+
+You can do both in one command with:
 
 ```bash
 npm run database:sync
 ```
 
-This command is useful during development to easily reset your database to a clean state. It prompts for confirmation by default, which can be bypassed by appending the `--no-interaction` or `-n` argument (useful for CI/CD environments).
-
-To use the seeder during synchronization, add the `--use-seeder` option:
-
-```bash
-npm run database:sync -- --use-seeder
-```
-
 > [!CAUTION]
-> **Warning:** the `database:sync` script deletes the existing database file and creates a new one. Any data not saved in the seeder will be lost.
+> **Warning:** These commands are useful during development to easily reset your database, but **all the previous data will be lost**.
+> They prompt for confirmation before execution, unless the `--no-interaction` or `-n` argument is passed (useful for CI/CD environments).
 
 ## Exploring the database
 

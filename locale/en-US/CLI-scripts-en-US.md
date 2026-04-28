@@ -10,7 +10,9 @@ All the commands listed below can be run directly in your terminal with `npm run
 | :--- | :--- |
 | `npm run make:clone` | Duplicates an existing module with automatic renaming |
 | `npm run make:purge` | Removes example modules (item, auth, user) |
-| `npm run database:sync` | Resets the local SQLite database from the SQL schema |
+| `npm run database:schema:load` | Loads the SQL schema into the SQLite database |
+| `npm run database:seeder:load` | Loads the test data into the SQLite database |
+| `npm run database:sync` | Loads the SQL schema and the test data into the SQLite database |
 | `npm run install:check` | Verifies the installation and the database file accessibility |
 | `npm run biome:check` | Checks code style and quality with Biome |
 | `npm run biome:fix` | Automatically fixes formatting issues (Biome) |
@@ -50,17 +52,44 @@ npm run make:purge -- --keep-auth
 > [!WARNING]
 > This operation is **reversible** thanks to version control with Git.
 
+### `database:schema:load`
+
+Loads the SQL schema (`src/database/schema.sql`) into the SQLite database.
+
+```bash
+npm run database:schema:load
+```
+
+To bypass the confirmation prompt (useful in CI/CD):
+```bash
+npm run database:schema:load -- -n
+```
+
+### `database:seeder:load`
+
+Loads the test data (`src/database/seeder.sql`) into the SQLite database.
+
+```bash
+npm run database:seeder:load
+```
+
+To bypass the confirmation prompt (useful in CI/CD):
+```bash
+npm run database:seeder:load -- -n
+```
+
 ### `database:sync`
 
-Resets your local SQLite database (`src/database/data/database.sqlite`) from the SQL schema.
+Resets your local SQLite database (`src/database/data/database.sqlite`) from the SQL schema and the test data.
 
 ```bash
 npm run database:sync
 ```
 
-To include test data (`seeder.sql`):
+This is equivalent to:
+
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:schema:load && npm run database:seeder:load
 ```
 
 To bypass the confirmation prompt (useful in CI/CD):

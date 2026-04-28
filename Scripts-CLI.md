@@ -10,7 +10,9 @@ Toutes les commandes listées ci-dessous peuvent être exécutées directement d
 | :--- | :--- |
 | `npm run make:clone` | Duplique un module existant avec renommage automatique |
 | `npm run make:purge` | Supprime les modules d'exemple (item, auth, user) |
-| `npm run database:sync` | Réinitialise la base de données SQLite locale depuis le schéma SQL |
+| `npm run database:schema:load` | Charge le schéma SQL dans la base de données SQLite |
+| `npm run database:seeder:load` | Charge les données de test dans la base de données SQLite |
+| `npm run database:sync` | Charge le schéma SQL et les données de test dans la base de données SQLite |
 | `npm run install:check` | Vérifie la validité de l'installation et de la base de données |
 | `npm run biome:check` | Vérifie le style et la qualité du code avec Biome |
 | `npm run biome:fix` | Corrige automatiquement les problèmes de formatage (Biome) |
@@ -50,17 +52,44 @@ npm run make:purge -- --keep-auth
 > [!WARNING]
 > Cette opération est **réversible** grâce au suivi des versions avec Git.
 
+### `database:schema:load`
+
+Charge le schéma SQL (`src/database/schema.sql`) dans la base de données SQLite.
+
+```bash
+npm run database:schema:load
+```
+
+Pour ignorer l'invite de confirmation (utile en CI/CD) :
+```bash
+npm run database:schema:load -- -n
+```
+
+### `database:seeder:load`
+
+Charge les données de test (`src/database/seeder.sql`) dans la base de données SQLite.
+
+```bash
+npm run database:seeder:load
+```
+
+Pour ignorer l'invite de confirmation (utile en CI/CD) :
+```bash
+npm run database:seeder:load -- -n
+```
+
 ### `database:sync`
 
-Réinitialise votre base de données SQLite locale (`src/database/data/database.sqlite`) à partir du schéma SQL.
+Réinitialise votre base de données SQLite locale (`src/database/data/database.sqlite`) à partir du schéma SQL et des données de test.
 
 ```bash
 npm run database:sync
 ```
 
-Pour inclure les données de test (`seeder.sql`) :
+C'est l'équivalent de :
+
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:schema:load && npm run database:seeder:load
 ```
 
 Pour ignorer l'invite de confirmation (utile en CI/CD) :

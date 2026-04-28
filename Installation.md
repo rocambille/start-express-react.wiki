@@ -124,7 +124,7 @@ Pour une description détaillée de chaque variable et des options avancées, co
 Une fois l'application créée et configurée, générez votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
 
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:sync
 ```
 
 Nous vous recommandons de vérifier que l'installation et la configuration sont correctes avant de continuer :

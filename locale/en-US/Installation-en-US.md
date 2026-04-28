@@ -124,7 +124,7 @@ For a detailed description of each variable and advanced options, see the [[Dire
 Once the application is built and configured, generate your local database (`database.sqlite` file) from the provided default schema:
 
 ```bash
-npm run database:sync -- --use-seeder
+npm run database:sync
 ```
 
 We recommend checking that the installation and configuration are correct before continuing:
