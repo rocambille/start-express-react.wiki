@@ -24,11 +24,11 @@
 
 **Guides**
 
-&emsp;[[Authentification|authentication-fr-FR]]
+&emsp;[[Authentification|authentification-fr-FR]]
 
-&emsp;[[Autorisation|authorisation-fr-FR]]
+&emsp;[[Autorisation|autorisation-fr-FR]]
 
-&emsp;[[Sécurité|securité-fr-FR]]
+&emsp;[[Sécurité|sécurité-fr-FR]]
 
 &emsp;[[Tests|tests-fr-FR]]
 
