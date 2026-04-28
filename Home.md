@@ -2,15 +2,18 @@
 
 ---
 
-**Build and deploy applications with tools you understand!**
+**Build and deploy web applications with tools you actually understand !**
 
 ---
 
-StartER offers a complete framework for _web learners_. Our open-source JS framework provides everything you need to learn how to build and deploy web applications.
+StartER is an open-source Express + React framework built for learners. No magic, no black boxes: just readable, modifiable code from top to bottom.
 
-- [[Installation]]
-- [[Deployment]]
+**New here?** Start with [[Installation]], then [[First exercises]].
 
-StartER stands out for its clear, modern, and consistent architecture. The integration between Express and React is designed for learning: routes, validation, and business logic are perfectly aligned between the front and back ends. The code is concise, readable, and showcases current web development best practices.
+**What you'll find in this wiki:**
 
-The modular, feature-based approach facilitates progressive understanding and code reuse. In short, StartER provides an excellent educational and technical foundation for learning how to create complete, robust, and maintainable web applications.
+- **Getting started** — install the project, run your first exercises, create your first resource
+- **Explanations** — understand the directory structure, the request lifecycle, and the Repository pattern
+- **How-To Guides** — authentication, authorization, security, testing, deployment
+- **Reference** — API, components, types, CLI scripts, and a technical glossary
+- **Deep Dives** — go further on specific architectural choices

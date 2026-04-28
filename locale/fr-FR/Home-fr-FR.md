@@ -2,15 +2,18 @@
 
 ---
 
-**Créez et déployez des applications avec des outils que vous comprenez !**
+**Développez des applications web avec des outils que vous comprenez !**
 
 ---
 
-StartER est un framework complet destiné aux _apprenants du web_. Open source et fondé sur JavaScript, il fournit tout ce qu'il faut pour étudier la création et le déploiement d'applications web.
+StartER est un framework open-source Express + React pensé pour les apprenants. Zéro magie, zéro boîte noire : du code lisible et modifiable de bout en bout.
 
-- [[Installation|installation-fr-FR]]
-- [[Déploiement|déploiement-fr-FR]]
+**Premier jour ici ?** Commencez par [[Installation|installation-fr-FR]], puis [[Premiers exercices|premiers-exercices-fr-FR]].
 
-StartER se distingue par une architecture claire, moderne et cohérente. L'intégration entre Express et React y est pensée pour l'apprentissage : les routes, la validation et la logique métier sont parfaitement alignées entre le front et le back. Le code est concis, lisible et expose les bonnes pratiques actuelles du développement web. 
+**Ce que vous trouverez dans ce wiki :**
 
-L'approche modulaire par fonctionnalités facilite la compréhension progressive et la réutilisation du code. En somme, StartER constitue une excellente base pédagogique et technique pour découvrir la création d'applications web complètes, robustes et maintenables.
+- **Getting started** — installer le projet, faire vos premiers exercices, créer votre première ressource
+- **Explications** — comprendre la structure des dossiers, le cycle de vie d'une requête et le pattern Repository
+- **Guides** — authentification, autorisation, sécurité, tests, déploiement
+- **Référence** — API, composants, types, scripts CLI et glossaire technique
+- **Sous le capot** — aller plus loin sur certains choix d'architecture
