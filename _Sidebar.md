@@ -1,52 +1,55 @@
-[![en-US](https://img.shields.io/badge/lang-en--US-white.svg)](home-en-US)
-[![fr-FR](https://img.shields.io/badge/lang-fr--FR-green.svg)](home)
+<div align="right">
+
+[en français ?](./home-fr-FR)
+
+</div>
 
 <a href="home"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
-**Bien démarrer**
+**Getting started**
 
 &emsp;[[Installation]]
 
-&emsp;[[Premiers exercices]]
+&emsp;[[First exercises]]
 
-&emsp;[[Créer sa première ressource]]
+&emsp;[[Creating your first resource]]
 
-**Explications**
+**Explanations**
 
-&emsp;[[Structure des répertoires]]
+&emsp;[[Directory structure]]
 
-&emsp;[[Le cycle requête-réponse]]
+&emsp;[[Request lifecycle]]
 
-&emsp;[[Le pattern Repository]]
+&emsp;[[The Repository pattern]]
 
-**Guides**
+**How-To Guides**
 
-&emsp;[[Authentification]]
+&emsp;[[Authentication]]
 
-&emsp;[[Autorisation]]
+&emsp;[[Authorization]]
 
-&emsp;[[Sécurité]]
+&emsp;[[Security]]
 
-&emsp;[[Tests]]
+&emsp;[[Testing]]
 
-&emsp;[[Comment utiliser Zod]]
+&emsp;[[Using Zod]]
 
-&emsp;[[Déploiement]]
+&emsp;[[Deployment]]
 
-**Référence**
+**Reference**
 
 &emsp;[[Database]]
 
-&emsp;[[API Express et Validation]]
+&emsp;[[Express API and Validation]]
 
-&emsp;[[Composants React et Hooks]]
+&emsp;[[React Components and Hooks]]
 
 &emsp;[[Types]]
 
-&emsp;[[Scripts CLI]]
+&emsp;[[CLI scripts]]
 
-&emsp;[[Glossaire technique]]
+&emsp;[[Technical glossary]]
 
-**Sous le capot**
+**Deep Dives**
 
-&emsp;[[Un serveur unique]]
+&emsp;[[One server]]

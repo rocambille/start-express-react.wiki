@@ -1,25 +1,25 @@
-**Résumé** : StartER repose sur une base de données [SQLite](https://www.sqlite.org/index.html) native pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
+**Summary**: StartER relies on a native [SQLite](https://www.sqlite.org/index.html) database for persistent storage. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
-## Pourquoi SQLite ?
+## Why SQLite?
 
-Le choix de SQLite pour StartER repose sur plusieurs critères qui simplifie le développement :
+The choice of SQLite for StartER is based on several criteria that simplify development:
 
-* une approche "Zéro-Config" : depuis Node.js 22.5.0, SQLite est intégré directement via le module `node:sqlite` et il n'y a plus besoin d'installer un serveur de base de données externe ou de dépendances lourdes.
-* la base de données entière réside dans un simple fichier local.
-* en utilisant une instance en mémoire (`:memory:`) pour les tests de l'API, StartER garantit une isolation parfaite et une exécution quasi instantanée.
+* a "Zero-Config" approach: since Node.js 22.5.0, SQLite is integrated directly via the `node:sqlite` module and there is no longer a need to install an external database server or heavy dependencies.
+* the entire database resides in a simple local file.
+* by using an in-memory instance (`:memory:`) for API tests, StartER guarantees perfect isolation and near-instant execution.
 
 > [!NOTE]
-> Jusqu'à Node.js v25.7.0, le module `node:sqlite` est marqué comme expérimental. Un avertissement (Warning) s'affiche dans le terminal au démarrage du serveur : il est tout à fait normal et n' empêche pas le bon fonctionnement du framework.
+> Up to Node.js v25.7.0, the `node:sqlite` module is marked as experimental. A warning is displayed in the terminal at server startup: it is perfectly normal and does not prevent the framework from working correctly.
 
-## Implémentation dans StartER
+## Implementation in StartER
 
-### L'approche "Zéro-Config"
+### The "Zero-Config" approach
 
-Contrairement aux bases de données traditionnelles (comme MySQL ou PostgreSQL), SQLite ne nécessite aucune configuration réseau. Vous ne trouverez donc ni nom d'utilisateur, ni mot de passe, ni adresse de serveur dans le fichier `.env`.
+Unlike traditional databases (like MySQL or PostgreSQL), SQLite requires no network configuration. Therefore, you will not find any username, password, or server address in the `.env` file.
 
-### L'instance de base de données
+### The database instance
 
-Le fichier `src/database/index.ts` configure et expose l'accès à la base de données :
+The `src/database/index.ts` file configures and exposes the database access:
 
 ```typescript
 import path from "node:path";
@@ -27,55 +27,55 @@ import { DatabaseSync } from "node:sqlite";
 
 const dbPath = path.join(import.meta.dirname, "data/database.sqlite");
 
-// Ouvre le fichier de base de données SQLite en mode synchrone
+// Open the SQLite database file in synchronous mode
 const database = new DatabaseSync(dbPath);
 
-// Affiche le chemin de la base de données au démarrage
+// Log the database availability at startup
 console.info(`Using database ${path.normalize(dbPath)}`);
 
 export default database;
 ```
 
-Par défaut, les données sont stockées dans `src/database/data/database.sqlite`. Ce dossier est ignoré par Git (`.gitignore`) pour éviter de publier vos données de développement.
+By default, data is stored in `src/database/data/database.sqlite`. This folder is ignored by Git (`.gitignore`) to avoid publishing your development data.
 
-### L'API Synchrone SQLite
+### The Synchronous SQLite API
 
-Le module `node:sqlite` propose une API **synchrone**. Puisque SQLite lit et écrit directement dans un fichier local sur votre machine, il n'y a pas de latence réseau. Node.js n'a donc pas besoin de traiter ces requêtes de manière asynchrone avec `async`/`await`.
+The `node:sqlite` module offers a **synchronous** API. Since SQLite reads and writes directly to a local file on your machine, there is no network latency. Node.js therefore does not need to handle these queries asynchronously with `async`/`await`.
 
-Voici comment utiliser l'instance `database` :
+Here is how to use the `database` instance:
 
-1. **Préparer la requête** avec `database.prepare()` et des marqueurs `?` pour se protéger des injections SQL.
-2. **Exécuter la requête** avec :
-   * `.run(...)` pour `insert`, `update`, `delete`. Cette méthode retourne un objet contenant le nombre de lignes modifiées (`changes`) et l'ID inséré (`lastInsertRowid`).
-   * `.get(...)` pour récupérer **une seule ligne** (ex: `select ... limit 1`).
-   * `.all(...)` pour récupérer **plusieurs lignes** (ex: `select`).
+1. **Prepare the query** with `database.prepare()` and `?` markers to protect against SQL injections.
+2. **Execute the query** with:
+   * `.run(...)` for `insert`, `update`, `delete`. This method returns an object containing the number of modified rows (`changes`) and the inserted ID (`lastInsertRowid`).
+   * `.get(...)` to retrieve **a single row** (e.g., `select ... limit 1`).
+   * `.all(...)` to retrieve **multiple rows** (e.g., `select`).
 
-**Exemples :**
+**Examples:**
 
 ```typescript
 import database from "../../../database";
 
-// 1. Lire plusieurs lignes (synchronous)
+// 1. Read multiple rows (synchronous)
 const queryAll = database.prepare("select * from item where user_id = ?");
-const items = queryAll.all(1); // Retourne un tableau d'objets
+const items = queryAll.all(1); // Returns an array of objects
 
-// 2. Lire une seule ligne (synchronous)
+// 2. Read a single row (synchronous)
 const queryOne = database.prepare("select * from user where id = ?");
-const user = queryOne.get(42); // Retourne un objet ou undefined
+const user = queryOne.get(42); // Returns an object or undefined
 
-// 3. Insérer une ligne (synchronous)
+// 3. Insert a row (synchronous)
 const insertQuery = database.prepare("insert into item (title, user_id) values (?, ?)");
-const result = insertQuery.run("Nouveau titre", 42);
-console.log("Nouvel ID:", result.lastInsertRowid);
+const result = insertQuery.run("New title", 42);
+console.log("New ID:", result.lastInsertRowid);
 ```
 
-## Construire la base de données
+## Build the database
 
-### Schéma
+### Schema
 
-Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`.
+The database schema is defined in the `src/database/schema.sql` file.
 
-Voici un exemple de schéma minimal fourni avec StartER :
+Here is an example of a minimal schema provided with StartER:
 
 ```sql
 create table user (
@@ -104,13 +104,13 @@ create table item (
 );
 ```
 
-Ce schéma définit trois tables (`user`, `magic_link_token` et `item`) avec leurs relations. L'utilisation de `integer primary key` permet à SQLite de gérer l'auto-incrémentation.
+This schema defines three tables (`user`, `magic_link_token` and `item`) with their relationships. Using `integer primary key` allows SQLite to handle auto-incrementation.
 
 ### Seeder
 
-Le contenu d'exemple de la base de données peut être défini dans le fichier `src/database/seeder.sql`.
+The sample database content can be defined in the `src/database/seeder.sql` file.
 
-Voici un exemple de "seeder" minimal fourni avec StartER :
+Here is an example of a minimal seeder provided with StartER:
 
 ```sql
 insert into user(id, email, name)
@@ -123,57 +123,57 @@ values
   (2, "Doodads", 1);
 ```
 
-Ce seeder insère quelques enregistrements d'exemple dans les tables `user` et `item`.
+This seeder inserts some example records into the `user` and `item` tables.
 
-### Synchronisation
+### Synchronization
 
-Pour appliquer le schéma à votre fichier SQLite local, utilisez la commande :
+To apply the schema to your local SQLite file, use the command:
 
 ```bash
 npm run database:schema:load
 ```
 
-Pour utiliser le seeder :
+To use the seeder:
 
 ```bash
 npm run database:seeder:load
 ```
 
-Vous pouvez faire les deux en une commande avec :
+You can do both in one command with:
 
 ```bash
 npm run database:sync
 ```
 
 > [!CAUTION]
-> **Attention :** ces commandes sont utiles pendant le développement pour réinitialiser facilement votre base de données, mais **toutes les données précédentes** seront **perdues**.
-> Les commandes demandent confirmation avant l'exécution, sauf si l'argument `--no-interaction` ou `-n` est passé (utile pour les environnements CI/CD).
+> **Warning:** These commands are useful during development to easily reset your database, but **all the previous data will be lost**.
+> They prompt for confirmation before execution, unless the `--no-interaction` or `-n` argument is passed (useful for CI/CD environments).
 
-## Explorer la base de données
+## Exploring the database
 
-La base de données étant un simple fichier (`src/database/data/database.sqlite`), vous pouvez facilement l'explorer avec des outils dédiés, sans avoir besoin de lancer un serveur ou un conteneur externe.
+Since the database is a simple file (`src/database/data/database.sqlite`), you can easily explore it with dedicated tools, without needing to run a server or external container.
 
-Nous recommandons :
-- **Si vous utilisez VS Code** : l'extension [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) permet d'ouvrir et de consulter le fichier `.sqlite` directement dans votre éditeur.
-- **Application de bureau** : le logiciel gratuit [DB Browser for SQLite](https://sqlitebrowser.org/) pour visualiser, éditer et exécuter des requêtes SQL sur votre fichier.
+We recommend:
+- **If you use VS Code**: the [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) extension allows you to open and view the `.sqlite` file directly in your editor.
+- **Desktop application**: the free software [DB Browser for SQLite](https://sqlitebrowser.org/) for viewing, editing, and executing SQL queries on your file.
 
-## Bonnes pratiques et cas d'usage
+## Best practices and use cases
 
-Nous vous recommandons d'inclure les champs suivants dans chaque table, lorsque cela est pertinent :
+We recommend including the following fields in each table, where relevant:
 
-- `id` : identifiant unique (via `integer primary key`)
-- `created_at` : date et heure de création
-- `deleted_at` : date et heure de suppression (pour la [suppression douce](https://www.yieldstudio.fr/blog/hard-delete-vs-soft-delete-un-choix-essentiel))
+- `id`: unique identifier (via `integer primary key`)
+- `created_at`: creation date and time
+- `deleted_at`: deletion date and time (for [soft delete](https://www.yieldstudio.fr/blog/hard-delete-vs-soft-delete-un-choix-essentiel))
 
-Ces conventions permettent d'assurer la cohérence et la traçabilité des données dans toute l'application.
+These conventions allow to ensure the consistency and traceability of your data throughout the application.
 
-Utilisez des clés étrangères avec contraintes d'intégrité référentielle pour maintenir la cohérence des données :
+Use foreign keys with referential integrity constraints to maintain data consistency:
 
 ```sql
 foreign key(user_id) references user(id) on delete cascade
 ```
 
-## Voir aussi
+## See also
 
-* [[Le pattern Repository]]
-* [[Créer sa première ressource]]
+* [[The Repository pattern]]
+* [[Creating your first resource]]

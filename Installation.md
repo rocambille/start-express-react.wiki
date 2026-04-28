@@ -1,72 +1,72 @@
-**Résumé** : StartER est un framework d'applications web à but pédagogique sur une base React / Express. Que vous soyez novice ou développeur expérimenté, ce guide vous accompagnera pour installer et configurer votre première application StartER en quelques minutes.
+**Summary**: StartER is a web application framework for educational purposes based on React / Express. Whether you are a beginner or an experienced developer, this guide will walk you through installing and configuring your first StartER application in a few minutes.
 
-## Présentation
+## Overview
 
-Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. 
+A web framework provides a structure and starting point for creating an application, allowing you to focus on completing a project.
 
-### Pourquoi StartER ?
+### Why StartER?
 
-De nombreux outils et frameworks existent pour créer une application web. Cependant, nous pensons que StartER est un bon choix pour **prototyper** des applications web modernes et full-stack tout en restant un **outil pour apprendre**.
+There are many tools and frameworks available for building a web application. However, we believe StartER is a good choice for **prototyping** modern, full-stack web applications while remaining a great **learning tool**.
 
-Si vous débutez dans le développement web, ce guide vous aidera à vous familiariser avec les ficelles de l'outil sans vous sentir dépassé.
+If you're new to web development, this guide will help you get familiar with the ins and outs of the tool without feeling overwhelmed.
 
-Si vous êtes à un stade plus avancé, StartER vous offrira une base solide pour approfondir vos connaissances et un terrain de jeu pour faire vos propres expériences.
+If you're at a more advanced stage, StartER will provide a solid foundation for deepening your knowledge and a playground for your own experiments.
 
-StartER combine ce que nous pensons être les meilleurs packages de l'écosystème JS pour construire **un environnement robuste et agréable**. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être rejoindrez-vous l'équipe de développement de StartER ?
+StartER combines what we believe to be the best packages in the JS ecosystem to build **a robust and enjoyable environment**. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
 
-## Installation pas à pas
+## Step-by-step installation
 
-### Pré-requis
+### Requirements
 
-Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads) et [Node.js](https://nodejs.org/fr/download) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt StartER comme modèle (template).
+Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/en/download) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
 
-### Créer une application depuis le modèle
+### Creating an application from the template
 
-Le dépôt GitHub de StartER est un [dépôt template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template). Pour l'utiliser :
+The StartER GitHub repository is a [template repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template). To use it:
 
-1. Sur GitHub, accédez à la page principale de StartER (<https://github.com/rocambille/start-express-react>).
+1. On GitHub, go to the StartER main page (https://github.com/rocambille/start-express-react).
 
-2. Au-dessus de la liste des fichiers, cliquez sur <kbd>Use this template</kbd> et sélectionnez <kbd>Create a new repository</kbd>.
+2. Above the file list, click <kbd>Use this template</kbd> and select <kbd>Create a new repository</kbd>.
 
-    <img src="https://docs.github.com/assets/cb-76823/mw-1440/images/help/repository/use-this-template-button.webp" alt="" width="400">
+<img src="https://docs.github.com/assets/cb-76823/mw-1440/images/help/repository/use-this-template-button.webp" alt="" width="400">
 
-3. Utilisez le menu déroulant <kbd>Owner</kbd> pour sélectionner le compte auquel vous souhaitez attribuer le dépôt.
+3. Use the <kbd>Owner</kbd> drop-down menu to select the account you want to assign the repository to.
 
-    <img src="https://docs.github.com/assets/cb-26656/mw-1440/images/help/repository/create-repository-owner.webp" alt="" width="445">
+<img src="https://docs.github.com/assets/cb-26656/mw-1440/images/help/repository/create-repository-owner.webp" alt="" width="445">
 
-4. Saisissez un nom pour votre dépôt et une description facultative.
+4. Enter a name for your repository and an optional description.
 
-    <img src="https://docs.github.com/assets/cb-61121/mw-1440/images/help/repository/create-repository-name.webp" alt="" width="677">
+<img src="https://docs.github.com/assets/cb-61121/mw-1440/images/help/repository/create-repository-name.webp" alt="" width="677">
 
-5. Choisissez la visibilité du dépôt. Pour plus d'informations, consultez [About repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-repository-visibility).
+5. Choose the repository's visibility. For more information, see [About repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-repository-visibility).
 
-6. Cliquez sur <kbd>Create repository</kbd>.
+6. Click <kbd>Create repository</kbd>.
 
-### Cloner l'application localement
+### Cloning the application locally
 
-Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
+Now you can [clone your repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
 
-1. Sur GitHub, accédez à la page principale de votre dépôt.
+1. On GitHub, navigate to your repository's main page.
 
-2. Au-dessus de la liste des fichiers, cliquez sur <kbd><> Code</kbd>.
+2. Above the file list, click <kbd><> Code</kbd>.
 
-    <img src="https://docs.github.com/assets/cb-13128/mw-1440/images/help/repository/code-button.webp" alt="" width="401">
+<img src="https://docs.github.com/assets/cb-13128/mw-1440/images/help/repository/code-button.webp" alt="" width="401">
 
-3. Copiez l'URL du dépôt sous "HTTPS", "SSH" ou "GitHub CLI" selon votre habitude.
+3. Copy the repository URL under "HTTPS", "SSH", or "GitHub CLI", depending on your preference.
 
-    <img src="https://docs.github.com/assets/cb-60499/mw-1440/images/help/repository/https-url-clone-cli.webp" alt="" width="463">
+<img src="https://docs.github.com/assets/cb-60499/mw-1440/images/help/repository/https-url-clone-cli.webp" alt="" width="463">
 
-4. Ouvrez le terminal sur votre machine.
+4. Open the terminal on your machine.
 
-5. Changez le répertoire de travail actuel vers l'emplacement où vous souhaitez cloner votre dépôt.
+5. Change the current working directory to the location where you want to clone your repository.
 
-6. Tapez `git clone`, puis collez l'URL que vous avez copiée précédemment.
+6. Type `git clone`, then paste the URL you copied earlier.
 
     ```bash
     git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
     ```
 
-7. Appuyez sur <kbd>Entrée</kbd> pour créer votre clone local.
+7. Press <kbd>Enter</kbd> to create your local clone.
 
     ```bash
     $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
@@ -77,91 +77,90 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
     > Unpacking objects: 100% (10/10), done.
     ```
 
-8. Changez le répertoire de travail actuel vers votre clone local.
+8. Change the current working directory to your local clone.
 
     ```bash
     cd YOUR-REPOSITORY
     ```
 
-Maintenant, vous pouvez installer les dépendances dans le répertoire local `node_modules` de votre projet.
+Now you can install the dependencies into your project's local `node_modules` directory.
 
 ```bash
 npm install
 ```
 
-### Configuration initiale
+### Initial configuration
 
-Selon l'environnement d'exécution de l'application, vous trouverez utile de disposer de valeurs de configuration différentes.
+Depending on the application's runtime environment, you may find it useful to have different configuration values.
 
-Pour cela, StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
+To achieve this, StartER uses a `.env` file to separate environment variables from the code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines the current environment variables. After installing StartER, copy this `.env.sample` file under the name `.env`.
 
 ```bash
 cp .env.sample .env
 ```
 
-Voici les variables obligatoires que vous devez renseigner avec vos propres valeurs :
+Here are the required variables that you must fill in with your own values:
 
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
-| APP_BASE_URL        | URL de base de l'application (utilisée pour les liens magiques).       |
-| APP_SECRET          | Clé secrète utilisée pour signer les jetons d'authentification. Choisissez une chaîne aléatoire longue et complexe. |
+| APP_BASE_URL        | Base URL of the application (used for magic links).                    |
+| APP_SECRET          | Secret key used to sign authentication tokens. Choose a long and complex random string. |
 
 > [!NOTE]
-> StartER utilise une architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/index.html), il n'est donc pas nécessaire de configurer un serveur de base de données.
+> StartER uses a "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.html), so there is no need to configure a database server.
 >
-> Des variables `APP_PORT` et `SMTP_URL` sont disponibles dans le fichier `.env.sample` mais elles sont **optionnelles**. Elles permettent de modifier le port du serveur (5173 par défaut) et de configurer un serveur SMTP (désactivé par défaut).
+> `APP_PORT` and `SMTP_URL` variables are available in the `.env.sample` file but are **optional**. They allow you to change the server port (5173 by default) and to configure an SMTP server (disabled by default).
 
 > [!TIP]
-> Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
+> To generate a robust `APP_SECRET`, you can use the following command in your terminal:
 > ```bash
 > openssl rand -hex 32
 > ```
 
-Pour une description détaillée de chaque variable et des options avancées, consultez la page [[Structure des répertoires]].
+For a detailed description of each variable and advanced options, see the [[Directory structure]] page.
 
-### Démarrer l'application
+### Start the application
 
-Une fois l'application créée et configurée, générez votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
+Once the application is built and configured, generate your local database (`database.sqlite` file) from the provided default schema:
 
 ```bash
 npm run database:sync
 ```
 
-Nous vous recommandons de vérifier que l'installation et la configuration sont correctes avant de continuer :
+We recommend checking that the installation and configuration are correct before continuing:
 
 ```bash
 npm run install:check
 ```
 
-Ensuite, lancez le serveur de développement :
+Then, launch the development server:
 
 ```bash
 npm run dev
 ```
 
-Une fois le serveur démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
+Once the server is started, your application will be accessible in your web browser at http://localhost:5173.
 
 > [!TIP]
-> Pour tester localement l'envoi d'emails, vous pouvez utiliser [Mailpit](https://mailpit.axllent.org/) avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Configurez la variable `SMTP_URL` dans le fichier `.env` :
+> To test sending emails locally, you can use [Mailpit](https://mailpit.axllent.org/) with Docker (you must have [Docker Engine](https://docs.docker.com/engine/install/) installed on your machine). Configure the `SMTP_URL` variable in the `.env` file:
 >
 > ```
 > SMTP_URL=smtp://mailpit:1025
 > ```
-> Vous pouvez démarrer votre application avec Mailpit en utilisant la commande :
->
+> You can start your application with Mailpit using the command:
 > ```bash
 > docker compose up --build
 > ```
 
-## Bonnes pratiques et cas d'usage
+## Best practices and use cases
 
-* **Partagez les variables non sensibles** : vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. Cela permet aux membres de votre équipe d'identifier facilement la configuration nécessaire.
-* **Ne commitez jamais de secrets** : votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) nécessitant une configuration différente, cela protège vos identifiants sensibles d'éventuelles failles de sécurité.
+* **Share non-sensitive variables**: you can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
+* **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
 
-## Voir aussi
+## See also
 
-Maintenant que vous avez créé votre application StartER, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de consulter la documentation suivante :
+Now that you've created your StartER application, you might be wondering what you need to learn next. We strongly recommend checking out the following documentation:
 
-* [[Premiers exercices]] (pour les novices qui aiment faire)
-* [[Structure des répertoires]] (pour les novices qui aiment lire)
-* [[Un serveur unique]] (pour les novices avec de l'expérience)
+* [[First exercises]] (for beginners who enjoy doing)
+* [[Directory structure]] (for beginners who enjoy reading)
+* [[One server]] (for experienced beginners)

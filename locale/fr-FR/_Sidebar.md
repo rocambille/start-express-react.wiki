@@ -1,0 +1,55 @@
+<div align="right">
+
+[in english?](./home)
+
+</div>
+
+<a href="home"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
+
+**Getting started**
+
+&emsp;[[Installation|installation-fr-FR]]
+
+&emsp;[[Premiers exercices|premiers-exercices-fr-FR]]
+
+&emsp;[[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+
+**Explications**
+
+&emsp;[[Structure des répertoires|structure-des-répertoires-fr-FR]]
+
+&emsp;[[Le cycle requête-réponse|le-cycle-requête-réponse-fr-FR]]
+
+&emsp;[[Le pattern Repository|le-pattern-repository-fr-FR]]
+
+**Guides**
+
+&emsp;[[Authentification|authentication-fr-FR]]
+
+&emsp;[[Autorisation|authorisation-fr-FR]]
+
+&emsp;[[Sécurité|securité-fr-FR]]
+
+&emsp;[[Tests|tests-fr-FR]]
+
+&emsp;[[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]
+
+&emsp;[[Déploiement|déploiement-fr-FR]]
+
+**Référence**
+
+&emsp;[[Database|database-fr-FR]]
+
+&emsp;[[API Express et Validation|api-express-et-validation-fr-FR]]
+
+&emsp;[[Composants React et Hooks|composants-react-et-hooks-fr-FR]]
+
+&emsp;[[Types|types-fr-FR]]
+
+&emsp;[[Scripts CLI|scripts-cli-fr-FR]]
+
+&emsp;[[Glossaire technique|glossaire-technique-fr-FR]]
+
+**Sous le capot**
+
+&emsp;[[Un serveur unique|un-serveur-unique-fr-FR]]

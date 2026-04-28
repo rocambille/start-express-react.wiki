@@ -2,15 +2,15 @@
 
 ---
 
-**Créez et déployez des applications avec des outils que vous comprenez !**
+**Build and deploy applications with tools you understand!**
 
 ---
 
-StartER est un framework complet destiné aux _apprenants du web_. Open source et fondé sur JavaScript, il fournit tout ce qu'il faut pour étudier la création et le déploiement d'applications web.
+StartER offers a complete framework for _web learners_. Our open-source JS framework provides everything you need to learn how to build and deploy web applications.
 
 - [[Installation]]
-- [[Déploiement]]
+- [[Deployment]]
 
-StartER se distingue par une architecture claire, moderne et cohérente. L'intégration entre Express et React y est pensée pour l'apprentissage : les routes, la validation et la logique métier sont parfaitement alignées entre le front et le back. Le code est concis, lisible et expose les bonnes pratiques actuelles du développement web. 
+StartER stands out for its clear, modern, and consistent architecture. The integration between Express and React is designed for learning: routes, validation, and business logic are perfectly aligned between the front and back ends. The code is concise, readable, and showcases current web development best practices.
 
-L'approche modulaire par fonctionnalités facilite la compréhension progressive et la réutilisation du code. En somme, StartER constitue une excellente base pédagogique et technique pour découvrir la création d'applications web complètes, robustes et maintenables.
+The modular, feature-based approach facilitates progressive understanding and code reuse. In short, StartER provides an excellent educational and technical foundation for learning how to create complete, robust, and maintainable web applications.

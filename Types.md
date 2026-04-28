@@ -1,14 +1,14 @@
-**Résumé** : La cohérence du typage est essentielle pour assurer la robustesse et la fiabilité du code. StartER s'appuie sur TypeScript pour garantir cette cohérence de bout en bout : du client (React) au serveur (Express). Cette page présente deux techniques fondamentales de typage utilisées dans le framework.
+**Summary**: Typing consistency is essential to ensure code robustness and reliability. StartER relies on TypeScript to ensure this consistency end-to-end: from client (React) to server (Express). This page introduces two fundamental typing techniques used in the framework.
 
-## Le rôle de TypeScript
+## The role of TypeScript
 
-StartER utilise TypeScript pour garantir un contrat strict et partagé entre votre base de données, votre API, et vos composants.
+StartER uses TypeScript to guarantee a strict, shared contract between your database, API, and components.
 
-## Implémentation dans StartER
+## Implementation in StartER
 
-### Types partagés : `src/types/index.d.ts`
+### Shared types: `src/types/index.d.ts`
 
-Le fichier `src/types/index.d.ts` constitue le point central de définition des types partagés entre toutes les parties de l'application. Il fournit un ensemble de types qui sont accessibles globalement sans avoir besoin d'imports explicites.
+The `src/types/index.d.ts` file is the central point for defining types shared between all parts of the application. It provides a set of types that are accessible globally without the need for explicit imports.
 
 ```typescript
 type Item = {
@@ -24,17 +24,17 @@ type User = {
 };
 ```
 
-Les types définis ici sont automatiquement disponibles dans tout le code, sans import.
+Types defined here are automatically available throughout the code, without import.
 
-Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/ItemList.tsx` :
+In React components, these types are used directly. For example, in `src/react/components/item/ItemList.tsx`:
 
 ```typescript
 const items = use<Item[]>(cache("/api/items"));
 ```
 
-Ici, `Item[]` indique que la variable `items` contient un tableau d'objets conformes au type `Item`.
+Here, `Item[]` indicates that the `items` variable contains an array of objects conforming to the `Item` type.
 
-De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
+Similarly, in Express modules, these types are used to ensure consistency. For example, in `src/express/modules/item/itemRepository.ts`:
 
 ```typescript
 async readAll(limit: number, offset: number) {
@@ -44,13 +44,13 @@ async readAll(limit: number, offset: number) {
 }
 ```
 
-Le même type `Item` est utilisé à la fois dans Express et React, garantissant une cohérence parfaite entre le backend et le frontend.
+The same `Item` type is used in both Express and React, ensuring perfect consistency between the backend and frontend.
 
-### Fusion de déclaration pour l'interface Request d'Express
+### Declaration merging for Express Request interface
 
-Les interfaces dans TypeScript sont *ouvertes*. Si une interface est définie avec le nom d'une interface existante, ses propriétés s'ajoutent à l'original. Cette capacité, appelée *declaration merging*, permet d'ajouter des propriétés à une interface existante sans la redéfinir entièrement. StartER exploite cette technique pour enrichir l'interface `Request` d'Express avec des données spécifiques à chaque module.
+Interfaces in TypeScript are *open*. If an interface is defined with the name of an existing interface, its properties are added to the original. This capability, called *declaration merging*, allows properties to be added to an existing interface without redefining it entirely. StartER leverages this technique to enrich Express `Request` interface with module-specific data.
 
-Chaque module Express qui ajoute une propriété à l'objet `Request` le fait via un bloc `declare global`. Par exemple, dans `src/express/modules/item/itemParamConverter.ts` :
+Every Express module that adds a property to the `Request` object does so via a `declare global` block. For example, in `src/express/modules/item/itemParamConverter.ts`:
 
 ```typescript
 declare global {
@@ -62,22 +62,22 @@ declare global {
 }
 ```
 
-Après cette déclaration, TypeScript reconnaît `req.item` comme une propriété valide de type `Item` sur tous les objets `Request` d'Express dans l'application.
+After this declaration, TypeScript recognizes `req.item` as a valid property of type `Item` on all Express `Request` objects in the application.
 
 ```typescript
-req.item = item;  // OK: req.item exists
+req.item = item; // OK: req.item exists
 ```
 
-Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de cascade sur le reste du projet. L'IDE et le compilateur TypeScript reconnaissent les propriétés ajoutées comme légitimes.
+Thus, each module extends `Request` with what it needs, with a cascading effect on the rest of the project. The TypeScript IDE and compiler recognize the added properties as legitimate.
 
-## Bonnes pratiques et cas d'usage
+## Best practices and use cases
 
-1. **Gardez les types communs dans `index.d.ts`** : ce sont ceux partagés entre Express et React. Cela évite la duplication et garantit que le frontend et le backend partagent le même contrat de données.
-2. **Une déclaration = une responsabilité** : chaque module doit étendre `Request` uniquement pour ses besoins. Si un module étend `Request` avec des propriétés qui ne le concernent pas, les types deviennent imprévisibles pour les autres modules.
-3. **Nommez les propriétés de manière cohérente** (par exemple `req.item`, `req.user`...) : des conventions de nommage facilitent la lecture du code et réduisent les erreurs de saisie (autocomplétion fiable).
-4. **Évitez les collisions de noms entre modules** : deux modules utilisant le même nom de propriété sur `Request` produiraient un conflit de types silencieux.
-5. **Documentez pourquoi une propriété est ajoutée** : le `declare global` est invisible dans le fichier qui l'utilise, donc un commentaire expliquant le besoin aide le futur contributeur (souvent vous-même).
+1. **Keep common types in `index.d.ts`**: these are the ones shared between Express and React. This avoids duplication and ensures that both frontend and backend share the same data contract.
+2. **One declaration = one responsibility**: each module must extend `Request` only for its needs. If a module extends `Request` with properties it doesn't own, types become unpredictable for other modules.
+3. **Name properties consistently** (like `req.item`, `req.user`...): naming conventions make code easier to read and reduce typos (reliable autocomplete).
+4. **Avoid name collisions between modules**: two modules using the same property name on `Request` would produce a silent type conflict.
+5. **Document why a property is added**: the `declare global` block is invisible in the file that consumes it, so a comment explaining the need helps the next contributor (often yourself).
 
-## Voir aussi
+## See also
 
-* [[API Express et Validation]]
+* [[Express API and Validation]]
