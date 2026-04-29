@@ -26,7 +26,7 @@ Puis, utilisez-le lors de la soumission dans `action={}` :
 
     if (!parsed.success) {
       // Afficher les erreurs à l'utilisateur
-      console.error(parsed.error.format());
+      alert(z.prettifyError(parsed.error));
       return;
     }
 
