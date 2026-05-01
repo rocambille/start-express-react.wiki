@@ -6,6 +6,12 @@
 
 <a href="./home-fr-FR"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
+**Co-création IA**
+
+&emsp;[[Modèle mental de l'IA|modèle-mental-de-l-IA-fr-FR]]
+
+&emsp;[[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
+
 **Getting started**
 
 &emsp;[[Installation|installation-fr-FR]]
@@ -30,7 +36,7 @@
 
 &emsp;[[Sécurité|sécurité-fr-FR]]
 
-&emsp;[[Tests|tests-fr-FR]]
+&emsp;[[Contrats et Vérification|contrats-et-vérification-fr-FR]]
 
 &emsp;[[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]
 

@@ -6,6 +6,12 @@
 
 <a href="home"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
+**AI Co-creation**
+
+&emsp;[[AI Mental Model]]
+
+&emsp;[[AI Prototyping Workflow]]
+
 **Getting started**
 
 &emsp;[[Installation]]
@@ -30,7 +36,7 @@
 
 &emsp;[[Security]]
 
-&emsp;[[Testing]]
+&emsp;[[Contracts and Verification]]
 
 &emsp;[[Using Zod]]
 

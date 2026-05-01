@@ -16,6 +16,9 @@ Dans notre architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/inde
 npm run database:sync
 ```
 
+> [!TIP]
+> 🤖 **Raccourci IA** : Au lieu d'écrire le SQL à la main, demandez à votre agent IA : "Crée une déclaration `CREATE TABLE` pour une ressource `task` avec `title`, `description` et `user_id`. Ajoute-la à `schema.sql` et lance `npm run database:sync`."
+
 > [!CAUTION]
 > Attention, cette commande réinitialise complètement votre base de données locale. Toutes les données existantes seront effacées et remplacées par celles du `seeder.sql`.
 
@@ -182,7 +185,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 > La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez importer et utiliser vos nouvelles routes dans le fichier `src/express/routes.ts` (ex: `await importAndUse("./modules/post/postRoutes");`).
 
 > [!TIP]
-> C'est notamment dans le fichier `postRepository.ts` généré par cette commande que vous écrirez les requêtes SQL ciblant la nouvelle table créée dans la **Partie 1**.
+> 🤖 **Raccourci IA** : `make:clone` est le meilleur moyen de donner le bon contexte à un agent IA. Prompt : "Clone le module `item` vers `post` via la CLI, puis implémente les requêtes SQL dans `postRepository.ts` pour correspondre au nouveau schéma."
 
 ### Isoler des actions
 
@@ -305,7 +308,8 @@ C'est une manière de faire proposée en exemple : vous êtes libres de l'adapte
 npm run make:clone -- src/react/components/item src/react/components/post Item Post
 ```
 
-Ce script duplique tous les fichiers du module et remplace automatiquement les identifiants `Item` par `Post`. Vous obtenez ainsi un CRUD React complet prêt à personnaliser.
+> [!TIP]
+> 🤖 **Raccourci IA** : Une fois cloné, demandez à votre IA : "Mets à jour les composants React dans `src/react/components/post` pour utiliser l'endpoint `/api/posts` et afficher les nouveaux champs de la base de données."
 
 > [!IMPORTANT]
 > **N'oubliez pas d'enregistrer vos routes !**
@@ -574,9 +578,10 @@ Ce pattern rend le code plus réutilisable : un seul composant gère la saisie e
 
 ## Voir aussi
 
+* [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
 * [[Database|database-fr-FR]]
 * [[Types|types-fr-FR]]
 * [[API Express et Validation|api-express-et-validation-fr-FR]]
 * [[Composants React et Hooks|composants-react-et-hooks-fr-FR]]
 * [[Authentification|authentification-fr-FR]]
-* [[Tests|tests-fr-FR]]
+* [[Contrats et Vérification|contrats-et-vérification-fr-FR]]
