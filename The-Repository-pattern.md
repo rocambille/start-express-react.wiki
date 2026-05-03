@@ -149,3 +149,4 @@ Read queries (`findAll`, `find`) automatically filter out deleted records using 
 
 * [[Database]]
 * [[Creating your first resource]]
+* [[Many-to-Many and Transactions]]

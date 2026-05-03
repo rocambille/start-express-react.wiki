@@ -177,3 +177,4 @@ foreign key(user_id) references user(id) on delete cascade
 
 * [[Le pattern Repository|le-pattern-repository-fr-FR]]
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+* [[Many-to-Many et Transactions|many-to-many-et-transactions-fr-FR]]

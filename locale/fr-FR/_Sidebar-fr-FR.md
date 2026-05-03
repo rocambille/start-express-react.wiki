@@ -56,6 +56,8 @@
 
 &emsp;[[Glossaire technique|glossaire-technique-fr-FR]]
 
-**Sous le capot**
+**Aller plus loin**
 
 &emsp;[[Un serveur unique|un-serveur-unique-fr-FR]]
+
+&emsp;[[Many-to-Many et Transactions|many-to-many-et-transactions-fr-FR]]

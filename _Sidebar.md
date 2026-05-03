@@ -56,6 +56,8 @@
 
 &emsp;[[Technical glossary]]
 
-**Deep Dives**
+**Digging deeper**
 
 &emsp;[[One server]]
+
+&emsp;[[Many-to-Many and Transactions]]

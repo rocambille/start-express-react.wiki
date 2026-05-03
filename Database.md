@@ -177,3 +177,4 @@ foreign key(user_id) references user(id) on delete cascade
 
 * [[The Repository pattern]]
 * [[Creating your first resource]]
+* [[Many-to-Many and Transactions]]
