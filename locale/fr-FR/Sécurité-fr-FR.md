@@ -110,6 +110,17 @@ Cette approche est acceptable tant que :
 * L'API n'est pas exposée à des tiers (pas de cross-site autorisé).
 * `SameSite=strict` élimine la possibilité qu'un site tiers envoie les cookies nécessaires.
 
+#### Tester l'API avec des outils externes
+
+Lors du test des endpoints d'API "mutables" (POST, PUT, PATCH, DELETE) avec des outils comme Postman ou Insomnia, vous rencontrerez une erreur `401` en raison de l'absence du jeton CSRF.
+
+Grâce à l'utilisation par StartER d'un modèle de double soumission sans état, **les tests sont très simples. Il vous suffit de fournir des valeurs identiques dans le cookie et l'en-tête :
+
+1. Ajoutez un **Header** à votre requête : `x-csrf-token: test-token`
+2. Ajoutez un **Header** à votre requête : `Cookie: __Host-x-csrf-token=test-token` (ou configurez-le via le gestionnaire de cookies de votre outil).
+
+Le serveur vérifie la correspondance entre l'en-tête et le cookie. Si vous fournissez exactement la même valeur aux deux endroits, la requête passera la validation CSRF.
+
 ### Protection contre le XSS
 
 L'essentiel des protections XSS repose sur le front :

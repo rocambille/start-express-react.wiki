@@ -111,6 +111,17 @@ This approach is acceptable as long as:
 
 * `SameSite=strict` eliminates the possibility of a third-party site sending the necessary cookies.
 
+#### Testing API with external tools
+
+When testing mutative API endpoints (POST, PUT, PATCH, DELETE) with tools like Postman or Insomnia, you will encounter a `401` error due to the missing CSRF token.
+
+Because StartER uses a stateless Double-Submit pattern, testing is actually very easy. You simply need to provide matching values in the cookie and the header:
+
+1. Add a **Header** to your request: `x-csrf-token: test-token`
+2. Add a **Header** to your request: `Cookie: __Host-x-csrf-token=test-token` (or configure it via your tool's Cookie Manager)
+
+The server checks that the header and the cookie match. As long as you provide the exact same value in both places, the request will pass CSRF validation.
+
 ### XSS protection
 
 The core of XSS protection lies on the front end:
