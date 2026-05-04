@@ -115,7 +115,7 @@ npm run types:check    # Vérifie le typage
 
 ## Bonnes pratiques et cas d'usage
 
-* **Réinitialisation propre** : utilisez `npm run database:sync -- --use-seeder` régulièrement pendant le développement pour repartir d'un état de base de données connu et propre.
+* **Réinitialisation propre** : utilisez `npm run database:sync` régulièrement pendant le développement pour repartir d'un état de base de données connu et propre.
 * **Vérification avant commit** : le hook pre-commit lance `npm run types:check`, `npm run biome:check` et `npx vitest run --exclude tests/install`. Vous pouvez les lancer manuellement avant de commiter vos changements pour vous assurer que le code respecte les standards du projet.
 * **Zéro-Config** : grâce à SQLite, aucun de ces scripts ne nécessite de lancer Docker au préalable, ce qui rend le cycle de développement beaucoup plus rapide.
 

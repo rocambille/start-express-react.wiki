@@ -115,7 +115,7 @@ npm run types:check    # Checks typing
 
 ## Best practices and use cases
 
-* **Clean reset**: use `npm run database:sync -- --use-seeder` regularly during development to restart from a known and clean database state.
+* **Clean reset**: use `npm run database:sync` regularly during development to restart from a known and clean database state.
 * **Pre-commit check**: the pre-commit hook runs `npm run types:check`, `npm run biome:check` and `npx vitest run --exclude tests/install`. You can run them manually before committing your changes to ensure the code meets project standards.
 * **Zero-Config**: thanks to SQLite, none of these scripts require launching Docker beforehand, making the development cycle much faster.
 
