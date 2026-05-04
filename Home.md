@@ -12,9 +12,9 @@ StartER is an open-source Express + React framework designed for the era of agen
 
 **What you'll find in this wiki:**
 
-- **AI Co-creation** — understand the [[AI Mental Model]] and the [[AI Prototyping Workflow]]
-- **Getting started** — install the project, run your first exercises, create your first resource
+- **AI Co-creation** — understand the [[AI mental model]] and the [[AI prototyping workflow]]
+- **Getting started** — install the project, run your first exercises, create your first resource, create your first tests
 - **Explanations** — understand the directory structure, the request lifecycle, and the Repository pattern
-- **How-To Guides** — authentication, authorization, security, contracts and verification, deployment
+- **How-to guides** — authentication, authorization, security, contracts and verification, deployment
 - **Reference** — API, components, types, CLI scripts, and a technical glossary
-- **Deep Dives** — go further on specific architectural choices
+- **Digging deeper** — go further on specific architectural choices

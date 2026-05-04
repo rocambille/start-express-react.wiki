@@ -12,13 +12,15 @@
 
 &emsp;[[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
 
-**Getting started**
+**Bien démarrer**
 
 &emsp;[[Installation|installation-fr-FR]]
 
 &emsp;[[Premiers exercices|premiers-exercices-fr-FR]]
 
 &emsp;[[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+
+&emsp;[[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]
 
 **Explications**
 
@@ -36,7 +38,7 @@
 
 &emsp;[[Sécurité|sécurité-fr-FR]]
 
-&emsp;[[Contrats et Vérification|contrats-et-vérification-fr-FR]]
+&emsp;[[Contrats et vérification|contrats-et-vérification-fr-FR]]
 
 &emsp;[[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]
 
@@ -46,9 +48,9 @@
 
 &emsp;[[Database|database-fr-FR]]
 
-&emsp;[[API Express et Validation|api-express-et-validation-fr-FR]]
+&emsp;[[API Express et validation|api-express-et-validation-fr-FR]]
 
-&emsp;[[Composants React et Hooks|composants-react-et-hooks-fr-FR]]
+&emsp;[[Composants et hooks React|composants-et-hooks-react-fr-FR]]
 
 &emsp;[[Types|types-fr-FR]]
 
@@ -60,4 +62,4 @@
 
 &emsp;[[Un serveur unique|un-serveur-unique-fr-FR]]
 
-&emsp;[[Many-to-Many et Transactions|many-to-many-et-transactions-fr-FR]]
+&emsp;[[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]

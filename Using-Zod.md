@@ -126,5 +126,5 @@ router.post("/api/items", validateItem.validate, itemActions.add);
 
 ## See also
 
-* [[Express API and Validation]]
-* [[React Components and Hooks]]
+* [[Express API and validation]]
+* [[React components and hooks]]

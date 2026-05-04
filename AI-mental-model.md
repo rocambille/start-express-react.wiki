@@ -11,10 +11,10 @@ Most Node.js frameworks are heavily asynchronous. While powerful, `async`/`await
 * **StartER choice**: use SQLite's synchronous API.
 * **AI benefit**: the code is linear and easier for an LLM to parse and generate without structural errors.
 
-### Explicit casting vs. Type assertions
+### Explicit casting vs. type assertions
 AI often generates "silent bugs" by assuming data structures that aren't there.
 * **StartER choice**: explicitly reconstruct objects from the database (e.g., `Number(row.id)`).
-* **AI benefit**: these explicit lines act as **runtime guardrails**. If an AI generates a new field, it is forced to define its type conversion, preventing silent failures.
+* **AI benefit**: these explicit lines act as runtime guardrails. If an AI generates a new field, it is forced to define its type conversion, preventing silent failures.
 
 ### Flat module structure
 Deeply nested inheritance or complex service layers confuse AI agents, requiring them to "jump" between too many files.
@@ -29,5 +29,5 @@ In StartER, simplicity isn't just for beginners: it's a **security feature** for
 * **Smaller context footprint**: you can fit more of your actual logic into the AI's memory because the framework "boilerplate" is minimal.
 
 ## See also
-* [[AI Prototyping Workflow]]
+* [[AI prototyping workflow]]
 * [[Installation]]

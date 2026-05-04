@@ -15,19 +15,19 @@ Whenever a term seems obscure during a tutorial, feel free to come back and chec
 
 | Term | Definition | Introduced in |
 |------|------------|---------------|
-| **Suspense** | A modern React pattern allowing components to indicate a waiting state. | [[React Components and Hooks]] |
-| **use() / cache()** | Primitives for reading promises in components while preventing duplicate API calls. | [[React Components and Hooks]] |
-| **useMutate** | The standard hook to coordinate a mutation (POST/PUT/DELETE) with a UI update. | [[React Components and Hooks]] |
-| **RefreshContext** | A global reactive mechanism triggering page data refresh. | [[React Components and Hooks]] |
+| **Suspense** | A modern React pattern allowing components to indicate a waiting state. | [[React components and hooks]] |
+| **use() / cache()** | Primitives for reading promises in components while preventing duplicate API calls. | [[React components and hooks]] |
+| **useMutate** | The standard hook to coordinate a mutation (POST/PUT/DELETE) with a UI update. | [[React components and hooks]] |
+| **RefreshContext** | A global reactive mechanism triggering page data refresh. | [[React components and hooks]] |
 
 ## Express
 
 | Term | Definition | Introduced in |
 |------|------------|---------------|
-| **Middleware** | An intermediate function processing the request before the action (Parsing). | [[Express API and Validation]] |
-| **Validator (Zod)** | A middleware using Zod to sanitize and type incoming data. | [[Express API and Validation]] |
-| **Param Converter** | A factory automatically injecting a database entity into `req`. | [[Express API and Validation]] |
-| **Action** | A terminal function processing a request and producing a response. | [[Express API and Validation]] |
+| **Middleware** | An intermediate function processing the request before the action (Parsing). | [[Express API and validation]] |
+| **Validator (Zod)** | A middleware using Zod to sanitize and type incoming data. | [[Express API and validation]] |
+| **Param Converter** | A factory automatically injecting a database entity into `req`. | [[Express API and validation]] |
+| **Action** | A terminal function processing a request and producing a response. | [[Express API and validation]] |
 
 ## Data & Persistence
 
@@ -49,4 +49,4 @@ Whenever a term seems obscure during a tutorial, feel free to come back and chec
 
 | Term | Definition | Introduced in |
 |------|------------|---------------|
-| **Contract-Driven Testing** | A testing method declaratively listing expected API cases and responses. | [[Testing]] |
+| **Contract-driven testing** | A testing method declaratively listing expected API cases and responses. | [[Testing]] |

@@ -142,11 +142,11 @@ Read queries (`findAll`, `find`) automatically filter out deleted records using 
 ## Best practices and use cases
 
 * **Favor explicit runtime casting**: avoid blind TypeScript assertions (`as Type`). Reconstruct your objects with `Number()`, `String()`, etc., to guarantee data security and integrity at runtime.
-* **Default Pagination**: remember to limit SQL queries to avoid overloading the application on large tables.
-* **Favor Soft Delete**: keeping history with `deleted_at` secures data and simplifies restoration in case of mistakes.
+* **Default pagination**: remember to limit SQL queries to avoid overloading the application on large tables.
+* **Favor soft delete**: keeping history with `deleted_at` secures data and simplifies restoration in case of mistakes.
 
 ## See also
 
 * [[Database]]
 * [[Creating your first resource]]
-* [[Many-to-Many and Transactions]]
+* [[Many-to-many and transactions]]

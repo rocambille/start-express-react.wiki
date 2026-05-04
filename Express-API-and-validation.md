@@ -60,8 +60,8 @@ export default createValidator(itemDTOSchema, (req) => ({
 #### Why use this factory?
 * **Sanitization**: `req.body` is replaced by the result of `schema.parse()`. Only fields defined in the schema are kept.
 * **Formatting**: Zod can transform types (e.g., string to number).
-* **Fail Fast**: If data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
-* **Trusted Data**: The optional second argument allows "merging" client data with server data (like `req.me.id`).
+* **Fail fast**: if data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
+* **Trusted data**: the optional second argument allows "merging" client data with server data (like `req.me.id`).
 
 ## Usage in routes
 
@@ -97,5 +97,5 @@ const edit: RequestHandler = (req, res) => {
 ## See also
 
 * [[Creating your first resource]]
-* [[React Components and Hooks]]
+* [[React components and hooks]]
 * [[Testing]]

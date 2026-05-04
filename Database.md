@@ -38,7 +38,7 @@ export default database;
 
 By default, data is stored in `src/database/data/database.sqlite`. This folder is ignored by Git (`.gitignore`) to avoid publishing your development data.
 
-### The Synchronous SQLite API
+### The synchronous SQLite API
 
 The `node:sqlite` module offers a **synchronous** API. Since SQLite reads and writes directly to a local file on your machine, there is no network latency. Node.js therefore does not need to handle these queries asynchronously with `async`/`await`.
 
@@ -177,4 +177,4 @@ foreign key(user_id) references user(id) on delete cascade
 
 * [[The Repository pattern]]
 * [[Creating your first resource]]
-* [[Many-to-Many and Transactions]]
+* [[Many-to-many and transactions]]

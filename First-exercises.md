@@ -10,11 +10,11 @@ They'll allow you to verify that your environment is functional and experiment w
 
 Let's start with a minimalist endpoint that returns "hello, world!". This exercise validates your setup and introduces the basics of routing with Express.
 
-**Step 1: Create a new module**
+**Step 1: create a new module**
 
 Create a `hello` folder in `src/express/modules`.
 
-**Step 2: Create a routes file**
+**Step 2: create a routes file**
 
 Create a `helloRoutes.ts` file in the `src/express/modules/hello` folder with the following contents:
 
@@ -38,7 +38,7 @@ router.get("/api/hello", sayHello);
 export default router;
 ```
 
-**Step 3: Integrate the module into the main routes**
+**Step 3: integrate the module into the main routes**
 
 Modify the `src/express/routes.ts` file to integrate your new module at the end of the file:
 
@@ -54,7 +54,7 @@ await importAndUse("./modules/hello/helloRoutes");
 export default router;
 ```
 
-**Step 4: Test the endpoint**
+**Step 4: test the endpoint**
 
 Restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response with the message "hello, world!".
 
@@ -64,7 +64,7 @@ Restart your server if necessary and visit http://localhost:5173/api/hello in yo
 
 Now let's move on to the client side: we'll create a page and connect it to React Router's routing system.
 
-**Step 1: Create a page component**
+**Step 1: create a page component**
 
 Create an `About.tsx` file in the `src/react/components` folder:
 
@@ -81,7 +81,7 @@ function About() {
 export default About;
 ```
 
-**Step 2: Add the route to the `routes.tsx` file**
+**Step 2: add the route to the `routes.tsx` file**
 
 Modify the `src/react/routes.tsx` file to integrate your new page:
 
@@ -114,11 +114,11 @@ const routes: RouteObject[] = [
 export default routes;
 ```
 
-**Step 3: Update the navigation**
+**Step 3: update the navigation**
 
 Modify the `NavBar` component to include a link to your new page. Open the `src/react/components/NavBar.tsx` file and add a new element to the navigation.
 
-**Step 4: Test the Page**
+**Step 4: test the Page**
 
 Visit http://localhost:5173/about in your browser. You should see your new page.
 
@@ -128,7 +128,7 @@ Visit http://localhost:5173/about in your browser. You should see your new page.
 
 In this last exercise, we will connect the frontend and the backend: the React page will display the message returned by your Express API.
 
-**Step 1: Add the fetch functionality to `About.tsx`**
+**Step 1: add the fetch functionality to `About.tsx`**
 
 Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 
@@ -152,7 +152,7 @@ function About() {
 export default About;
 ```
 
-**Step 2: Test the integration**
+**Step 2: test the integration**
 
 Reload the http://localhost:5173/about page. You should now see the "hello, world!" message retrieved from your API.
 
@@ -173,5 +173,5 @@ You have completed the introductory exercises for StartER! You know how to:
 
 ## See also
 
-* [[Directory Structure]]
+* [[Directory structure]]
 * [[Creating your first resource]]

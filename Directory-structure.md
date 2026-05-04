@@ -189,11 +189,11 @@ Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.c
 
 Refer to the [Pico CSS documentation](https://picocss.com/docs/css-variables) for a list of available variables.
 
-#### The `server.ts` File
+#### The `server.ts` file
 
 The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[one server|one-server-en-us]].
 
-### The `src` Directory
+### The `src` directory
 
 Most of your StartER application is hosted in the `src` directory. By default, the `src` directory contains the following directories:
 

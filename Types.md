@@ -80,4 +80,4 @@ Thus, each module extends `Request` with what it needs, with a cascading effect 
 
 ## See also
 
-* [[Express API and Validation]]
+* [[Express API and validation]]

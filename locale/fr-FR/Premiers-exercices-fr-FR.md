@@ -163,9 +163,9 @@ Vous venez de réaliser une boucle complète entre le client React et le serveur
 
 Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
-1. Créer un endpoint API avec Express
-2. Créer une page React et la relier au routeur
-3. Connecter le frontend au backend pour afficher des données dynamiques
+1. créer un endpoint API avec Express
+2. créer une page React et la relier au routeur
+3. connecter le frontend au backend pour afficher des données dynamiques
 
 ## Bonnes pratiques et cas d'usage
 

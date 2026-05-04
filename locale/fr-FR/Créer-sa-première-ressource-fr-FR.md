@@ -17,7 +17,7 @@ npm run database:sync
 ```
 
 > [!TIP]
-> 🤖 **Raccourci IA** : Au lieu d'écrire le SQL à la main, demandez à votre agent IA : "Crée une déclaration `CREATE TABLE` pour une ressource `task` avec `title`, `description` et `user_id`. Ajoute-la à `schema.sql` et lance `npm run database:sync`."
+> 🤖 **Raccourci IA** : au lieu d'écrire le SQL à la main, demandez à votre agent IA : "Crée une déclaration `CREATE TABLE` pour une ressource `task` avec `title`, `description` et `user_id`. Ajoute-la à `schema.sql` et lance `npm run database:sync`."
 
 > [!CAUTION]
 > Attention, cette commande réinitialise complètement votre base de données locale. Toutes les données existantes seront effacées et remplacées par celles du `seeder.sql`.
@@ -237,7 +237,7 @@ const browse: RequestHandler = (req, res) => {
 export default { browse };
 ```
 
-> 👉 Pour accéder et manipuler les données dans vos actions, consultez : [[Le pattern Repository|le-pattern-repository-fr-FR]] et [[API Express et Validation|api-express-et-validation-fr-FR]].
+> 👉 Pour accéder et manipuler les données dans vos actions, consultez : [[Le pattern Repository|le-pattern-repository-fr-FR]] et [[API Express et validation|api-express-et-validation-fr-FR]].
 
 ## Partie 3 : le frontend avec React
 
@@ -309,7 +309,7 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 > [!TIP]
-> 🤖 **Raccourci IA** : Une fois cloné, demandez à votre IA : "Mets à jour les composants React dans `src/react/components/post` pour utiliser l'endpoint `/api/posts` et afficher les nouveaux champs de la base de données."
+> 🤖 **Raccourci IA** : une fois cloné, demandez à votre IA : "Mets à jour les composants React dans `src/react/components/post` pour utiliser l'endpoint `/api/posts` et afficher les nouveaux champs de la base de données."
 
 > [!IMPORTANT]
 > **N'oubliez pas d'enregistrer vos routes !**
@@ -319,9 +319,9 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 
 Objectifs :
 
-* Afficher la liste des items.
-* Fournir un lien d'accès vers la page *Show* de chaque item.
-* Fournir un lien d'accès vers la page *Create*.
+* afficher la liste des items.
+* fournir un lien d'accès vers la page *Show* de chaque item.
+* fournir un lien d'accès vers la page *Create*.
 
 ```tsx
 import { use } from "react";
@@ -354,9 +354,9 @@ export default ItemList;
 
 Objectifs :
 
-* Afficher les détails de l'item courant (le titre).
-* Fournir un lien d'accès vers la page *Edit* pour l'item.
-* Afficher le formulaire de suppression.
+* afficher les détails de l'item courant (le titre).
+* fournir un lien d'accès vers la page *Edit* pour l'item.
+* afficher le formulaire de suppression.
 
 ```tsx
 import { use } from "react";
@@ -393,8 +393,8 @@ export default ItemShow;
 
 Objectifs :
 
-* Afficher le formulaire de suppression.
-* Déclencher l'action de suppression à la soumission.
+* afficher le formulaire de suppression.
+* déclencher l'action de suppression à la soumission.
 
 ```tsx
 import { useNavigate, useParams } from "react-router";
@@ -432,8 +432,8 @@ export default ItemDeleteForm;
 
 Objectifs pour la page *Create* :
 
-* Afficher le formulaire.
-* Créer un nouvel item "vide".
+* afficher le formulaire.
+* créer un nouvel item "vide".
 
 ```tsx
 import { useNavigate } from "react-router";
@@ -471,8 +471,8 @@ export default ItemCreate;
 
 Objectifs pour la page *Edit* :
 
-* Afficher le formulaire.
-* Passer l'item existant fourni par l'API (`cache("/api/items/:id")`).
+* afficher le formulaire.
+* passer l'item existant fourni par l'API (`cache("/api/items/:id")`).
 
 ```tsx
 import { use } from "react";
@@ -581,7 +581,7 @@ Ce pattern rend le code plus réutilisable : un seul composant gère la saisie e
 * [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
 * [[Database|database-fr-FR]]
 * [[Types|types-fr-FR]]
-* [[API Express et Validation|api-express-et-validation-fr-FR]]
-* [[Composants React et Hooks|composants-react-et-hooks-fr-FR]]
+* [[API Express et validation|api-express-et-validation-fr-FR]]
+* [[Composants et hooks React|composants-et-hooks-react-fr-FR]]
 * [[Authentification|authentification-fr-FR]]
-* [[Contrats et Vérification|contrats-et-vérification-fr-FR]]
+* [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]

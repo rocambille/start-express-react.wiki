@@ -93,7 +93,7 @@ services:
 
 This way, even if you recreate the container, the SQLite file will remain intact on your host machine.
 
-### Environment Variables
+### Environment variables
 
 The variables required for StartER to function are defined in the `.env` file. Unlike traditional relational database systems (MySQL, Postgres...), there are no network connection variables to configure for SQLite.
 

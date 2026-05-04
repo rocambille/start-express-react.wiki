@@ -172,7 +172,7 @@ Key points:
 * The server does not store session state,
 * Revocation occurs via expiration or an explicit request to the server to delete the cookie (logout).
 
-### Best practices and Use cases
+### Best practices and use cases
 
 ### No cross-site cookies
 

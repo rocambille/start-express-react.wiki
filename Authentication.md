@@ -104,11 +104,11 @@ This secures the application: if a user is deleted from the database, their JWT 
 
 Logic is centralized in `src/react/components/auth/AuthContext.tsx`.
 
-#### Login Flow
+#### Login flow
 1. `MagicLinkForm`: Email entry and call to `/api/auth/magic-link`.
 2. `VerifyPage`: `/verify` route that retrieves the token from the URL and sends it to `/api/auth/verify`.
 
-#### Session Persistence
+#### Session persistence
 When the application loads, the React router (via the root route `loader` function) calls `/api/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `AuthProvider` component.
 
 ```typescript
@@ -136,7 +136,7 @@ export const routes = [
 1. **Single-use tokens**: once verified, the Magic Link token is marked as "consumed" in the database.
 2. **Token hashing**: opaque tokens are never stored in plain text (SHA-256).
 3. **HTTP-only cookies**: the session JWT is invisible to JavaScript, protecting against session theft via XSS.
-4. **Trusted Identity (`req.me`)**: using the `req.me` object in your controllers ensures you are handling an existing and up-to-date user.
+4. **Trusted identity (`req.me`)**: using the `req.me` object in your controllers ensures you are handling an existing and up-to-date user.
 
 ## See also
 

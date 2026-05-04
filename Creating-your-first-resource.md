@@ -17,7 +17,7 @@ npm run database:sync
 ```
 
 > [!TIP]
-> 🤖 **AI Shortcut**: Instead of writing SQL by hand, ask your AI agent: "Create a `CREATE TABLE` statement for a `task` resource with `title`, `description`, and `user_id`. Add it to `schema.sql` and run `npm run database:sync`."
+> 🤖 **AI shortcut**: instead of writing SQL by hand, ask your AI agent: "Create a `CREATE TABLE` statement for a `task` resource with `title`, `description`, and `user_id`. Add it to `schema.sql` and run `npm run database:sync`."
 
 > [!CAUTION]
 > Attention, this command completely resets your local database. All existing data will be erased and replaced by the data from `seeder.sql`.
@@ -185,7 +185,7 @@ This script duplicates all module files and automatically replaces `Item` identi
 > The command created the files, but your application doesn't know them yet. You must import and use your new routes in the `src/express/routes.ts` file (e.g., `await importAndUse("./modules/post/postRoutes");`).
 
 > [!TIP]
-> 🤖 **AI Shortcut**: `make:clone` is the best way to give an AI agent the correct context. Prompt: "Clone the `item` module into `post` using the CLI, then implement the SQL queries in `postRepository.ts` to match the new schema."
+> 🤖 **AI shortcut**: `make:clone` is the best way to give an AI agent the correct context. Prompt: "Clone the `item` module into `post` using the CLI, then implement the SQL queries in `postRepository.ts` to match the new schema."
 
 ### Isolating actions
 
@@ -237,7 +237,7 @@ const browse: RequestHandler = (req, res) => {
 export default { browse };
 ```
 
-> 👉 To access and manipulate data in your actions, check out: [[The Repository pattern]] and [[Express API and Validation]].
+> 👉 To access and manipulate data in your actions, check out: [[The Repository pattern]] and [[Express API and validation]].
 
 ## Part 3: the frontend with React
 
@@ -309,7 +309,7 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 > [!TIP]
-> 🤖 **AI Shortcut**: Once cloned, ask your AI: "Update the React components in `src/react/components/post` to use the `/api/posts` endpoint and display the new fields from the database."
+> 🤖 **AI shortcut**: once cloned, ask your AI: "Update the React components in `src/react/components/post` to use the `/api/posts` endpoint and display the new fields from the database."
 
 > [!IMPORTANT]
 > **Don't forget to register your routes!**
@@ -578,10 +578,10 @@ This pattern makes the code more reusable: a single component handles input and 
 
 ## See also
 
-* [[AI Prototyping Workflow]]
+* [[AI prototyping workflow]]
 * [[Database]]
 * [[Types]]
-* [[Express API and Validation]]
-* [[React Components and Hooks]]
+* [[Express API and validation]]
+* [[React components and hooks]]
 * [[Authentication]]
-* [[Contracts and Verification]]
+* [[Creating your first tests]]

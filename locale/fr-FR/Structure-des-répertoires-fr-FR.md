@@ -202,9 +202,9 @@ La majeure partie de votre application StartER est hébergée dans le répertoir
 * `types`.
 
 Les répertoires `express` et `react` sont le cœur de votre application StartER. Ils sont organisés de manière similaire :
-* Un dossier **`helpers`** contient les outils d'infrastructure (cache, mutations, validation, convertisseurs).
-* Un dossier **`modules`** (Express) ou **`components`** (React) contient votre logique métier et votre UI.
-* Un fichier **`routes`** centralise l'enregistrement de tous les endpoints ou pages de l'application.
+* un dossier **`helpers`** contient les outils d'infrastructure (cache, mutations, validation, convertisseurs).
+* un dossier **`modules`** (Express) ou **`components`** (React) contient votre logique métier et votre UI.
+* un fichier **`routes`** centralise l'enregistrement de tous les endpoints ou pages de l'application.
 
 Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`), la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html), et surtout le sous-répertoire `data/` qui va héberger le fichier de base de données local `database.sqlite` généré à la volée.
 

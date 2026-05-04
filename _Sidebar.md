@@ -8,9 +8,9 @@
 
 **AI Co-creation**
 
-&emsp;[[AI Mental Model]]
+&emsp;[[AI mental model]]
 
-&emsp;[[AI Prototyping Workflow]]
+&emsp;[[AI prototyping workflow]]
 
 **Getting started**
 
@@ -19,6 +19,8 @@
 &emsp;[[First exercises]]
 
 &emsp;[[Creating your first resource]]
+
+&emsp;[[Creating your first tests]]
 
 **Explanations**
 
@@ -36,7 +38,7 @@
 
 &emsp;[[Security]]
 
-&emsp;[[Contracts and Verification]]
+&emsp;[[Contracts and verification]]
 
 &emsp;[[Using Zod]]
 
@@ -46,9 +48,9 @@
 
 &emsp;[[Database]]
 
-&emsp;[[Express API and Validation]]
+&emsp;[[Express API and validation]]
 
-&emsp;[[React Components and Hooks]]
+&emsp;[[React components and hooks]]
 
 &emsp;[[Types]]
 
@@ -60,4 +62,4 @@
 
 &emsp;[[One server]]
 
-&emsp;[[Many-to-Many and Transactions]]
+&emsp;[[Many-to-many and transactions]]

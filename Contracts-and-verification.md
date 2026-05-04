@@ -10,7 +10,7 @@ In StartER, tests are not just for catching bugs; they serve as **AI guardrails*
 > npm run test
 > ```
 
-## API integration: Contracts as AI instruction sets
+## API integration: contracts as AI instruction sets
 
 Instead of writing imperative test files, StartER uses a **contract-based** approach.
 
@@ -42,24 +42,24 @@ const contracts = {
 ```
 
 ### Why this is AI-native:
-* **Context-rich**: An AI agent reading this file knows all handled error cases (401, 404, 400) at a glance.
-* **Self-correction**: If the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
-* **Consistency**: The test runner (`tests/api/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
+* **Context-rich**: an AI agent reading this file knows all handled error cases (401, 404, 400) at a glance.
+* **Self-correction**: if the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
+* **Consistency**: the test runner (`tests/api/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
 
 ## Isolation and performance (SQLite)
 
 A major strength of StartER lies in using **in-memory SQLite** for verification:
 
-* **Perfect isolation**: Each API test starts with a fresh, independent database in memory (`:memory:`). One test can never corrupt another.
-* **Schema compliance**: The schema (`schema.sql`) is applied before each scenario. You are always testing against the real structure.
-* **Speed**: Near-instant execution because no disk access is required.
+* **Perfect isolation**: each API test starts with a fresh, independent database in memory (`:memory:`). One test can never corrupt another.
+* **Schema compliance**: the schema (`schema.sql`) is applied before each scenario. You are always testing against the real structure.
+* **Speed**: near-instant execution because no disk access is required.
 
 ## React tests
 
 React tests are located in `tests/react/` and focus on user behavior.
 
-* **React Testing Library**: Interact with the DOM semantically (`getByRole`, `userEvent.click`).
-* **Data Mocks**: The cache system is simulated using contract data, allowing the UI to be tested in isolation from the network.
+* **React Testing Library**: interact with the DOM semantically (`getByRole`, `userEvent.click`).
+* **Data mocks**: the cache system is simulated using contract data, allowing the UI to be tested in isolation from the network.
 
 Example component test:
 ```tsx
@@ -80,10 +80,11 @@ it("should display an item", async () => {
 
 ## Best practices for AI verification
 
-* **Contract first**: Always update `contracts.ts` *before* asking the AI to implement the logic.
-* **Realistic data**: Use data close to reality in your mocks so the AI has good examples of what the data looks like.
-* **Snake Case**: Name your scenarios in snake_case (e.g., `bad_request`, `unauthorized`) for consistency.
+* **Contract first**: always update `contracts.ts` *before* asking the AI to implement the logic.
+* **Realistic data**: use data close to reality in your mocks so the AI has good examples of what the data looks like.
+* **Snake case**: name your scenarios in snake_case (e.g., `bad_request`, `unauthorized`) for consistency.
 
 ## See also
-* [[AI Prototyping Workflow]]
+* [[AI prototyping workflow]]
 * [[Creating your first resource]]
+* [[Creating your first tests]]

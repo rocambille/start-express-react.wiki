@@ -149,4 +149,4 @@ Les requêtes de lecture (`findAll`, `find`) filtrent automatiquement les enregi
 
 * [[Database|database-fr-FR]]
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
-* [[Many-to-Many et Transactions|many-to-many-et-transactions-fr-FR]]
+* [[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]

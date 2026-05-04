@@ -47,8 +47,8 @@ Voici comment utiliser l'instance `database` :
 1. **Préparer la requête** avec `database.prepare()` et des marqueurs `?` pour se protéger des injections SQL.
 2. **Exécuter la requête** avec :
    * `.run(...)` pour `insert`, `update`, `delete`. Cette méthode retourne un objet contenant le nombre de lignes modifiées (`changes`) et l'ID inséré (`lastInsertRowid`).
-   * `.get(...)` pour récupérer **une seule ligne** (ex: `select ... limit 1`).
-   * `.all(...)` pour récupérer **plusieurs lignes** (ex: `select`).
+   * `.get(...)` pour récupérer **une seule ligne** (ex : `select ... limit 1`).
+   * `.all(...)` pour récupérer **plusieurs lignes** (ex : `select`).
 
 **Exemples :**
 
@@ -177,4 +177,4 @@ foreign key(user_id) references user(id) on delete cascade
 
 * [[Le pattern Repository|le-pattern-repository-fr-FR]]
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
-* [[Many-to-Many et Transactions|many-to-many-et-transactions-fr-FR]]
+* [[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]

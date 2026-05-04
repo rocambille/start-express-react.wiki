@@ -1,8 +1,8 @@
-**Summary**: Discover how to handle complex database relationships (Many-to-Many) and ensure data integrity using SQL Transactions, without relying on an ORM.
+**Summary**: Discover how to handle complex database relationships (many-to-many) and ensure data integrity using SQL Transactions, without relying on an ORM.
 
-## Many-to-Many relationships
+## Many-to-many relationships
 
-In StartER, the default `item` resource is simple: one user owns many items (a 1-to-N relationship). But real-world applications often require **Many-to-Many (M:N)** relationships.
+In StartER, the default `item` resource is simple: one user owns many items (a 1-to-N relationship). But real-world applications often require **many-to-many (M:N)** relationships.
 
 Imagine we want to introduce a `group` resource. 
 - A `user` can belong to many `group`.
@@ -10,10 +10,10 @@ Imagine we want to introduce a `group` resource.
 
 ### The join table
 
-Relational databases cannot store M:N relationships directly. Instead, you must use a third table called a **Join Table** (or junction table) that sits between the two entities. 
+Relational databases cannot store M:N relationships directly. Instead, you must use a third table called a **join table** (or junction table) that sits between the two entities. 
 
 > [!TIP]
-> **Naming Convention:** it is a strong industry best practice to name join tables by combining the two singular entity names in **alphabetical order**. Because 'g' comes before 'u', the table should be named `group_user` (not `user_group`).
+> **Naming convention:** it is a strong industry best practice to name join tables by combining the two singular entity names in **alphabetical order**. Because 'g' comes before 'u', the table should be named `group_user` (not `user_group`).
 
 Our schema would look like this:
 
@@ -57,7 +57,7 @@ We need both queries to succeed completely, or fail completely. This is what **A
 
 ## SQL transactions
 
-A **Transaction** groups multiple SQL statements into a single, all-or-nothing operation. 
+A **transaction** groups multiple SQL statements into a single, all-or-nothing operation. 
 
 Because StartER uses raw SQL (Zero-Magic) via `node:sqlite`, implementing a transaction is incredibly straightforward. You wrap your queries between `BEGIN` and `COMMIT`. If anything goes wrong, you catch the error and execute `ROLLBACK` to undo everything.
 
@@ -97,16 +97,16 @@ create(name: string, creatorUserId: string) {
 > [!IMPORTANT]  
 > Always put your `ROLLBACK` inside a `catch` block and re-throw the error. If you forget to `ROLLBACK`, the database connection might remain locked in the transaction state, causing your application to freeze on subsequent queries.
 
-## Reading Many-to-Many data (JOINs)
+## Reading many-to-many data (JOINs)
 
-Creating records safely is only half the battle. Reading Many-to-Many data back out using raw SQL is where developers usually miss the magic of ORMs.
+Creating records safely is only half the battle. Reading many-to-many data back out using raw SQL is where developers usually miss the magic of ORMs.
 
 When you want to fetch a group and its users, you have two primary ways to do it in "Zero-Magic" SQL.
 
 > [!NOTE]
 > For the sake of simplicity, the following examples rely on TypeScript's type inference for the return type. In a real application, you should explicitly define the return types (e.g., `GroupWithUsers`) in your `types.ts` file to ensure strict end-to-end type safety!
 
-### Approach 1: The two-query method (Recommended)
+### Approach 1: the two-query method (recommended)
 
 The cleanest and most readable way to structure this in your Repository is to just run two separate queries and combine the results in JavaScript. 
 
@@ -133,7 +133,7 @@ getGroupWithUsers(groupId: number) {
 ```
 **Why this is best:** It's incredibly easy to read. You don't get duplicate rows, and the `users` array is naturally formatted as a list of user objects.
 
-### Approach 2: Single-query JSON aggregation (Advanced)
+### Approach 2: single-query JSON aggregation (advanced)
 
 If you *must* do it in a single trip to the database, modern SQLite has powerful built-in JSON functions (like `json_group_array`) that allow you to aggregate joined rows into a JSON array directly inside SQL.
 
@@ -164,4 +164,4 @@ getGroupWithUsers(groupId: number) {
 **Why this is trickier:** If the group has *zero* users, SQLite's `LEFT JOIN` might result in `[{"id": null, "email": null}]`, which requires extra cleanup logic in JavaScript. This is why Approach 1 is usually the preferred "Zero-Magic" pattern!
 
 ## Summary
-By using `BEGIN`, `COMMIT`, and `ROLLBACK`, you ensure that complex, multi-table operations maintain perfect data integrity. You now have the tools to build Teams, Roles, Collaborative Projects, or any other Many-to-Many feature!
+By using `BEGIN`, `COMMIT`, and `ROLLBACK`, you ensure that complex, multi-table operations maintain perfect data integrity. You now have the tools to build teams, roles, collaborative projects, or any other many-to-many feature!

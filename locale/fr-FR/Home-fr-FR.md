@@ -13,8 +13,8 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 **Ce que vous trouverez dans ce wiki :**
 
 - **Co-création IA** — comprendre le [[Modèle mental de l'IA|modèle-mental-de-l-IA-fr-FR]] et le [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
-- **Getting started** — installer le projet, faire vos premiers exercices, créer votre première ressource
+- **Bien démarrer** — installer le projet, faire vos premiers exercices, créer votre première ressource et vos premiers tests
 - **Explications** — comprendre la structure des dossiers, le cycle de vie d'une requête et le pattern Repository
 - **Guides** — authentification, autorisation, sécurité, contrats et vérification, déploiement
 - **Référence** — API, composants, types, scripts CLI et glossaire technique
-- **Sous le capot** — aller plus loin sur certains choix d'architecture
+- **Aller plus loin** — aller plus loin sur certains choix d'architecture

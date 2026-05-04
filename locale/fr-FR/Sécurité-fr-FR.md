@@ -116,8 +116,8 @@ Lors du test des endpoints d'API "mutables" (POST, PUT, PATCH, DELETE) avec des 
 
 Grâce à l'utilisation par StartER d'un modèle de double soumission sans état, **les tests sont très simples. Il vous suffit de fournir des valeurs identiques dans le cookie et l'en-tête :
 
-1. Ajoutez un **Header** à votre requête : `x-csrf-token: test-token`
-2. Ajoutez un **Header** à votre requête : `Cookie: __Host-x-csrf-token=test-token` (ou configurez-le via le gestionnaire de cookies de votre outil).
+1. ajoutez un **Header** à votre requête : `x-csrf-token: test-token`
+2. ajoutez un **Header** à votre requête : `Cookie: __Host-x-csrf-token=test-token` (ou configurez-le via le gestionnaire de cookies de votre outil).
 
 Le serveur vérifie la correspondance entre l'en-tête et le cookie. Si vous fournissez exactement la même valeur aux deux endroits, la requête passera la validation CSRF.
 

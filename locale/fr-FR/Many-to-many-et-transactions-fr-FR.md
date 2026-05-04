@@ -1,8 +1,8 @@
-**Résumé** : Découvrez comment gérer des relations de base de données complexes (Many-to-Many) et garantir l'intégrité des données à l'aide de transactions SQL, sans vous appuyer sur un ORM.
+**Résumé** : Découvrez comment gérer des relations de base de données complexes (many-to-many) et garantir l'intégrité des données à l'aide de transactions SQL, sans vous appuyer sur un ORM.
 
-## Les relations Many-to-Many
+## Les relations many-to-many
 
-Dans StartER, la ressource par défaut `item` est simple : un utilisateur possède plusieurs items (une relation 1-à-N). Mais les applications du monde réel nécessitent souvent des relations **Many-to-Many (M:N)** (Plusieurs-à-Plusieurs).
+Dans StartER, la ressource par défaut `item` est simple : un utilisateur possède plusieurs items (une relation 1-à-N). Mais les applications réelles nécessitent souvent des relations **many-to-many (M:N)** (plusieurs-à-plusieurs).
 
 Imaginons que nous souhaitions introduire une ressource `group`.
 - Un `user` peut appartenir à plusieurs `group`.
@@ -10,7 +10,7 @@ Imaginons que nous souhaitions introduire une ressource `group`.
 
 ### La table de jointure
 
-Les bases de données relationnelles ne peuvent pas stocker directement les relations M:N. Au lieu de cela, vous devez utiliser une troisième table appelée **Table de jointure** (ou table d'association) qui se situe entre les deux entités.
+Les bases de données relationnelles ne peuvent pas stocker directement les relations M:N. Au lieu de cela, vous devez utiliser une troisième table appelée **table de jointure** (ou table d'association) qui se situe entre les deux entités.
 
 > [!TIP]
 > **Convention de nommage :** c'est une bonne pratique très répandue dans l'industrie de nommer les tables de jointure en combinant les noms des deux entités au singulier et **par ordre alphabétique**. Parce que 'g' vient avant 'u', la table doit être nommée `group_user` (et non `user_group`).
@@ -57,7 +57,7 @@ Nous avons besoin que les deux requêtes réussissent complètement, ou échouen
 
 ## Les transactions SQL
 
-Une **Transaction** regroupe plusieurs instructions SQL en une seule opération "tout ou rien".
+Une **transaction** regroupe plusieurs instructions SQL en une seule opération "tout ou rien".
 
 Parce que StartER utilise du SQL brut (Zero-Magic) via `node:sqlite`, implémenter une transaction est incroyablement simple. Vous enveloppez vos requêtes entre `BEGIN` et `COMMIT`. Si un problème survient, vous interceptez l'erreur (catch) et exécutez `ROLLBACK` pour tout annuler.
 
@@ -97,16 +97,16 @@ create(name: string, creatorUserId: string) {
 > [!IMPORTANT]  
 > Mettez toujours votre `ROLLBACK` à l'intérieur d'un bloc `catch` et relancez (re-throw) l'erreur. Si vous oubliez le `ROLLBACK`, la connexion à la base de données risque de rester bloquée dans l'état de transaction, provoquant le gel de votre application lors des requêtes suivantes.
 
-## Lire des données Many-to-Many (JOINs)
+## Lire des données many-to-many (JOINs)
 
-Créer des enregistrements en toute sécurité n'est que la moitié de la bataille. C'est lors de la lecture de données Many-to-Many en SQL brut que les développeurs regrettent généralement la magie des ORMs.
+Créer des enregistrements en toute sécurité n'est que la moitié de la bataille. C'est lors de la lecture de données many-to-many en SQL brut que les développeurs regrettent généralement la magie des ORMs.
 
 Lorsque vous souhaitez récupérer un groupe et ses utilisateurs, vous avez deux manières principales de le faire en SQL "Zero-Magic".
 
 > [!NOTE]
 > Dans un souci de simplicité, les exemples suivants s'appuient sur l'inférence de types de TypeScript pour le type de retour. Dans une application réelle, vous devriez définir explicitement les types de retour (ex: `GroupWithUsers`) dans votre fichier `types.ts` pour garantir une sécurité de typage stricte de bout en bout !
 
-### Approche 1 : La méthode à deux requêtes (Recommandé)
+### Approche 1 : la méthode à deux requêtes (recommandé)
 
 La façon la plus propre et la plus lisible de structurer cela dans votre Repository est de simplement exécuter deux requêtes séparées et de combiner les résultats en JavaScript.
 
@@ -133,7 +133,7 @@ getGroupWithUsers(groupId: number) {
 ```
 **Pourquoi c'est mieux :** C'est incroyablement facile à lire. Vous n'obtenez pas de lignes en double, et le tableau `users` est naturellement formaté comme une liste d'objets utilisateur.
 
-### Approche 2 : L'agrégation JSON en une seule requête (Avancé)
+### Approche 2 : l'agrégation JSON en une seule requête (avancé)
 
 Si vous *devez* absolument le faire en un seul aller-retour vers la base de données, SQLite moderne possède de puissantes fonctions JSON intégrées (comme `json_group_array`) qui vous permettent d'agréger les lignes jointes dans un tableau JSON directement à l'intérieur de la requête SQL.
 
@@ -164,4 +164,4 @@ getGroupWithUsers(groupId: number) {
 **Pourquoi c'est plus délicat :** Si le groupe n'a *aucun* utilisateur, le `LEFT JOIN` de SQLite pourrait résulter en `[{"id": null, "email": null}]`, ce qui nécessite une logique de nettoyage supplémentaire en JavaScript. C'est pourquoi l'Approche 1 est généralement le modèle "Zero-Magic" préféré !
 
 ## Résumé
-En utilisant `BEGIN`, `COMMIT` et `ROLLBACK`, vous vous assurez que les opérations complexes sur plusieurs tables maintiennent une intégrité parfaite des données. Vous avez maintenant les outils pour construire des Équipes, des Rôles, des Projets Collaboratifs, ou n'importe quelle autre fonctionnalité Many-to-Many !
+En utilisant `BEGIN`, `COMMIT` et `ROLLBACK`, vous vous assurez que les opérations complexes sur plusieurs tables maintiennent une intégrité parfaite des données. Vous avez maintenant les outils pour construire des équipes, des rôles, des projets collaboratifs, ou n'importe quelle autre fonctionnalité many-to-many !

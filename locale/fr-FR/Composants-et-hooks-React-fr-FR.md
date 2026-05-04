@@ -73,5 +73,5 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 ## Voir aussi
 
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
-* [[API Express et Validation|api-express-et-validation-fr-FR]]
+* [[API Express et validation|api-express-et-validation-fr-FR]]
 * [[Tests|tests-fr-FR]]

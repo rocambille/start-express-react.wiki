@@ -36,8 +36,8 @@ The challenge for "data-driven" React applications is updating the interface aft
 
 #### The mutation lifecycle:
 1. **Mutation**: API call (POST/PUT/DELETE) via the `apiMutate()` function.
-2. **Invalidation**: Removal of stale data from the cache via `invalidateCache()`. You can also clear the entire cache by using `invalidateCache("*")`.
-3. **Refresh**: Triggering a global refresh via a "tick" (counter) that forces React to re-suspend components and thus re-fetch fresh data.
+2. **Invalidation**: removal of stale data from the cache via `invalidateCache()`. You can also clear the entire cache by using `invalidateCache("*")`.
+3. **Refresh**: triggering a global refresh via a "tick" (counter) that forces React to re-suspend components and thus re-fetch fresh data.
 
 The `useMutate` hook encapsulates these three steps:
 
@@ -67,11 +67,11 @@ It provides a "global signaling" mechanism: as soon as a mutation succeeds, all 
 
 ## Best practices
 
-* **Atomic Components**: keep your UI components "pure". They should rely on `use(cache(...))` for reading and `useMutate()` for writing.
-* **Explicit Invalidation**: don't forget to pass the list of affected paths to `useMutate` so the user doesn't see stale data.
+* **Atomic components**: keep your UI components "pure". They should rely on `use(cache(...))` for reading and `useMutate()` for writing.
+* **Explicit invalidation**: don't forget to pass the list of affected paths to `useMutate` so the user doesn't see stale data.
 
 ## See also
 
 * [[Creating your first resource]]
-* [[Express API and Validation]]
+* [[Express API and validation]]
 * [[Testing]]
