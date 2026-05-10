@@ -44,7 +44,7 @@ const contracts = {
 ### Why this is AI-native:
 * **Context-rich**: an AI agent reading this file knows all handled error cases (401, 404, 400) at a glance.
 * **Self-correction**: if the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
-* **Consistency**: the test runner (`tests/api/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
+* **Consistency**: the test runner (`tests/express/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
 
 ## Isolation and performance (SQLite)
 

@@ -45,7 +45,7 @@ const contracts = {
 
 * **Riche en contexte** : un agent IA lisant ce fichier connaît tous les cas d'erreur gérés (401, 404, 400) en un coup d'oeil.
 * **Auto-correction** : si l'IA génère une action qui renvoie une 404 alors qu'elle devrait renvoyer une 200, le test de contrat échouera. Vous pouvez alors redonner l'échec à l'IA pour une correction instantanée.
-* **Consistance** : le moteur de test (`tests/api/contracts.test.ts`) s'assure que chaque contrat est testé de la même manière, empêchant l'IA d'introduire des variations dans les tests.
+* **Consistance** : le moteur de test (`tests/express/contracts.test.ts`) s'assure que chaque contrat est testé de la même manière, empêchant l'IA d'introduire des variations dans les tests.
 
 ## Isolation et performance (SQLite)
 

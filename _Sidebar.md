@@ -52,6 +52,8 @@
 
 &emsp;[[React components and hooks]]
 
+&emsp;[[Date management]]
+
 &emsp;[[Types]]
 
 &emsp;[[CLI scripts]]

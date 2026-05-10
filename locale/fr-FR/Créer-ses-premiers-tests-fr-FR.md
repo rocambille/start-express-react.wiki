@@ -34,7 +34,7 @@ describe("API Group", () => {
 > [!TIP]
 > **Où placer vos tests ?**
 > * **Colocalisation** : gardez `group.test.ts` à côté de `groupActions.ts` pour un contexte immédiat.
-> * **Dossier dédié** : déplacez tous vos tests dans un dossier `tests/` central pour garder vos dossiers sources propres.
+> * **Dossier dédié** : déplacez tous vos tests dans un dossier `tests/` central (par exemple `tests/react/components`) pour garder vos dossiers sources propres.
 > Les deux sont de bonnes pratiques ! StartER vous laisse choisir ce qui convient le mieux à votre flux de travail.
 
 ## Niveau 2 : mutation et CSRF (POST)

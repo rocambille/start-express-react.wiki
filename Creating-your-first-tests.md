@@ -34,7 +34,7 @@ describe("Group API", () => {
 > [!TIP]
 > **Where to put your tests?**
 > * **Colocation**: keep `group.test.ts` next to `groupActions.ts` for perfect context.
-> * **Dedicated folder**: move all tests to a central `tests/` directory to keep your source folders clean.
+> * **Dedicated folder**: move all tests to a central `tests/` directory (e.g. `tests/react/components/`) to keep your source folders clean.
 > Both are valid industry practices! StartER lets you choose what fits your workflow best.
 
 ## Level 2: mutation and CSRF (POST)
