@@ -6,7 +6,7 @@
 
 <a href="home"><img src="https://raw.githubusercontent.com/rocambille/start-express-react/refs/heads/main/src/react/assets/images/favicon.webp" alt="Home" height="64"></a>
 
-**AI Co-creation**
+**AI co-creation**
 
 &emsp;[[AI mental model]]
 
