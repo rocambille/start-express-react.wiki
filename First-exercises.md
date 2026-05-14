@@ -6,17 +6,38 @@ They'll allow you to verify that your environment is functional and experiment w
 
 ## Complete the exercises
 
-### Exercise 1: Hello World API
+### Exercise 1: Hello API
 
 Let's start with a minimalist endpoint that returns "hello, world!". This exercise validates your setup and introduces the basics of routing with Express.
 
-**Step 1: create a new module**
+**Step 1: write the test first**
 
-Create a `hello` folder in `src/express/modules`.
+Create a `hello` folder in `src/express/modules`. Then, create a `hello.test.ts` file inside it to define what we expect from our API *before* we build it:
+
+```typescript
+import express from "express";
+import request from "supertest";
+
+import routes from "../../routes";
+
+const app = express();
+app.use(routes);
+
+describe("Hello API", () => {
+  it("should return hello world", async () => {
+    const response = await request(app).get("/api/hello");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ message: "hello, world!" });
+  });
+});
+```
+
+Run `npm run test` in your terminal. The test will fail because the route doesn't exist yet. This is the first step of Test-Driven Development (TDD).
 
 **Step 2: create a routes file**
 
-Create a `helloRoutes.ts` file in the `src/express/modules/hello` folder with the following contents:
+Now, let's make the test pass. Create a `helloRoutes.ts` file in the `src/express/modules/hello` folder with the following contents:
 
 ```typescript
 import { type RequestHandler, Router } from "express";
@@ -54,9 +75,10 @@ await importAndUse("./modules/hello/helloRoutes");
 export default router;
 ```
 
-**Step 4: test the endpoint**
+**Step 4: verify the endpoint**
 
-Restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response with the message "hello, world!".
+Run `npm run test` again. The test should now pass!
+You can also restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response.
 
 🎉 If everything works, congratulations: your first Express route is up and running!
 

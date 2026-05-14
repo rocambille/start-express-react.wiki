@@ -36,6 +36,10 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 > [!TIP]
 > Remember to register the new cloned module's routes in `src/express/routes.ts`.
 
+> [!WARNING]
+> **The clone trade-off (WET code)**
+> While `make:clone` is fantastic for rapid, isolated prototyping, it favors a WET (Write Everything Twice) approach. If you find yourself repeatedly adding the same logic (like identical validation rules, formatting, or auth checks) across multiple cloned modules, it might be a good time to extract that shared logic into the `src/express/helpers/` or `src/react/helpers/` directories.
+
 ### `make:purge`
 
 Removes the example modules for a fresh start:

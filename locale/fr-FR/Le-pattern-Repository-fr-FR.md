@@ -1,8 +1,15 @@
 **Résumé** : Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD.
 
-## Séparer l'accès aux données
+## Pourquoi le pattern Repository ?
 
-Cela permet de séparer le code SQL du reste de l'application et de faciliter la maintenance, les tests et l'évolution du modèle. L'ensemble des communications avec une table spécifique doit passer par son Repository.
+Le pattern Repository impose une stricte **séparation des responsabilités** (Separation of Concerns) en gardant la *logique d'accès aux données* isolée de la *logique métier*.
+
+Sans un repository, les actions Express deviennent rapidement encombrées de requêtes SQL brutes. En encapsulant les interactions avec la base de données dans une classe dédiée :
+- Vos gestionnaires de routes restent propres et concentrés uniquement sur les préoccupations HTTP.
+- Vous évitez de disperser des requêtes SQL partout dans le code.
+- Vous centralisez toutes les interactions avec une table spécifique au même endroit, ce qui rend la couche de données beaucoup plus facile à appréhender, à maintenir et à tester.
+
+L'ensemble des communications avec une table spécifique doit passer par son Repository.
 
 ## Implémentation du Repository
 

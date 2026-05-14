@@ -13,11 +13,13 @@ La façon la plus simple de tester votre API est avec une requête `GET`, car el
 Créez un fichier juste à côté de votre repository, par exemple `src/express/modules/group/group.test.ts` :
 
 ```typescript
-import { describe, it, expect } from "vitest";
+import express from "express";
 import request from "supertest";
 
-// Importez l'application Express principale
-import app from "../../../../app"; 
+import routes from "../../routes";
+
+const app = express();
+app.use(routes);
 
 describe("API Group", () => {
   it("devrait récupérer tous les groupes avec succès", async () => {
@@ -44,21 +46,21 @@ Lorsque vous essayez de tester une requête `POST`, `PUT` ou `DELETE`, vous renc
 StartER impose une protection CSRF par double-submit cookie sur toutes les routes de mutation pour prévenir les attaques malveillantes. Pour tester une requête `POST`, vous devez simuler manuellement cette protection en envoyant un cookie et une en-tête correspondants.
 
 ```typescript
-  it("devrait créer un groupe avec succès", async () => {
-    // 1. Arrange : Créer un faux jeton CSRF
-    const fakeCsrfToken = "test-csrf-token";
+it("devrait créer un groupe avec succès", async () => {
+  // 1. Arrange : Créer un faux jeton CSRF
+  const fakeCsrfToken = "test-csrf-token";
 
-    // 2. Act : Envoyer la requête POST avec le jeton dans le cookie ET dans l'en-tête
-    const response = await request(app)
-      .post("/api/groups")
-      .set("Cookie", [`__Host-x-csrf-token=${fakeCsrfToken}`])
-      .set("X-CSRF-Token", fakeCsrfToken)
-      .send({ name: "Mon Groupe de Test" });
+  // 2. Act : Envoyer la requête POST avec le jeton dans le cookie ET dans l'en-tête
+  const response = await request(app)
+    .post("/api/groups")
+    .set("Cookie", [`__Host-x-csrf-token=${fakeCsrfToken}`])
+    .set("X-CSRF-Token", fakeCsrfToken)
+    .send({ name: "Mon Groupe de Test" });
 
-    // 3. Assert
-    expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty("insertId");
-  });
+  // 3. Assert
+  expect(response.status).toBe(201);
+  expect(response.body).toHaveProperty("insertId");
+});
 ```
 
 ## Niveau 2.5 : tester l'interface (React)

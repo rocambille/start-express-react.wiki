@@ -1,8 +1,15 @@
 **Summary**: To access the database, StartER adopts the *Repository pattern*. This pattern encapsulates SQL queries in dedicated classes and provides a clear interface for performing CRUD operations.
 
-## Separating data access
+## Why the Repository pattern?
 
-This separates the SQL code from the rest of the application and facilitates maintenance, testing, and model evolution. All communications with a specific table must pass through its Repository.
+The Repository pattern enforces a strict **separation of concerns** by keeping *data access logic* isolated from *business logic*. 
+
+Without a repository, Express actions quickly become cluttered with raw SQL queries. By encapsulating database interactions within a dedicated class:
+- Your route handlers remain clean and focused solely on HTTP concerns.
+- You avoid scattering SQL queries throughout the codebase.
+- You centralize all interactions with a specific table in one place, making the data layer much easier to reason about, maintain, and test.
+
+All communications with a specific table must pass through its Repository.
 
 ## Implementing the Repository
 

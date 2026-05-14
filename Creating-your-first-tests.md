@@ -13,11 +13,13 @@ The easiest way to test your API is with a `GET` request, as it doesn't modify d
 Create a file right next to your repository, for example `src/express/modules/group/group.test.ts`:
 
 ```typescript
-import { describe, it, expect } from "vitest";
+import express from "express";
 import request from "supertest";
 
-// Import the main Express application
-import app from "../../../../app"; 
+import routes from "../../routes";
+
+const app = express();
+app.use(routes);
 
 describe("Group API", () => {
   it("should fetch all groups successfully", async () => {
@@ -44,21 +46,21 @@ When you try to test a `POST`, `PUT`, or `DELETE` request, you will likely encou
 StartER enforces double-submit cookie CSRF protection on all mutative routes to prevent malicious attacks. To test a `POST` request, you must manually simulate this protection by sending a matching cookie and header.
 
 ```typescript
-  it("should create a group successfully", async () => {
-    // 1. Arrange: Create a fake CSRF token
-    const fakeCsrfToken = "test-csrf-token";
+it("should create a group successfully", async () => {
+  // 1. Arrange: Create a fake CSRF token
+  const fakeCsrfToken = "test-csrf-token";
 
-    // 2. Act: Send the POST request with the token in both the cookie and the header
-    const response = await request(app)
-      .post("/api/groups")
-      .set("Cookie", [`__Host-x-csrf-token=${fakeCsrfToken}`])
-      .set("X-CSRF-Token", fakeCsrfToken)
-      .send({ name: "My Test Group" });
+  // 2. Act: Send the POST request with the token in both the cookie and the header
+  const response = await request(app)
+    .post("/api/groups")
+    .set("Cookie", [`__Host-x-csrf-token=${fakeCsrfToken}`])
+    .set("X-CSRF-Token", fakeCsrfToken)
+    .send({ name: "My Test Group" });
 
-    // 3. Assert
-    expect(response.status).toBe(201);
-    expect(response.body).toHaveProperty("insertId");
-  });
+  // 3. Assert
+  expect(response.status).toBe(201);
+  expect(response.body).toHaveProperty("insertId");
+});
 ```
 
 ## Level 2.5: testing the interface (React)

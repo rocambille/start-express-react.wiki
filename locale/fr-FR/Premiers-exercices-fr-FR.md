@@ -6,17 +6,38 @@ Ces exercices vous permettront de vérifier que votre environnement est fonction
 
 ## Réaliser les exercices
 
-### Exercice 1 : Hello World API
+### Exercice 1 : Hello API
 
 Commençons par un *endpoint* minimaliste qui renvoie le message "hello, world!". Cet exercice valide votre installation et introduit les bases du routage avec Express.
 
-**Étape 1 : Créer un nouveau module**
+**Étape 1 : écrire le test en premier**
 
-Créez un dossier `hello` dans `src/express/modules`.
+Créez un dossier `hello` dans `src/express/modules`. Ensuite, créez un fichier `hello.test.ts` à l'intérieur pour définir ce que nous attendons de notre API *avant* de la construire :
 
-**Étape 2 : Créer un fichier de routes**
+```typescript
+import express from "express";
+import request from "supertest";
 
-Créez un fichier `helloRoutes.ts` dans le dossier `src/express/modules/hello` avec le contenu suivant :
+import routes from "../../routes";
+
+const app = express();
+app.use(routes);
+
+describe("Hello API", () => {
+  it("should return hello world", async () => {
+    const response = await request(app).get("/api/hello");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ message: "hello, world!" });
+  });
+});
+```
+
+Exécutez `npm run test` dans votre terminal. Le test échouera car la route n'existe pas encore. C'est la première étape du Développement Piloté par les Tests (Test-Driven Development ou TDD).
+
+**Étape 2 : créer un fichier de routes**
+
+Maintenant, faisons passer le test. Créez un fichier `helloRoutes.ts` dans le dossier `src/express/modules/hello` avec le contenu suivant :
 
 ```typescript
 import { type RequestHandler, Router } from "express";
@@ -38,7 +59,7 @@ router.get("/api/hello", sayHello);
 export default router;
 ```
 
-**Étape 3 : Intégrer le module dans les routes principales**
+**Étape 3 : intégrer le module dans les routes principales**
 
 Modifiez le fichier `src/express/routes.ts` en ajoutant votre nouveau module à la fin du fichier :
 
@@ -54,17 +75,18 @@ await importAndUse("./modules/hello/helloRoutes");
 export default router;
 ```
 
-**Étape 4 : Tester l'endpoint**
+**Étape 4 : vérifier l'endpoint**
 
-Redémarrez votre serveur si nécessaire et visitez http://localhost:5173/api/hello dans votre navigateur ou utilisez un outil comme cURL ou Postman. Vous devriez voir la réponse JSON avec le message "hello, world!".
+Exécutez `npm run test` à nouveau. Le test devrait maintenant passer !
+Vous pouvez également redémarrer votre serveur si nécessaire et visiter http://localhost:5173/api/hello dans votre navigateur. Vous devriez voir la réponse JSON.
 
 🎉 Si tout fonctionne, félicitations : votre première route Express est opérationnelle !
 
-### Exercice 2 : Créer une page "À propos"
+### Exercice 2 : créer une page "À propos"
 
 Passons maintenant au côté client : nous allons créer une page et la relier au système de routage de React Router.
 
-**Étape 1 : Créer un composant de page**
+**Étape 1 : créer un composant de page**
 
 Créez un fichier `About.tsx` dans le dossier `src/react/components` :
 
@@ -81,7 +103,7 @@ function About() {
 export default About;
 ```
 
-**Étape 2 : Ajouter la route dans le fichier `routes.tsx`**
+**Étape 2 : ajouter la route dans le fichier `routes.tsx`**
 
 Modifiez le fichier `src/react/routes.tsx` pour intégrer votre nouvelle page :
 
@@ -114,21 +136,21 @@ const routes: RouteObject[] = [
 export default routes;
 ```
 
-**Étape 3 : Mettre à jour la navigation**
+**Étape 3 : mettre à jour la navigation**
 
 Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ouvrez le fichier `src/react/components/NavBar.tsx` et ajoutez un nouvel élément à la navigation.
 
-**Étape 4 : Tester la page**
+**Étape 4 : tester la page**
 
 Visitez http://localhost:5173/about dans votre navigateur. Vous devriez voir votre nouvelle page.
 
 🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 
-### Exercice 3 : Connecter le frontend au backend
+### Exercice 3 : connecter le frontend au backend
 
 Dans ce dernier exercice, nous allons relier le frontend et le backend : la page React affichera le message renvoyé par votre API Express.
 
-**Étape 1 : Ajouter la fonctionnalité de fetch à `About.tsx`**
+**Étape 1 : ajouter la fonctionnalité de fetch à `About.tsx`**
 
 Modifiez le composant `About.tsx` pour y ajouter un appel au endpoint `/api/hello` :
 
@@ -152,7 +174,7 @@ function About() {
 export default About;
 ```
 
-**Étape 2 : Tester l'intégration**
+**Étape 2 : tester l'intégration**
 
 Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le message "hello, world!" récupéré depuis votre API.
 
