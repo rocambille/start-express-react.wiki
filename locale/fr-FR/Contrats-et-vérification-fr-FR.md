@@ -66,12 +66,12 @@ Exemple de test de composant :
 
 ```tsx
 it("should display an item", async () => {
-  await renderWithStub(
-    "/items/:id",
-    ItemShow,
-    [`/items/${allItems[0].id}`],
-    { me: fooUser },
-  );
+  await renderWithStub({
+    path: "/items/:id",
+    Component: ItemShow,
+    initialEntries: [`/items/${allItems[0].id}`],
+    me: fooUser,
+  });
 
   await screen.findByRole("heading", { level: 1, name: allItems[0].title });
 

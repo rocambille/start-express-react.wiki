@@ -64,12 +64,12 @@ React tests are located in `tests/react/` and focus on user behavior.
 Example component test:
 ```tsx
 it("should display an item", async () => {
-  await renderWithStub(
-    "/items/:id",
-    ItemShow,
-    [`/items/${allItems[0].id}`],
-    { me: fooUser },
-  );
+  await renderWithStub({
+    path: "/items/:id",
+    Component: ItemShow,
+    initialEntries: [`/items/${allItems[0].id}`],
+    me: fooUser,
+  });
 
   await screen.findByRole("heading", { level: 1, name: allItems[0].title });
 
