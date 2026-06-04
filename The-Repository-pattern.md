@@ -13,7 +13,10 @@ All communications with a specific table must pass through its Repository.
 
 ## Implementing the Repository
 
-A sample implementation is provided in `src/express/modules/item/itemRepository.ts`. StartER takes advantage of SQLite's native synchronous API, which greatly simplifies the code: no `async`, no `await`.
+A sample implementation is provided in `src/express/modules/item/itemRepository.ts`. StartER takes advantage of SQLite's native synchronous API, which greatly simplifies database interactions: you don't need `async` or `await` when executing SQL queries. 
+
+> [!IMPORTANT]
+> While the SQLite calls are synchronous, you may use asynchronous code in repositories. You can still mark a repository method as `async` if you need to perform asynchronous operations in addition to data logic, such as calling an external HTTP API or reading a file from the disk.
 
 ```typescript
 import database from "../../../database";
@@ -38,13 +41,7 @@ class ItemRepository {
 
     const row = query.get(byId);
 
-    if (row == null) {
-      return null;
-    }
-
-    const { id, title, user_id } = row;
-
-    return { id: Number(id), title: String(title), user_id: Number(user_id) };
+    return row ? itemSchema.parse(row) : null;
   }
 
   // ...
@@ -58,22 +55,35 @@ This way, each Express module can have its own repository, ensuring a clear and 
 ### A word on TypeScript and robustness
 
 SQLite does not return strict TypeScript types, but basic SQL values (`string | number | bigint | null`, etc.).
-Instead of using TypeScript type assertions (like `as Item` which would hide potential errors at compile-time without protecting execution), **StartER favors explicit runtime "casting"** when reconstructing the object:
+Instead of using TypeScript type assertions (like `as Item` which would hide potential errors at compile-time without protecting execution), **StartER uses Zod for explicit runtime output parsing**:
 
 ```typescript
-return { id: Number(id), title: String(title), user_id: Number(user_id) };
+import { z } from "zod";
+
+const itemSchema: z.ZodType<Item> = z.object({
+  id: z.number(),
+  title: z.string(),
+  user_id: z.number()
+});
+
+// ...
+
+return itemSchema.parse(row);
 ```
 
-This approach guarantees that the returned object matches exactly the contract expected by the rest of the application. If the database returns unexpected data, explicit casting prevents unpredictable behaviors (silent bugs) by enforcing the correct type.
+By binding the Zod schema to the TypeScript type (`z.ZodType<Item>`), this approach guarantees that the returned object matches exactly the contract expected by the rest of the application. If the database returns unexpected data, Zod prevents unpredictable behaviors (silent bugs) by throwing a clear error.
+
+> [!IMPORTANT]
+> The Output Schema in the Repository serves a completely different purpose than the Input Schema in the Validator. The Repository schema only casts raw primitives to match the TypeScript type. It does NOT enforce business constraints (like `.min(1)` or `.email()`) which belong in the Validator.
 
 ### Usage in Express (Actions)
 
-An Express action manages the request/response cycle and calls the repository for data. Even if the repository is **synchronous**, the Express action generally remains asynchronous (`async`) to be able to interact with other modules (reading `req.body`, external requests, etc.).
+An Express action manages the request/response cycle and calls the repository for data. When the action only interacts with the synchronous SQLite repository, it **does not** need to be `async`. Mark an action as `async` only when it performs genuinely asynchronous operations (e.g., sending emails or calling external APIs).
 
 ```typescript
 import itemRepository from "./itemRepository";
 
-const browse = async (req, res) => {
+const browse = (req, res) => {
   const items = itemRepository.findAll(10, 0); // Direct and synchronous call
   res.json(items);
 };
@@ -98,12 +108,7 @@ The repository provides built-in pagination via `findAll(limit, offset)`:
     
     const rows = query.all(limit, offset);
 
-    // We use map() with explicit casting for each row
-    return rows.map<Item>(({ id, title, user_id }) => ({
-      id: Number(id),
-      title: String(title),
-      user_id: Number(user_id),
-    }));
+    return rows.map((row) => itemSchema.parse(row));
   }
 ```
 
@@ -131,13 +136,13 @@ The repository provides three complementary methods:
 | `hardDelete`    | **Permanently** removes the record from the database            |
 
 ```typescript
-  softDelete(id: number): number | bigint {
+  softDelete(id: number): boolean {
     const query = database.prepare(
       "update item set deleted_at = datetime('now') where id = ?",
     );
     const result = query.run(id);
 
-    return result.changes; // Returns the number of affected rows
+    return result.changes > 0;
   }
 ```
 
@@ -148,7 +153,7 @@ Read queries (`findAll`, `find`) automatically filter out deleted records using 
 
 ## Best practices and use cases
 
-* **Favor explicit runtime casting**: avoid blind TypeScript assertions (`as Type`). Reconstruct your objects with `Number()`, `String()`, etc., to guarantee data security and integrity at runtime.
+* **Favor Zod output parsing**: avoid blind TypeScript assertions (`as Type`). Parse your DB outputs through a Zod schema to guarantee data security and integrity at runtime.
 * **Default pagination**: remember to limit SQL queries to avoid overloading the application on large tables.
 * **Favor soft delete**: keeping history with `deleted_at` secures data and simplifies restoration in case of mistakes.
 

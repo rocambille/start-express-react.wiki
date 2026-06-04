@@ -16,11 +16,11 @@ Example in `ItemList.tsx`:
 
 ```tsx
 import { use } from "react";
-import { cache } from "../helpers/cache";
+import { cache } from "../../helpers/cache";
 
 function ItemList() {
   // Suspends the component until data arrives
-  const items = use<Item[]>(cache("/api/items"));
+  const items = use(cache<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -46,16 +46,14 @@ The `useMutate` hook encapsulates these three steps:
 const mutate = useMutate();
 
 const addItem = async (partialItem) => {
-  const response = await mutate(
+  await mutate(
     "/api/items",     // URL
     "post",           // Method
     partialItem,      // Request body
     ["/api/items"]    // Paths to invalidate in cache
   );
 
-  if (response.ok) {
-    // Redirect or success message
-  }
+  // Redirect or success message
 };
 ```
 
@@ -73,5 +71,6 @@ It provides a "global signaling" mechanism: as soon as a mutation succeeds, all 
 ## See also
 
 * [[Creating your first resource]]
+* [[How data flows]]
 * [[Express API and validation]]
-* [[Testing]]
+* [[Creating your first tests]]

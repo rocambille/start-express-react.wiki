@@ -78,7 +78,7 @@ The client and server builds will be generated in `dist/`, and the Express serve
 
 #### Database and persistence
 
-Since StartER uses SQLite, the database is a simple file located in `src/database/data/database.sqlite`.
+Since StartER uses SQLite, the database is a simple file located in `data/sqlite/database.sqlite`.
 
 To keep your data when deploying with Docker, you must use a **volume** that points to the data directory:
 
@@ -88,7 +88,7 @@ services:
   server:
     # ... server configuration ...
     volumes:
-      - ./src/database/data:/app/src/database/data
+      - ./data/sqlite:/app/data/sqlite
 ```
 
 This way, even if you recreate the container, the SQLite file will remain intact on your host machine.

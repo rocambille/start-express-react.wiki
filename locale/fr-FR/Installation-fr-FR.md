@@ -104,7 +104,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
 | APP_BASE_URL        | URL de base de l'application (utilisée pour les liens magiques).       |
-| APP_SECRET          | Clé secrète utilisée pour signer les jetons d'authentification. Choisissez une chaîne aléatoire longue et complexe. |
+| APP_SECRET          | Clé secrète utilisée pour signer les jetons d'authentification (JWT). À traiter comme un mot de passe : quiconque la connaît peut créer de fausses sessions de connexion. Choisissez une chaîne aléatoire longue et complexe. |
 
 > [!NOTE]
 > StartER utilise une architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/index.html), il n'est donc pas nécessaire de configurer un serveur de base de données.

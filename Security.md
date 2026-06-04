@@ -79,7 +79,7 @@ StartER uses additional protection, especially for mutative requests (POST, PUT,
 
 #### Client-side token generation
 
-The front end generates a CSRF token using the `csrfToken()` utility in [`src/react/components/utils`](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.ts):
+The front end generates a CSRF token using the `csrfToken()` utility in [`src/react/helpers/mutate.ts`](https://github.com/rocambille/start-express-react/blob/main/src/react/helpers/mutate.ts):
 
 * The token is stored in a cookie `__Host-x-csrf-token` (see [OWASP documentation about cookie prefixes](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-cookies-with-host-prefixes-to-identify-origins)),
 * It expires after **30 seconds**,
@@ -163,7 +163,7 @@ The `__Host-auth` cookie is set to `HttpOnly`, making it inaccessible to client-
 
 #### Access tokens (JWT)
 
-The JWT stored in a cookie does not represent a session but a **signed attestation**. Its lifespan must remain short to limit the window of opportunity for a compromised token.
+The JWT stored in a cookie does not represent a session but a **signed attestation**. Its lifespan is set to 7 days with a sliding window (renewed on each authenticated request) to balance security and user experience in the magic link authentication model.
 
 The JWT is **not encrypted**, only signed. It contains data that is readable by the client, but protected against modification.
 

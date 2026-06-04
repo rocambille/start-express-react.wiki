@@ -15,12 +15,14 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 ├── Dockerfile
 ├── index.html
 ├── server.ts
+├── data
+│   ├── mailpit
+│   └── sqlite
+│       └── database.sqlite
 └── src
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
-    │   ├── data
-    │   │   └── database.sqlite
     │   └── schema.sql
     ├── express
     │   ├── routes.ts
@@ -207,7 +209,7 @@ The `express` and `react` directories are the heart of your StartER application.
 * A **`modules`** (Express) or **`components`** (React) folder contains your business logic and UI.
 * A **`routes`** file centralizes the registration of all endpoints or pages in the application.
 
-The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), the [SQLite](https://www.sqlite.org/index.html) database declaration, and most importantly, the `data/` subdirectory which will host the local `database.sqlite` database file generated on the fly.
+The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`) and the [SQLite](https://www.sqlite.org/index.html) database declaration. The local `database.sqlite` database file generated on the fly will be hosted at the root of the project in the `data/sqlite/` subdirectory.
 
 The `types` directory contains the [TypeScript](https://www.typescriptlang.org/) type definitions shared throughout your StartER application.
 
@@ -217,7 +219,7 @@ These directories form the basis of your StartER application.
 
 * **Share non-sensitive variables**: you can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
 * **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
-* **Ignore your local database**: the `src/database/data/` directory containing `database.sqlite` is intentionally ignored by Git via the `.gitignore` file. Do not commit it to avoid overwriting the local data of other developers.
+* **Ignore your local data**: the `data/` directory containing your local database and mailpit emails is intentionally ignored by Git via the `.gitignore` file. Do not commit it to avoid overwriting the local data of other developers.
 
 ## See also
 

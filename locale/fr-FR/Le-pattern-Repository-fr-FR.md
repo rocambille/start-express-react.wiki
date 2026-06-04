@@ -13,7 +13,10 @@ L'ensemble des communications avec une table spécifique doit passer par son Rep
 
 ## Implémentation du Repository
 
-Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`. StartER tire parti de l'API synchrone native de SQLite, ce qui simplifie grandement le code : pas de `async`, pas de `await`.
+Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRepository.ts`. StartER tire parti de l'API synchrone native de SQLite, ce qui simplifie grandement les interactions avec la base de données : vous n'avez pas besoin de `async` ou `await` lors de l'exécution de requêtes SQL.
+
+> [!IMPORTANT]
+> Bien que les appels à la base de données SQLite soient synchrones, vous pouvez utiliser du code asynchrone dans les repositories. Par exemple, vous pouvez marquer une méthode de repository comme `async` si vous avez besoin d'effectuer des opérations asynchrones en parallèle des appels à la base de données, comme appeler une API HTTP externe ou lire un fichier sur le disque.
 
 ```typescript
 import database from "../../../database";
@@ -38,13 +41,7 @@ class ItemRepository {
 
     const row = query.get(byId);
 
-    if (row == null) {
-      return null;
-    }
-
-    const { id, title, user_id } = row;
-
-    return { id: Number(id), title: String(title), user_id: Number(user_id) };
+    return row ? itemSchema.parse(row) : null;
   }
 
   // ...
@@ -58,22 +55,35 @@ Ainsi, chaque module Express peut disposer de son propre repository, ce qui gara
 ### Un mot sur TypeScript et la robustesse
 
 SQLite ne retourne pas des types TypeScript stricts, mais des valeurs SQL de base (`string | number | bigint | null`, etc.).
-Au lieu d'utiliser des assertions de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER privilégie le "casting" explicite au runtime** lors de la reconstruction de l'objet :
+Au lieu d'utiliser des assertions de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER utilise Zod pour la validation explicite des sorties au runtime** :
 
 ```typescript
-return { id: Number(id), title: String(title), user_id: Number(user_id) };
+import { z } from "zod";
+
+const itemSchema: z.ZodType<Item> = z.object({
+  id: z.number(),
+  title: z.string(),
+  user_id: z.number()
+});
+
+// ...
+
+return itemSchema.parse(row);
 ```
 
-Cette approche garantit que l'objet retourné correspond exactement au contrat attendu par le reste de l'application. Si la base de données retourne une donnée inattendue, le casting explicite prévient des comportements imprévisibles (bugs silencieux) en imposant le bon type.
+En liant le schéma Zod au type TypeScript (`z.ZodType<Item>`), cette approche garantit que l'objet retourné correspond exactement au contrat attendu par le reste de l'application. Si la base de données retourne une donnée inattendue, Zod prévient des comportements imprévisibles (bugs silencieux) en levant une erreur claire.
+
+> [!IMPORTANT]
+> Le schéma de sortie dans le Repository a un objectif complètement différent de celui du schéma d'entrée dans le Validator. Le schéma du Repository ne fait que transtyper les primitives brutes pour correspondre au type TypeScript. Il n'applique PAS de contraintes métier (comme `.min(1)` ou `.email()`) qui, elles, ont leur place dans le Validator.
 
 ### Utilisation dans Express (Actions)
 
-Une action Express gère le cycle requête/réponse et fait appel au repository pour la donnée. Même si le repository est **synchrone**, l'action Express reste généralement asynchrone (`async`) pour pouvoir interagir avec d'autres modules (lecture du `req.body`, requêtes externes, etc.).
+Une action Express gère le cycle requête/réponse et fait appel au repository pour la donnée. Quand l'action n'interagit qu'avec le repository SQLite synchrone, elle **n'a pas** besoin d'être `async`. Marquez une action comme `async` uniquement lorsqu'elle effectue des opérations réellement asynchrones (par exemple, l'envoi d'e-mails ou l'appel à des API externes).
 
 ```typescript
 import itemRepository from "./itemRepository";
 
-const browse = async (req, res) => {
+const browse = (req, res) => {
   const items = itemRepository.findAll(10, 0); // Appel direct et synchrone
   res.json(items);
 };
@@ -98,12 +108,7 @@ Le repository propose une pagination intégrée via `findAll(limit, offset)` :
     
     const rows = query.all(limit, offset);
 
-    // On utilise map() avec casting explicite pour chaque ligne
-    return rows.map<Item>(({ id, title, user_id }) => ({
-      id: Number(id),
-      title: String(title),
-      user_id: Number(user_id),
-    }));
+    return rows.map((row) => itemSchema.parse(row));
   }
 ```
 
@@ -131,13 +136,13 @@ Le repository propose trois méthodes complémentaires :
 | `hardDelete`    | Supprime **définitivement** l'enregistrement de la base         |
 
 ```typescript
-  softDelete(id: number): number | bigint {
+  softDelete(id: number): boolean {
     const query = database.prepare(
       "update item set deleted_at = datetime('now') where id = ?",
     );
     const result = query.run(id);
 
-    return result.changes; // Retourne le nombre de lignes affectées
+    return result.changes > 0;
   }
 ```
 
@@ -148,7 +153,7 @@ Les requêtes de lecture (`findAll`, `find`) filtrent automatiquement les enregi
 
 ## Bonnes pratiques et cas d'usage
 
-* **Privilégier le casting explicite au runtime** : évitez les assertions TypeScript aveugles (`as Type`). Reconstruisez vos objets avec `Number()`, `String()`, etc., pour garantir la sécurité et l'intégrité de vos données en cours d'exécution.
+* **Privilégier la validation de sortie avec Zod** : évitez les assertions TypeScript aveugles (`as Type`). Validez les sorties de votre base de données via un schéma Zod pour garantir la sécurité et l'intégrité de vos données en cours d'exécution.
 * **Pagination par défaut** : pensez à limiter vos requêtes SQL pour éviter de surcharger l'application sur de grandes tables.
 * **Privilégier le Soft Delete** : garder un historique avec `deleted_at` sécurise la donnée et simplifie les restaurations en cas d'erreur.
 

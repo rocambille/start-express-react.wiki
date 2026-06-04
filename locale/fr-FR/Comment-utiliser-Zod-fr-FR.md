@@ -40,7 +40,7 @@ Puis, utilisez-le lors de la soumission dans `action={}` :
 
 Côté backend, les middlewares Express utilisent Zod pour intercepter les requêtes HTTP invalides avant qu'elles n'atteignent vos actions.
 
-Dans votre module (par exemple `itemValidator.ts`), ajoutez un schéma métier et créez un middleware de validation. Vous pouvez le faire "à la main" (voir ci-dessous) ou utiliser le helper `createValidator` de `src/express/modules/utils.ts` (voir le "tip" juste après).
+Dans votre module (par exemple `itemValidator.ts`), ajoutez un schéma métier et créez un middleware de validation. Vous pouvez le faire "à la main" (voir ci-dessous) ou utiliser le helper `createValidator` de `src/express/helpers/validation.ts` (voir le "tip" juste après).
 
 ```typescript
 import { z } from "zod";
@@ -76,7 +76,7 @@ export default { validate };
 
 > [!TIP]
 >
-> Vous pouvez aussi utiliser le helper `createValidator` de `src/express/modules/utils.ts`. Le code :
+> Vous pouvez aussi utiliser le helper `createValidator` de `src/express/helpers/validation.ts`. Le code :
 >
 > ```typescript
 > // Middleware de validation
@@ -102,6 +102,7 @@ export default { validate };
 > Devient :
 > ```typescript
 > // Middleware de validation avec le helper
+> import { createValidator } from "../../helpers/validation";
 >
 > export default createValidator(itemSchema);
 > ```
@@ -117,6 +118,17 @@ import itemActions from "./itemActions";
 // Le middleware de validation s'exécute AVANT l'action `add`
 router.post("/api/items", validateItem, itemActions.add);
 ```
+
+## Validation de sortie dans les Repositories
+
+Alors que les Validators (Schéma d'entrée) appliquent des règles métier sur les données entrantes, les Repositories utilisent Zod pour la **Validation de sortie** (Schéma de sortie).
+
+En liant un schéma Zod à un type TypeScript (`z.ZodType<Item>`), nous transtypons en toute sécurité les primitives brutes provenant de SQLite sans utiliser d'assertions `as Type`.
+
+> [!IMPORTANT]
+> Gardez vos schémas d'entrée (Validators) et vos schémas de sortie (Repositories) strictement séparés. Le schéma du Repository ne doit PAS appliquer de contraintes comme `.min(1)`, il garantit uniquement que la forme de l'objet correspond au contrat TypeScript.
+
+Pour plus de détails, consultez [[Le pattern Repository|le-pattern-repository-fr-FR]].
 
 ## Bonnes pratiques et cas d'usage
 

@@ -79,7 +79,7 @@ StartER utilise une protection additionnelle, notamment pour les requêtes mutat
 
 #### Génération d'un jeton côté client
 
-Le front génère un jeton CSRF par l'utilitaire `csrfToken()` dans [`src/react/components/utils`](https://github.com/rocambille/start-express-react/blob/main/src/react/components/utils.ts) :
+Le front génère un jeton CSRF par l'utilitaire `csrfToken()` dans [`src/react/helpers/mutate.ts`](https://github.com/rocambille/start-express-react/blob/main/src/react/helpers/mutate.ts) :
 
 * le jeton est stocké dans un cookie `__Host-x-csrf-token` (voir la [documentation de l'OWASP sur le préfixe `__Host-`](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#using-cookies-with-host-prefixes-to-identify-origins)),
 * il expirera au bout de **30 secondes**,
@@ -162,7 +162,7 @@ Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend inaccessible par du co
 
 #### Jeton d'accès (JWT)
 
-Le JWT stocké en cookie ne représente pas une session mais une **attestation signée**. Sa durée de vie doit rester courte, afin de limiter la fenêtre d'usage d'un jeton compromis.
+Le JWT stocké en cookie ne représente pas une session mais une **attestation signée**. Sa durée de vie est fixée à 7 jours avec une fenêtre glissante (renouvelée à chaque requête authentifiée) pour équilibrer sécurité et expérience utilisateur dans le modèle d'authentification par lien magique.
 
 Le JWT n'est **pas chiffré**, uniquement signé. Il contient des données qui sont lisibles par le client, mais protégées contre la modification.
 

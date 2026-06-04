@@ -2,7 +2,7 @@
 
 ## Verification in the AI era
 
-In StartER, tests are not just for catching bugs; they serve as **AI guardrails** and **living documentation**. By defining the API behavior declaratively, you provide a clear specification that AI agents can use to generate and verify code.
+In StartER, tests are not just for catching bugs; they serve as **AI guardrails** and **living documentation**. By defining the API behavior declaratively in `tests/contracts/`, you provide a clear specification that AI agents can use to generate and verify code.
 
 > [!TIP]
 > Run the full suite with:
@@ -14,9 +14,9 @@ In StartER, tests are not just for catching bugs; they serve as **AI guardrails*
 
 Instead of writing imperative test files, StartER uses a **contract-based** approach.
 
-### The `tests/contracts.ts` file
+### The `tests/contracts/` directory
 
-This file is the **single source of truth** for your API. Because it is a structured TypeScript object, AI agents can parse it to understand exactly what they need to build.
+These files are the **single source of truth** for your API. Because they export a structured TypeScript object, AI agents can parse them to understand exactly what they need to build.
 
 ```typescript
 // Example contract for reading an item
@@ -80,7 +80,7 @@ it("should display an item", async () => {
 
 ## Best practices for AI verification
 
-* **Contract first**: always update `contracts.ts` *before* asking the AI to implement the logic.
+* **Contract first**: always update your contract definitions in `tests/contracts/` *before* asking the AI to implement the logic.
 * **Realistic data**: use data close to reality in your mocks so the AI has good examples of what the data looks like.
 * **Snake case**: name your scenarios in snake_case (e.g., `bad_request`, `unauthorized`) for consistency.
 

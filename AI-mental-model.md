@@ -11,10 +11,11 @@ Most Node.js frameworks are heavily asynchronous. While powerful, `async`/`await
 * **StartER choice**: use SQLite's synchronous API.
 * **AI benefit**: the code is linear and easier for an LLM to parse and generate without structural errors.
 
-### Explicit casting vs. type assertions
+### Output parsing vs. type assertions
 AI often generates "silent bugs" by assuming data structures that aren't there.
-* **StartER choice**: explicitly reconstruct objects from the database (e.g., `Number(row.id)`).
-* **AI benefit**: these explicit lines act as runtime guardrails. If an AI generates a new field, it is forced to define its type conversion, preventing silent failures.
+* **StartER choice**: parse database outputs through a Zod schema bound to the TypeScript type (`z.ZodType<Item>`).
+* **AI benefit**: Zod `.parse()` acts as a runtime guardrail. If an AI generates a new field in the type, it is forced to update the runtime schema, preventing silent failures. It reduces the boilerplate of manual primitive casting (`Number()`, `String()`) while maintaining perfect type safety. 
+* **Separation of concerns**: Note that this *Output Schema* (for type safety) is strictly separated from the *Input Schema* in Validators (for business rules).
 
 ### Flat module structure
 Deeply nested inheritance or complex service layers confuse AI agents, requiring them to "jump" between too many files.

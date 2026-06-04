@@ -2,7 +2,7 @@
 
 ## Manipulation et sécurité des requêtes
 
-Le backend doit garantir que les données reçues via les requêtes HTTP sont conformes aux attentes avant de les traiter. Pour réduire le code répétitif (boilerplate), StartER fournit deux utilitaires dans `src/express/modules/utils.ts` : `createParamConverter` et `createValidator`.
+Le backend doit garantir que les données reçues via les requêtes HTTP sont conformes aux attentes avant de les traiter. Pour réduire le code répétitif (boilerplate), StartER fournit deux utilitaires dans `src/express/helpers` : `createParamConverter` et `createValidator`.
 
 ### Convertir des paramètres (`createParamConverter`)
 
@@ -11,7 +11,7 @@ Les "param converters" transforment un paramètre d'URL (comme `:itemId`) en un 
 Le fichier [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) utilise la factory `createParamConverter` :
 
 ```typescript
-import { createParamConverter } from "../utils";
+import { createParamConverter } from "../../helpers/paramConverter";
 import itemRepository from "./itemRepository";
 
 export default createParamConverter(itemRepository, "item");
@@ -43,7 +43,7 @@ Exemple dans `itemValidator.ts` :
 
 ```typescript
 import { z } from "zod";
-import { createValidator } from "../utils";
+import { createValidator } from "../../helpers/validation";
 
 const itemDTOSchema = z.object({
   title: z.string().max(255),
@@ -98,4 +98,4 @@ const edit: RequestHandler = (req, res) => {
 
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
 * [[Composants et hooks React|composants-et-hooks-react-fr-FR]]
-* [[Tests|tests-fr-FR]]
+* [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]

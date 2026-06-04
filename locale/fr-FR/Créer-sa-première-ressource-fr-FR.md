@@ -187,6 +187,24 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 > [!TIP]
 > 🤖 **Raccourci IA** : `make:clone` est le meilleur moyen de donner le bon contexte à un agent IA. Prompt : "Clone le module `item` vers `post` via la CLI, puis implémente les requêtes SQL dans `postRepository.ts` pour correspondre au nouveau schéma."
 
+> [!IMPORTANT]
+> **Comprendre le mur d'authentification**
+> Le fichier `itemRoutes.ts` utilise un pattern appelé « mur d'authentification » : un seul appel `router.use()` qui sépare les routes publiques (au-dessus) des routes authentifiées (en dessous).
+>
+> ```typescript
+> // Routes publiques : pas d'authentification requise
+> router.get(BASE_PATH, itemActions.browse);
+> router.get(ITEM_PATH, itemActions.read);
+>
+> // ── Mur d'authentification ──────────────────────
+> router.use(BASE_PATH, authActions.verifyAccessToken);
+>
+> // Routes authentifiées : tout ce qui suit nécessite une connexion
+> router.post(BASE_PATH, itemValidator.validate, itemActions.add);
+> ```
+>
+> Quand vous clonez un module, ce mur est peut-être déjà en place. Si vous ajoutez de nouvelles routes, assurez-vous de les placer **au-dessus** du mur (accès public) ou **en dessous** (accès authentifié). Une route placée en dessous du mur et appelée sans token valide pour `verifyAccessToken` renverra `401 Unauthorized`.
+
 ### Isoler des actions
 
 Une fois les routes en place, il est temps d'isoler la logique métier dans des actions réutilisables.
@@ -327,15 +345,15 @@ Objectifs :
 import { use } from "react";
 import { Link } from "react-router";
 
-import { cache } from "../utils";
+import { cache } from "../../helpers/cache";
 
 function ItemList() {
-  const items = use<Item[]>(cache("/api/items"));
+  const items = use(cache<Item[]>("/api/items"));
 
   return (
     <>
       <h1>Items</h1>
-      <Link to="/items/new">Ajouter</Link>
+      <Link to="/items/new">Add</Link>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
@@ -362,23 +380,18 @@ Objectifs :
 import { use } from "react";
 import { Link, useParams } from "react-router";
 
-import { NotFoundError } from "../../../errors/HttpError";
-import { cache } from "../utils";
+import { cache } from "../../helpers/cache";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
   const { id } = useParams();
 
-  const item = use<Item | null>(cache(`/api/items/${id}`));
-
-  if (item == null) {
-    throw new NotFoundError();
-  }
+  const item = use(cache<Item>(`/api/items/${id}`));
 
   return (
     <>
       <h1>{item.title}</h1>
-      <Link to={`/items/${item.id}/edit`}>Modifier</Link>
+      <Link to={`/items/${item.id}/edit`}>Edit</Link>
       <ItemDeleteForm />
     </>
   );
@@ -400,7 +413,7 @@ Objectifs :
 ```tsx
 import { useNavigate, useParams } from "react-router";
 
-import { useMutate } from "../utils";
+import { useMutate } from "../../helpers/mutate";
 
 function ItemDeleteForm() {
   const mutate = useMutate();
@@ -409,19 +422,17 @@ function ItemDeleteForm() {
   const { id } = useParams();
 
   const deleteItem = async () => {
-    const response = await mutate(`/api/items/${id}`, "delete", null, [
+    await mutate(`/api/items/${id}`, "delete", null, [
       "/api/items",
       `/api/items/${id}`,
     ]);
 
-    if (response.ok) {
-      navigate("/items");
-    }
+    navigate("/items");
   };
 
   return (
     <form action={deleteItem}>
-      <button type="submit">Supprimer</button>
+      <button type="submit">Delete</button>
     </form>
   );
 }
@@ -439,7 +450,7 @@ Objectifs pour la page *Create* :
 ```tsx
 import { useNavigate } from "react-router";
 
-import { useMutate } from "../utils";
+import { useMutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
 function ItemCreate() {
@@ -451,18 +462,14 @@ function ItemCreate() {
   };
 
   const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
-    const response = await mutate("/api/items", "post", partialItem, [
-      "/api/items",
-    ]);
+    await mutate("/api/items", "post", partialItem, ["/api/items"]);
 
-    if (response.ok) {
-      navigate("/items");
-    }
+    navigate("/items");
   };
 
   return (
     <ItemForm defaultValue={newItem} action={addItem}>
-      <button type="submit">Ajouter</button>
+      <button type="submit">Add</button>
     </ItemForm>
   );
 }
@@ -479,8 +486,8 @@ Objectifs pour la page *Edit* :
 import { use } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import { NotFoundError } from "../../../errors/HttpError";
-import { cache, useMutate } from "../utils";
+import { cache } from "../../helpers/cache";
+import { useMutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
 function ItemEdit() {
@@ -489,25 +496,19 @@ function ItemEdit() {
   const { id } = useParams();
 
   const editItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
-    const response = await mutate(`/api/items/${id}`, "put", partialItem, [
+    await mutate(`/api/items/${id}`, "put", partialItem, [
       "/api/items",
       `/api/items/${id}`,
     ]);
 
-    if (response.ok) {
-      navigate(`/items/${id}`);
-    }
+    navigate(`/items/${id}`);
   };
 
-  const item = use<Item | null>(cache(`/api/items/${id}`));
-
-  if (item == null) {
-    throw new NotFoundError();
-  }
+  const item = use(cache<Item>(`/api/items/${id}`));
 
   return (
     <ItemForm defaultValue={item} action={editItem}>
-      <button type="submit">Modifier</button>
+      <button type="submit">Edit</button>
     </ItemForm>
   );
 }

@@ -30,8 +30,8 @@ src/express/modules/auth/
 | ------- | ----------------------- | ------------------------ | -------------------------------------------- |
 | POST    | `/api/auth/magic-link`  | `sendMagicLink`          | Sends the login link by email                |
 | POST    | `/api/auth/verify`      | `verifyMagicLink`        | Verifies the opaque token and sets the cookie |
-| DELETE  | `/api/auth/logout`      | `destroyAccessToken`     | Logout (deletes the cookie)                  |
-| GET     | `/api/me`               | `readMe`                 | Returns the connected user (`req.me`)        |
+| POST    | `/api/auth/logout`      | `destroyAccessToken`     | Logout (deletes the cookie)                  |
+| GET     | `/api/users/me`         | `readMe`                 | Returns the connected user (`req.me`)        |
 
 #### Sending the link (`sendMagicLink`) and hybrid email strategy
 
@@ -72,7 +72,7 @@ const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: "strict",
-  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
 
 res.cookie("__Host-auth", sessionToken, cookieOptions);
@@ -83,14 +83,18 @@ res.cookie("__Host-auth", sessionToken, cookieOptions);
 Some routes require identifying the user. StartER injects the **complete User entity** into `req.me`.
 
 ```typescript
-const verifyAccessToken: RequestHandler = async (req, res, next) => {
+const verifyAccessToken: RequestHandler = (req, res, next) => {
   const token = req.cookies["__Host-auth"];
   const payload = auth.verify(token); // Verifies the JWT signature
 
   // Retrieves the fresh user from the database
-  const me = await userRepository.find(Number(payload.sub));
+  const me = userRepository.find(Number(payload.sub));
 
   if (me == null) throw new Error("User not found");
+
+  // Refresh cookie (extends expiration)
+  const freshToken = auth.signSession({ sub: me.id.toString() });
+  res.cookie("__Host-auth", freshToken, cookieOptions);
 
   req.me = me; // Injects the user into the request
 
@@ -109,7 +113,7 @@ Logic is centralized in `src/react/components/auth/AuthContext.tsx`.
 2. `VerifyPage`: `/verify` route that retrieves the token from the URL and sends it to `/api/auth/verify`.
 
 #### Session persistence
-When the application loads, the React router (via the root route `loader` function) calls `/api/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `AuthProvider` component.
+When the application loads, the React router (via the root route `loader` function) calls `/api/users/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `AuthProvider` component.
 
 ```typescript
 // src/react/routes.tsx
@@ -117,7 +121,7 @@ export const routes = [
   {
     loader: async ({ request }) => {
       // On the server: explicit cookie forwarding
-      const response = await fetch("/api/me", {
+      const response = await fetch("/api/users/me", {
         headers: { cookie: request.headers.get("cookie") ?? "" },
       });
       const me = response.ok ? await response.json() : null;

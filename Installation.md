@@ -104,7 +104,7 @@ Here are the required variables that you must fill in with your own values:
 | Variable            | Description                                                            |
 |---------------------|------------------------------------------------------------------------|
 | APP_BASE_URL        | Base URL of the application (used for magic links).                    |
-| APP_SECRET          | Secret key used to sign authentication tokens. Choose a long and complex random string. |
+| APP_SECRET          | Secret key used to sign authentication tokens (JWT). Treat it like a password: anyone who knows it can forge login sessions. Choose a long, random string. |
 
 > [!NOTE]
 > StartER uses a "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.html), so there is no need to configure a database server.

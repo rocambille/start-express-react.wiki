@@ -16,11 +16,11 @@ Exemple dans `ItemList.tsx` :
 
 ```tsx
 import { use } from "react";
-import { cache } from "../helpers/cache";
+import { cache } from "../../helpers/cache";
 
 function ItemList() {
   // Suspend le composant tant que les données ne sont pas arrivées
-  const items = use<Item[]>(cache("/api/items"));
+  const items = use(cache<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -46,16 +46,14 @@ Le hook `useMutate` encapsule ces trois étapes :
 const mutate = useMutate();
 
 const addItem = async (partialItem) => {
-  const response = await mutate(
+  await mutate(
     "/api/items",     // URL
     "post",           // Méthode
     partialItem,      // Corps de la requête
     ["/api/items"]    // Chemins à invalider dans le cache
   );
 
-  if (response.ok) {
-    // Redirection ou message de succès
-  }
+  // Redirection ou message de succès
 };
 ```
 
@@ -73,5 +71,6 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 ## Voir aussi
 
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+* [[Comment les données circulent|comment-les-données-circulent-fr-FR]]
 * [[API Express et validation|api-express-et-validation-fr-FR]]
-* [[Tests|tests-fr-FR]]
+* [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]

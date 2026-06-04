@@ -207,7 +207,7 @@ This hydration uses the data preloaded during the SSR to avoid repeating the ini
 ## Best practices and use cases
 
 * **Keep actions lightweight**: delegate business logic to services or repositories.
-* **Don't block the main thread**: use asynchronous operations (`async`/`await`) for I/O operations (network, database).
+* **Understand the I/O model**: StartER uses SQLite's synchronous API for database calls (no `async`/`await` needed for queries). Use asynchronous operations only for genuinely async resources (e.g., calls to external APIs or sending emails).
 
 ## See also
 

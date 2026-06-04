@@ -25,7 +25,7 @@ Le fichier `src/database/index.ts` configure et expose l'accès à la base de do
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const dbPath = path.join(import.meta.dirname, "data/database.sqlite");
+const dbPath = path.join(import.meta.dirname, "../../data/sqlite/database.sqlite");
 
 // Ouvre le fichier de base de données SQLite en mode synchrone
 const database = new DatabaseSync(dbPath);
@@ -36,7 +36,7 @@ console.info(`Using database ${path.normalize(dbPath)}`);
 export default database;
 ```
 
-Par défaut, les données sont stockées dans `src/database/data/database.sqlite`. Ce dossier est ignoré par Git (`.gitignore`) pour éviter de publier vos données de développement.
+Par défaut, les données sont stockées dans `data/sqlite/database.sqlite`. Ce dossier est ignoré par Git (`.gitignore`) pour éviter de publier vos données de développement.
 
 ### L'API Synchrone SQLite
 
@@ -151,7 +151,7 @@ npm run database:sync
 
 ## Explorer la base de données
 
-La base de données étant un simple fichier (`src/database/data/database.sqlite`), vous pouvez facilement l'explorer avec des outils dédiés, sans avoir besoin de lancer un serveur ou un conteneur externe.
+La base de données étant un simple fichier (`data/sqlite/database.sqlite`), vous pouvez facilement l'explorer avec des outils dédiés, sans avoir besoin de lancer un serveur ou un conteneur externe.
 
 Nous recommandons :
 - **Si vous utilisez VS Code** : l'extension [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) permet d'ouvrir et de consulter le fichier `.sqlite` directement dans votre éditeur.

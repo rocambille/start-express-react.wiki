@@ -2,7 +2,7 @@
 
 ## Le continuum de tests
 
-StartER utilise une architecture de **tests pilotés par contrat** (située dans `tests/contracts.ts`) pour vérifier automatiquement la base de code. Bien que ce système soit efficace, il est abstrait et n'est pas recommandé pour les débutants.
+StartER utilise une architecture de **tests pilotés par contrat** (située dans le dossier `tests/contracts/`) pour vérifier automatiquement la base de code. Bien que ce système soit efficace, il est abstrait et n'est pas recommandé pour les débutants.
 
 Lorsque vous construisez vos propres fonctionnalités, la meilleure façon d'apprendre est d'écrire des tests "linéaires" standards en utilisant `vitest`, `supertest` et `testing-library`. Explorons comment les tests évoluent du plus simple au plus complexe.
 

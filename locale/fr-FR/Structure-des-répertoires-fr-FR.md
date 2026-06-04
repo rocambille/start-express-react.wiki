@@ -14,12 +14,14 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 ├── Dockerfile
 ├── index.html
 ├── server.ts
+├── data
+│   ├── mailpit
+│   └── sqlite
+│       └── database.sqlite
 └── src
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
-    │   ├── data
-    │   │   └── database.sqlite
     │   └── schema.sql
     ├── express
     │   ├── routes.ts
@@ -206,7 +208,7 @@ Les répertoires `express` et `react` sont le cœur de votre application StartER
 * un dossier **`modules`** (Express) ou **`components`** (React) contient votre logique métier et votre UI.
 * un fichier **`routes`** centralise l'enregistrement de tous les endpoints ou pages de l'application.
 
-Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`), la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html), et surtout le sous-répertoire `data/` qui va héberger le fichier de base de données local `database.sqlite` généré à la volée.
+Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`) et la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html). Le fichier de base de données local `database.sqlite` généré à la volée sera hébergé à la racine du projet dans le sous-répertoire `data/sqlite/`.
 
 Le répertoire `types` contient les définitions de types [TypeScript](https://www.typescriptlang.org/) partagées par l'ensemble de votre application StartER.
 
@@ -216,7 +218,7 @@ Ces répertoires constituent la base de votre application StartER.
 
 * **Partagez les variables non sensibles** : vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application StartER. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
 * **Ne commitez jamais de secrets** : votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) exécutant l'application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque critique de sécurité.
-* **Ignorez votre base de données locale** : le répertoire `src/database/data/` contenant `database.sqlite` est intentionnellement ignoré par Git via le fichier `.gitignore`. Ne le commitez pas pour éviter d'écraser les données locales des autres développeurs.
+* **Ignorez vos données locales** : le répertoire `data/` contenant votre base de données et vos emails locaux est intentionnellement ignoré par Git via le fichier `.gitignore`. Ne le commitez pas pour éviter d'écraser les données locales des autres développeurs.
 
 ## Voir aussi
 

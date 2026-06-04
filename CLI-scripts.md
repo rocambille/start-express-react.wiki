@@ -84,7 +84,7 @@ npm run database:seeder:load -- -n
 
 ### `database:sync`
 
-Resets your local SQLite database (`src/database/data/database.sqlite`) from the SQL schema and the test data.
+Resets your local SQLite database (`data/sqlite/database.sqlite`) from the SQL schema and the test data.
 
 ```bash
 npm run database:sync

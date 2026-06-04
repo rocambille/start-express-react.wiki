@@ -11,10 +11,11 @@ La plupart des frameworks Node.js sont massivement asynchrones. Bien que puissan
 * **Choix de StartER** : utiliser l'API synchrone de SQLite.
 * **Bénéfice IA** : le code est linéaire et plus facile à analyser et à générer pour un LLM sans erreurs structurelles.
 
-### Casting explicite vs Assertions de type
+### Validation de sortie vs Assertions de type
 L'IA génère souvent des "bugs silencieux" en supposant des structures de données qui n'existent pas.
-* **Choix de StartER** : reconstruire explicitement les objets depuis la base de données (ex : `Number(row.id)`).
-* **Bénéfice IA** : ces lignes explicites agissent comme des garde-fous à l'exécution. Si une IA génère un nouveau champ, elle est forcée de définir sa conversion de type, évitant ainsi les échecs silencieux.
+* **Choix de StartER** : valider les sorties de la base de données via un schéma Zod lié au type TypeScript (`z.ZodType<Item>`).
+* **Bénéfice IA** : Zod `.parse()` agit comme un garde-fou à l'exécution. Si une IA génère un nouveau champ dans le type, elle est forcée de mettre à jour le schéma d'exécution, évitant ainsi les échecs silencieux. Cela réduit le boilerplate du casting manuel des primitives (`Number()`, `String()`) tout en conservant une sécurité de typage parfaite.
+* **Séparation des responsabilités** : Notez que ce *Schéma de sortie* (pour la sécurité du typage) est strictement séparé du *Schéma d'entrée* dans les Validators (pour les règles métier).
 
 ### Structure de modules plate
 L'héritage profondément imbriqué ou les couches de services complexes déroutent les agents IA, les obligeant à "sauter" entre trop de fichiers.

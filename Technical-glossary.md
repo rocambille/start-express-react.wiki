@@ -49,4 +49,4 @@ Whenever a term seems obscure during a tutorial, feel free to come back and chec
 
 | Term | Definition | Introduced in |
 |------|------------|---------------|
-| **Contract-driven testing** | A testing method declaratively listing expected API cases and responses. | [[Testing]] |
+| **Contract-driven testing** | A testing method declaratively listing expected API cases and responses. | [[Contracts and verification]] |

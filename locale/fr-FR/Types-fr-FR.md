@@ -29,7 +29,7 @@ Les types définis ici sont automatiquement disponibles dans tout le code, sans 
 Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/ItemList.tsx` :
 
 ```typescript
-const items = use<Item[]>(cache("/api/items"));
+const items = use(cache<Item[]>("/api/items"));
 ```
 
 Ici, `Item[]` indique que la variable `items` contient un tableau d'objets conformes au type `Item`.
@@ -37,14 +37,22 @@ Ici, `Item[]` indique que la variable `items` contient un tableau d'objets confo
 De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
 
 ```typescript
-async readAll(limit: number, offset: number) {
+const itemSchema: z.ZodType<Item> = z.object({
+  id: z.number(),
+  title: z.string(),
+  user_id: z.number(),
+});
+
+// ...
+
+findAll(limit: number, offset: number): Item[] {
   // ...
 
-  return rows.map<Item>(({ id, title, user_id }) => ({ id, title, user_id }));
+  return rows.map((row) => itemSchema.parse(row));
 }
 ```
 
-Le même type `Item` est utilisé à la fois dans Express et React, garantissant une cohérence parfaite entre le backend et le frontend.
+Le même type `Item` est utilisé à la fois dans Express et React, garantissant une cohérence parfaite entre le backend et le frontend. Le schéma Zod lié à `z.ZodType<Item>` garantit la sécurité de typage à l'exécution.
 
 ### Fusion de déclaration pour l'interface Request d'Express
 

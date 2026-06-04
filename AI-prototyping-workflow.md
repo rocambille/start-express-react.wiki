@@ -5,7 +5,7 @@
 To move from an idea to a working feature in minutes, follow this structured loop. It provides the AI with the constraints it needs to be successful.
 
 ### Step 1: define the contract
-Before writing any logic, define the API behavior in `tests/contracts.ts`.
+Before writing any logic, define the API behavior in `tests/contracts/`.
 * **Why?** This provides a declarative *source of truth* that the AI can parse.
 * **Action**: add your new resource and its scenarios (success, bad_request, etc.) to the `contracts` object.
 
@@ -21,7 +21,7 @@ Use the CLI to create the module structure.
 Guide your AI agent using the context of the contract and the cloned files.
 * **Why?** AI works best when given a clear goal and a relevant example.
 * **Sample prompt**:
-    > "I've added a `task` module. Based on the `task` definitions in `tests/contracts.ts` and the logic in `src/express/modules/item`, implement the `taskRepository` and `taskActions`."
+    > "I've added a `task` module. Based on the `task` definitions in `tests/contracts/` and the logic in `src/express/modules/item`, implement the `taskRepository` and `taskActions`."
 
 ### Step 4: verify & fix
 Run the automated tests to catch AI hallucinations.

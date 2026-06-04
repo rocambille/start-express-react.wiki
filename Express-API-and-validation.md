@@ -2,7 +2,7 @@
 
 ## Request manipulation and security
 
-The backend must ensure that the data received via HTTP requests matches expectations before processing it. To reduce boilerplate code, StartER provides two utilities in `src/express/modules/utils.ts`: `createParamConverter` and `createValidator`.
+The backend must ensure that the data received via HTTP requests matches expectations before processing it. To reduce boilerplate code, StartER provides two utilities in `src/express/helpers`: `createParamConverter` and `createValidator`.
 
 ### Param converter (`createParamConverter`)
 
@@ -11,7 +11,7 @@ The backend must ensure that the data received via HTTP requests matches expecta
 The [`itemParamConverter.ts`](https://github.com/rocambille/start-express-react/blob/main/src/express/modules/item/itemParamConverter.ts) file uses the `createParamConverter` factory:
 
 ```typescript
-import { createParamConverter } from "../utils";
+import { createParamConverter } from "../../helpers/paramConverter";
 import itemRepository from "./itemRepository";
 
 export default createParamConverter(itemRepository, "item");
@@ -43,7 +43,7 @@ Example in `itemValidator.ts`:
 
 ```typescript
 import { z } from "zod";
-import { createValidator } from "../utils";
+import { createValidator } from "../../helpers/validation";
 
 const itemDTOSchema = z.object({
   title: z.string().max(255),
@@ -98,4 +98,4 @@ const edit: RequestHandler = (req, res) => {
 
 * [[Creating your first resource]]
 * [[React components and hooks]]
-* [[Testing]]
+* [[Creating your first tests]]

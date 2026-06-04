@@ -49,4 +49,4 @@ Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à ve
 
 | Terme | Définition | Introduit dans |
 |-------|-----------|----------------|
-| **Contract-driven testing** | Méthode de test listant de façon déclarative les cas et réponses attendus de l'API. | [[Tests|tests-fr-FR]] |
+| **Contract-driven testing** | Méthode de test listant de façon déclarative les cas et réponses attendus de l'API. | [[Contrats et vérification|contrats-et-verification-fr-FR]] |

@@ -40,7 +40,7 @@ Then, use it during submission in `action={}`:
 
 On the backend, Express middlewares use Zod to intercept invalid HTTP requests before they reach your actions.
 
-In your module (e.g., `itemValidator.ts`), add a validation schema and create a validation middleware. You can do this "by hand" (see below) or use the `createValidator` helper from `src/express/modules/utils.ts` (see the "tip" right after).
+In your module (e.g., `itemValidator.ts`), add a validation schema and create a validation middleware. You can do this "by hand" (see below) or use the `createValidator` helper from `src/express/helpers/validation.ts` (see the "tip" right after).
 
 ```typescript
 import { z } from "zod";
@@ -76,7 +76,7 @@ export default { validate };
 
 > [!TIP]
 >
-> You can also use the `createValidator` helper from `src/express/modules/utils.ts`. The code:
+> You can also use the `createValidator` helper from `src/express/helpers/validation.ts`. The code:
 >
 > ```typescript
 > // Validation middleware
@@ -102,7 +102,7 @@ export default { validate };
 > Becomes:
 > ```typescript
 > // Validation middleware using the helper
-> import createValidator from "./utils";
+> import { createValidator } from "../../helpers/validation";
 >
 > export default createValidator(itemSchema);
 > ```
@@ -118,6 +118,17 @@ import itemActions from "./itemActions";
 // The validation middleware runs BEFORE the `add` action
 router.post("/api/items", validateItem.validate, itemActions.add);
 ```
+
+## Repository Output Parsing
+
+While Validators (Input Schema) enforce business rules on incoming data, Repositories use Zod for **Output Parsing** (Output Schema). 
+
+By binding a Zod schema to a TypeScript type (`z.ZodType<Item>`), we safely cast raw primitives coming from SQLite without using `as Type` assertions.
+
+> [!IMPORTANT]
+> Keep your Input Schemas (Validators) and Output Schemas (Repositories) strictly separated. The Repository schema must NOT enforce constraints like `.min(1)`, it only ensures the object shape matches the TypeScript contract.
+
+For more details, see [[The Repository pattern]].
 
 ## Best practices and use cases
 

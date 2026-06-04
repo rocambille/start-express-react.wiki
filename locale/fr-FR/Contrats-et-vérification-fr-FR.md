@@ -2,7 +2,7 @@
 
 ## La vérification à l'ère de l'IA
 
-Dans StartER, les tests ne sont pas seulement là pour attraper des bugs ; ils servent de **garde-fous pour l'IA** et de **documentation vivante**. En définissant le comportement de l'API de manière déclarative, vous fournissez une spécification claire que les agents IA peuvent utiliser pour générer et vérifier du code.
+Dans StartER, les tests ne sont pas seulement là pour attraper des bugs ; ils servent de **garde-fous pour l'IA** et de **documentation vivante**. En définissant le comportement de l'API de manière déclarative dans le dossier `tests/contracts/`, vous fournissez une spécification claire que les agents IA peuvent utiliser pour générer et vérifier du code.
 
 > [!TIP]
 > Lancez la suite complète avec :
@@ -14,9 +14,9 @@ Dans StartER, les tests ne sont pas seulement là pour attraper des bugs ; ils s
 
 Au lieu d'écrire des fichiers de test impératifs, StartER utilise une approche basée sur des **contrats**.
 
-### Le fichier `tests/contracts.ts`
+### Le dossier `tests/contracts/`
 
-Ce fichier est la **source unique de vérité** pour votre API. Puisqu'il s'agit d'un objet TypeScript structuré, les agents IA peuvent l'analyser pour comprendre exactement ce qu'ils doivent construire.
+Ces fichiers sont la **source unique de vérité** pour votre API. Puisqu'ils exportent un objet TypeScript structuré, les agents IA peuvent les analyser pour comprendre exactement ce qu'ils doivent construire.
 
 ```typescript
 // Exemple de contrat pour la lecture d'un item
@@ -82,7 +82,7 @@ it("should display an item", async () => {
 
 ## Bonnes pratiques pour la vérification IA
 
-* **Contrat d'abord** : mettez toujours à jour `contracts.ts` *avant* de demander à l'IA d'implémenter la logique.
+* **Contrat d'abord** : mettez toujours à jour les contrats dans le dossier `tests/contracts/` *avant* de demander à l'IA d'implémenter la logique.
 * **Données réalistes** : utilisez des données proches de la réalité dans vos mocks pour que l'IA ait de bons exemples de structures de données.
 * **Snake case** : nommez vos scénarios en snake_case (ex : `bad_request`, `unauthorized`) pour la cohérence.
 

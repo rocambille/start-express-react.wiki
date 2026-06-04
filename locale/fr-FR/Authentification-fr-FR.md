@@ -30,8 +30,8 @@ src/express/modules/auth/
 | ------- | ----------------------- | ------------------------ | -------------------------------------------- |
 | POST    | `/api/auth/magic-link`  | `sendMagicLink`          | Envoie le lien de connexion par email        |
 | POST    | `/api/auth/verify`      | `verifyMagicLink`        | Vérifie le jeton opaque et pose le cookie    |
-| DELETE  | `/api/auth/logout`      | `destroyAccessToken`     | Déconnexion (supprime le cookie)             |
-| GET     | `/api/me`               | `readMe`                 | Renvoie l'utilisateur connecté (`req.me`)    |
+| POST    | `/api/auth/logout`      | `destroyAccessToken`     | Déconnexion (supprime le cookie)             |
+| GET     | `/api/users/me`         | `readMe`                 | Renvoie l'utilisateur connecté (`req.me`)    |
 
 #### Envoi du lien (`sendMagicLink`) et stratégie d'email hybride
 
@@ -72,7 +72,7 @@ const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: "strict",
-  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 jours
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours
 };
 
 res.cookie("__Host-auth", sessionToken, cookieOptions);
@@ -83,14 +83,18 @@ res.cookie("__Host-auth", sessionToken, cookieOptions);
 Certaines routes nécessitent d'identifier l'utilisateur. StartER injecte l'**entité User complète** dans `req.me`.
 
 ```typescript
-const verifyAccessToken: RequestHandler = async (req, res, next) => {
+const verifyAccessToken: RequestHandler = (req, res, next) => {
   const token = req.cookies["__Host-auth"];
   const payload = auth.verify(token); // Vérifie la signature du JWT
 
   // Récupère l'utilisateur depuis la base de données
-  const me = await userRepository.find(Number(payload.sub));
+  const me = userRepository.find(Number(payload.sub));
 
   if (me == null) throw new Error("User not found");
+
+  // Rafraîchit le cookie (prolonge l'expiration)
+  const freshToken = auth.signSession({ sub: me.id.toString() });
+  res.cookie("__Host-auth", freshToken, cookieOptions);
 
   req.me = me; // Injecte l'utilisateur dans la requête
 
@@ -111,7 +115,7 @@ La logique est centralisée dans `src/react/components/auth/AuthContext.tsx`.
 
 #### Persistance de la session
 
-Au chargement de l'application, le routeur React (via la fonction `loader` de la route racine) appelle `/api/me`. Si le cookie est présent et valide, l'utilisateur est récupéré et automatiquement injecté dans le composant `AuthProvider`.
+Au chargement de l'application, le routeur React (via la fonction `loader` de la route racine) appelle `/api/users/me`. Si le cookie est présent et valide, l'utilisateur est récupéré et automatiquement injecté dans le composant `AuthProvider`.
 
 ```typescript
 // src/react/routes.tsx
@@ -119,7 +123,7 @@ export const routes = [
   {
     loader: async ({ request }) => {
       // Sur le serveur : transfert explicite des cookies
-      const response = await fetch("/api/me", {
+      const response = await fetch("/api/users/me", {
         headers: { cookie: request.headers.get("cookie") ?? "" },
       });
       const me = response.ok ? await response.json() : null;

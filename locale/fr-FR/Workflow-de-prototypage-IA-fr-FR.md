@@ -5,7 +5,7 @@
 Pour passer d'une idée à une fonctionnalité opérationnelle en quelques minutes, suivez cette boucle structurée. Elle fournit à l'IA les contraintes dont elle a besoin pour réussir.
 
 ### Étape 1 : définir le contrat
-Avant d'écrire toute logique, définissez le comportement de l'API dans `tests/contracts.ts`.
+Avant d'écrire toute logique, définissez le comportement de l'API dans le dossier `tests/contracts/`.
 * **Pourquoi ?** Cela fournit une *source de vérité* déclarative que l'IA peut analyser.
 * **Action** : ajoutez votre nouvelle ressource et ses scénarios (success, bad_request, etc.) à l'objet `contracts`.
 
@@ -21,7 +21,7 @@ Utilisez la CLI pour créer la structure du module.
 Guidez votre agent IA en utilisant le contexte du contrat et des fichiers clonés.
 * **Pourquoi ?** L'IA fonctionne mieux lorsqu'on lui donne un objectif clair et un exemple pertinent.
 * **Exemple de prompt** :
-    > "J'ai ajouté un module `task`. En te basant sur les définitions de `task` dans `tests/contracts.ts` et sur la logique de `src/express/modules/item`, implémente le `taskRepository` et les `taskActions`."
+    > "J'ai ajouté un module `task`. En te basant sur les définitions de `task` dans le dossier `tests/contracts/` et sur la logique de `src/express/modules/item`, implémente le `taskRepository` et les `taskActions`."
 
 ### Étape 4 : vérifier et corriger
 Lancez les tests automatisés pour détecter les hallucinations de l'IA.

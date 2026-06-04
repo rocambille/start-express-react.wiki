@@ -94,7 +94,7 @@ Create an `About.tsx` file in the `src/react/components` folder:
 function About() {
   return (
     <>
-      <h1>À propos</h1>
+      <h1>About</h1>
       <p>StartER rocks !</p>
     </>
   );
@@ -157,16 +157,16 @@ Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 ```tsx
 import { use } from "react";
 
-import { cache } from "./utils";
+import { cache } from "../helpers/cache";
 
 function About() {
-  const { message } = use<{ message: string }>(cache("/api/hello"));
+  const { message } = use(cache<{ message: string }>("/api/hello"));
 
   return (
     <>
-      <h1>À propos</h1>
+      <h1>About</h1>
       <p>StartER rocks !</p>
-      <p>Message de l'API : "{message}"</p>
+      <p>Message from the API : "{message}"</p>
     </>
   );
 }

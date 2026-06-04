@@ -2,7 +2,7 @@
 
 ## The testing continuum
 
-StartER uses an advanced **Contract-driven testing** architecture (located in `tests/contracts.ts`) to automatically verify the core framework's health. While this is powerful, it is abstract and not recommended for beginners.
+StartER uses an advanced **Contract-driven testing** architecture (located in `tests/contracts/`) to automatically verify the core framework's health. While this is powerful, it is abstract and not recommended for beginners.
 
 When building your own features, the best way to learn is by writing standard, "linear" tests using `vitest`, `supertest`, and `testing-library`. Let's explore how tests evolve from simple to complex.
 
