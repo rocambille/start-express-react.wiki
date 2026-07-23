@@ -33,7 +33,13 @@ describe("Hello API", () => {
 });
 ```
 
-Run `npm run test` in your terminal. The test will fail because the route doesn't exist yet. This is the first step of Test-Driven Development (TDD).
+Open a terminal in the root folder of the application and run the following command:
+
+```bash
+npm run test
+```
+
+The test will fail because the route doesn't exist yet. This is the first step of Test-Driven Development (TDD).
 
 **Step 2: create a routes file**
 
@@ -181,6 +187,173 @@ Reload the http://localhost:5173/about page. You should now see the "hello, worl
 🎉 If you see the "hello, world!" message in your browser, your integration is successful.
 You've just completed a full loop between the React client and the Express server!
 
+### Exercise 4: Extending an existing resource
+
+Now that you can connect the frontend to the backend, let's practice modifying an existing resource. We'll add a `description` field to the `item` resource. This exercise walks you through a real modification cycle: database → types → backend → frontend.
+
+**Step 1: update the database schema**
+
+Open `src/database/schema.sql` and add a `description` column to the `item` table:
+
+```sql
+create table item (
+  id integer primary key not null,
+  title varchar(255) not null,
+  description text default '',
+  created_at datetime default current_timestamp,
+  deleted_at datetime default null,
+  user_id integer not null,
+  foreign key(user_id) references user(id) on delete cascade
+);
+```
+
+Then reset the database to apply the change:
+
+```bash
+npm run database:reset
+```
+
+> [!CAUTION]
+> This command erases all existing data. During prototyping, this is expected and safe.
+
+**Step 2: update the shared type**
+
+Open `src/types/index.d.ts` and add `description` to the `Item` type:
+
+```typescript
+type Item = {
+  id: RowId;
+  title: string;
+  description: string;
+  user_id: RowId;
+};
+```
+
+After saving, TypeScript will immediately report errors wherever `Item` is used without the new field. This is the type system working for you: it acts as a checklist of all the files you need to update.
+
+**Step 3: update the repository**
+
+Open `src/express/modules/item/itemRepository.ts`. You need to update three things:
+
+1. The Zod output schema:
+    ```typescript
+    const itemSchema: z.ZodType<Item> = z.object({
+      id: z.number(),
+      title: z.string(),
+      description: z.string(),
+      user_id: z.number(),
+    });
+    ```
+
+2. The SQL queries in `find` and `findAll` to include the new column:
+    ```sql
+    select id, title, description, user_id from item where ...
+    ```
+
+3. The `create` and `update` methods to handle `description`:
+    ```typescript
+    create(item: Omit<Item, "id">): RowId {
+      const result = database
+        .prepare("insert into item (title, description, user_id) values (?, ?, ?)")
+        .run(item.title, item.description, item.user_id);
+
+      return result.lastInsertRowid;
+    }
+    ```
+
+**Step 4: update the validator**
+
+Open `src/express/modules/item/itemValidator.ts` and add `description` to the DTO schema:
+
+```typescript
+const itemDTOSchema = z.object({
+  title: z.string().max(255),
+  description: z.string().max(1000).optional().default(""),
+  user_id: z.number(),
+});
+```
+
+**Step 5: update the React form**
+
+Open `src/react/components/item/ItemForm.tsx` and add an input for the description. You'll also need to update the Zod schema and the `FormData` extraction in the form's `action`.
+
+**Step 6: verify the result**
+
+Run the development server (`npm run dev`) and test the full cycle:
+
+1. Create a new item with a description
+2. Verify the description appears on the item's detail page
+3. Edit the item and change the description
+
+🎉 If everything works, congratulations! You've just completed a full modification cycle across the entire stack: **database → types → backend → frontend**.
+
+> [!TIP]
+> Notice how TypeScript guided you through the process. After changing the `Item` type, the compiler told you exactly which files needed updating. This is the power of shared types in StartER.
+
+### Exercise 5: Fixing the broken tests
+
+If you run `npm run test` after Exercise 4, the tests will fail. This is expected! The tests don't know about the new `description` field yet. This exercise teaches you how to keep tests in sync with your code.
+
+**Step 1: understand why the tests fail**
+
+Run the tests:
+
+```bash
+npm run test
+```
+
+The errors point to the **contracts** (`tests/contracts/items.ts`) and the **fixtures** (`tests/fixtures/items.ts`). These files define the test data and expected API behaviors. They don't know about the `description` field yet.
+
+**Step 2: update the fixtures**
+
+Open `tests/fixtures/items.ts` and add the `description` field to each item:
+
+```typescript
+export const allItems: Item[] = [
+  {
+    id: 1,
+    title: "Stuff",
+    description: "",
+    user_id: fooUser.id,
+  },
+  {
+    id: 2,
+    title: "Doodads",
+    description: "",
+    user_id: barUser.id,
+  },
+];
+```
+
+**Step 3: update the contracts**
+
+Open `tests/contracts/items.ts` and add `description` to the `body` of every request that sends data (the `add` and `edit` cases):
+
+```typescript
+// In the "add > success" case
+request: {
+  body: { title: "new item", description: "" },
+  jwtPayload: { sub: fooUser.id },
+},
+
+// In the "edit > success", "edit > forbidden", "edit > not_found" cases
+request: {
+  body: { title: "updated", description: allItems[0].description },
+  jwtPayload: { sub: allItems[0].user_id },
+},
+```
+
+**Step 4: run the tests again**
+
+```bash
+npm run test
+```
+
+🎉 If all tests pass, congratulations! You now understand the role of contracts and fixtures in StartER's verification system.
+
+> [!TIP]
+> Contracts are the **source of truth** for your API. By updating them *before* or *right after* your implementation, you maintain living documentation that automatically verifies your code.
+
 ### Congratulations!
 
 You have completed the introductory exercises for StartER! You know how to:
@@ -188,10 +361,13 @@ You have completed the introductory exercises for StartER! You know how to:
 1. Create an API endpoint with Express
 2. Create a React page and connect it to the router
 3. Connect the frontend to the backend to display dynamic data
+4. Modify an existing resource across the full stack
+5. Update tests to reflect your changes
 
 ## Best practices and use cases
 
 * **Proceed step by step**: test each part (backend isolated, then frontend isolated) before attempting to connect them. This greatly facilitates debugging in case of data retrieval issues.
+* **Let TypeScript guide you**: when modifying a shared type, follow the compiler errors. They show you every file that needs updating.
 
 ## See also
 

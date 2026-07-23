@@ -10,9 +10,8 @@ All the commands listed below can be run directly in your terminal with `npm run
 | :--- | :--- |
 | `npm run make:clone` | Duplicates an existing module with automatic renaming |
 | `npm run make:purge` | Removes example modules (item, auth, user) |
-| `npm run database:schema:load` | Loads the SQL schema into the SQLite database |
-| `npm run database:seeder:load` | Loads the test data into the SQLite database |
-| `npm run database:sync` | Loads the SQL schema and the test data into the SQLite database |
+| `npm run database:reset` | Drops all tables and replays all SQL files (schema + migrations + seeder) |
+| `npm run database:migrate` | Applies un-applied migration scripts (production: preserves data) |
 | `npm run install:check` | Verifies the installation and the database file accessibility |
 | `npm run biome:check` | Checks code style and quality with Biome |
 | `npm run biome:fix` | Automatically fixes formatting issues (Biome) |
@@ -56,50 +55,42 @@ npm run make:purge -- --keep-auth
 > [!WARNING]
 > This operation is **reversible** thanks to version control with Git.
 
-### `database:schema:load`
+### `database:reset`
 
-Loads the SQL schema (`src/database/schema.sql`) into the SQLite database.
+Drops all tables and replays all SQL files from scratch: `schema.sql` first, then migration scripts from `src/database/migrations/` in alphabetical order, then `seeder.sql`.
 
 ```bash
-npm run database:schema:load
+npm run database:reset
 ```
 
 To bypass the confirmation prompt (useful in CI/CD):
 ```bash
-npm run database:schema:load -- -n
+npm run database:reset -- -n
 ```
 
-### `database:seeder:load`
+This also populates a `_migrations` tracking table, so you can run `database:migrate` afterward without conflicts.
 
-Loads the test data (`src/database/seeder.sql`) into the SQLite database.
+### `database:migrate`
+
+Applies only un-applied SQL files to an existing database, preserving data. Designed for production deployments.
 
 ```bash
-npm run database:seeder:load
+npm run database:migrate
 ```
 
 To bypass the confirmation prompt (useful in CI/CD):
 ```bash
-npm run database:seeder:load -- -n
+npm run database:migrate -- -n
 ```
 
-### `database:sync`
+This command:
+- Backs up the database before applying changes
+- Skips already-applied files (tracked in a `_migrations` table)
+- Warns if an applied file has been modified (checksum mismatch)
+- Wraps all changes in a transaction (all-or-nothing)
+- Does NOT apply `seeder.sql` (test data is a development concern)
 
-Resets your local SQLite database (`data/sqlite/database.sqlite`) from the SQL schema and the test data.
-
-```bash
-npm run database:sync
-```
-
-This is equivalent to:
-
-```bash
-npm run database:schema:load && npm run database:seeder:load
-```
-
-To bypass the confirmation prompt (useful in CI/CD):
-```bash
-npm run database:sync -- -n
-```
+See [[Database migrations]] for the full explanation.
 
 ### `install:check`
 
@@ -119,7 +110,7 @@ npm run types:check    # Checks typing
 
 ## Best practices and use cases
 
-* **Clean reset**: use `npm run database:sync` regularly during development to restart from a known and clean database state.
+* **Clean reset**: use `npm run database:reset` regularly during development to restart from a known and clean database state.
 * **Pre-commit check**: the pre-commit hook runs `npm run types:check`, `npm run biome:check` and `npx vitest run --exclude tests/install`. You can run them manually before committing your changes to ensure the code meets project standards.
 * **Zero-Config**: thanks to SQLite, none of these scripts require launching Docker beforehand, making the development cycle much faster.
 
@@ -128,3 +119,4 @@ npm run types:check    # Checks typing
 * [[Installation]]
 * [[Directory structure]]
 * [[Database]]
+* [[Database migrations]]

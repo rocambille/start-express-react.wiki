@@ -22,6 +22,8 @@
 
 &emsp;[[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]
 
+&emsp;[[Dépannage|dépannage-fr-FR]]
+
 **Explications**
 
 &emsp;[[Structure des répertoires|structure-des-répertoires-fr-FR]]
@@ -37,6 +39,8 @@
 &emsp;[[Autorisation|autorisation-fr-FR]]
 
 &emsp;[[Sécurité|sécurité-fr-FR]]
+
+&emsp;[[Gestion des erreurs|gestion-des-erreurs-fr-FR]]
 
 &emsp;[[Contrats et vérification|contrats-et-vérification-fr-FR]]
 
@@ -67,3 +71,5 @@
 &emsp;[[Un serveur unique|un-serveur-unique-fr-FR]]
 
 &emsp;[[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]
+
+&emsp;[[Migrations de base de données|migrations-de-base-de-données-fr-FR]]

@@ -89,6 +89,12 @@ Maintenant, vous pouvez installer les dépendances dans le répertoire local `no
 npm install
 ```
 
+Vous pouvez également ouvrir le dossier avec votre éditeur de code préféré. Par exemple, avec VSCode :
+
+```bash
+code .
+```
+
 ### Configuration initiale
 
 Selon l'environnement d'exécution de l'application, vous trouverez utile de disposer de valeurs de configuration différentes.
@@ -124,7 +130,7 @@ Pour une description détaillée de chaque variable et des options avancées, co
 Une fois l'application créée et configurée, générez votre base de données locale (fichier `database.sqlite`) à partir du schéma fourni par défaut :
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 Nous vous recommandons de vérifier que l'installation et la configuration sont correctes avant de continuer :

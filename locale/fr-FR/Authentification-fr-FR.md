@@ -11,6 +11,50 @@ Le processus dans StartER repose sur un lien de connexion envoyé par email :
 5. Un **token JWT** de session est généré et stocké dans un **cookie HTTP-only**.
 6. Le frontend React est informé de la connexion via le `AuthContext`.
 
+```text
+  Navigateur                 Serveur Express             Base de données
+     │                            │                          │
+     │  POST /auth/magic-link     │                          │
+     │  { email }                 │                          │
+     │───────────────────────────>│                          │
+     │                            │  Chercher ou créer       │
+     │                            │  l'utilisateur           │
+     │                            │─────────────────────────>│
+     │                            │<─────────────────────────│
+     │                            │                          │
+     │                            │  Stocker le hash du jeton│
+     │                            │─────────────────────────>│
+     │                            │                          │
+     │                            │  Envoyer l'email ───────────>>
+     │                            │                          │
+     │  204 No Content            │                          │
+     │<───────────────────────────│                          │
+     │                            │                          │
+     │  L'utilisateur clique      │                          │
+     │  sur le lien               │                          │
+     │                            │                          │
+     │  POST /auth/verify         │                          │
+     │  { token }                 │                          │
+     │───────────────────────────>│                          │
+     │                            │  Comparer le hash        │
+     │                            │─────────────────────────>│
+     │                            │  ✓ Valide, non expiré    │
+     │                            │<─────────────────────────│
+     │                            │                          │
+     │  Set-Cookie:               │                          │
+     │  __Host-auth=<JWT>         │                          │
+     │<───────────────────────────│                          │
+     │                            │                          │
+     │  GET /users/me             │                          │
+     │  Cookie: __Host-auth       │                          │
+     │───────────────────────────>│                          │
+     │                            │  Vérifier le JWT,        │
+     │                            │  charger l'utilisateur   │
+     │                            │─────────────────────────>│
+     │  { id, email, name }       │                          │
+     │<───────────────────────────│                          │
+```
+
 ## Implémentation dans StartER
 
 ### Côté serveur : Express

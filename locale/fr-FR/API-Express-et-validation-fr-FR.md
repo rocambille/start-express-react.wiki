@@ -63,6 +63,24 @@ export default createValidator(itemDTOSchema, (req) => ({
 * **Fail fast** : si les données sont invalides, le serveur renvoie immédiatement un `400 Bad Request` avec le détail des erreurs Zod.
 * **Données de confiance** : le second argument optionnel permet de "fusionner" les données du client avec des données serveur (comme `req.me.id`).
 
+> [!NOTE]
+> **Comprendre le flux d'extraction** : le second argument de `createValidator` est une **fonction d'extraction** qui s'exécute *avant* la validation Zod. Le flux est :
+>
+> 1. `extract(req)` fusionne `req.body` avec des données serveur de confiance (ex : `user_id: req.me.id`)
+> 2. `schema.safeParse(extractedData)` valide le résultat *fusionné*
+>
+> Le schéma Zod valide donc `user_id` même s'il a été écrasé par le serveur. C'est intentionnel : le schéma valide la *forme complète des données* qui seront transmises au repository, pas uniquement les entrées du client. Si vous retiriez `user_id` du schéma, Zod le supprimerait lors de l'assainissement et le repository recevrait un objet incomplet.
+>
+> ```text
+> Le client envoie :  { title: "Mon item", user_id: 999 }
+>                           ↓
+> extract(req) :      { title: "Mon item", user_id: req.me.id }  ← écrasement
+>                           ↓
+> safeParse() :       valide { title: string, user_id: number }  ← forme complète
+>                           ↓
+> req.body =          { title: "Mon item", user_id: 42 }  ← assaini et de confiance
+> ```
+
 ## Utilisation dans les routes
 
 L'association de ces outils permet de garder les routes et les actions extrêmement propres :

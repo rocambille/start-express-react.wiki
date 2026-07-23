@@ -15,7 +15,7 @@ In development mode, the server is launched with Vite configured in *middleware 
 First, initialize your local database if you haven't already:
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 Then, launch the server:
@@ -25,6 +25,9 @@ npm run dev
 ```
 
 The Express server is then accessible at: `http://localhost:5173`. This mode uses raw sources (TypeScript, JSX...) without going through a build process.
+
+> [!NOTE]
+> In production deployments, do not run `database:reset` as it drops all existing tables and data. Instead, run `npm run database:migrate` to safely evolve your schema. See [[Database migrations]] for details.
 
 #### Local production mode
 
@@ -140,3 +143,4 @@ my-domain.com {
 
 * [[One server]]
 * [[Installation]]
+* [[Database migrations]]

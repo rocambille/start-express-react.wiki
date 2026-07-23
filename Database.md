@@ -73,7 +73,10 @@ console.log("New ID:", result.lastInsertRowid);
 
 ### Schema
 
-The database schema is defined in the `src/database/schema.sql` file.
+The database schema is defined in the `src/database/schema.sql` file. During prototyping, you edit this file freely to define your tables.
+
+> [!NOTE]
+> If you deploy your application to production, `schema.sql` becomes frozen after first deployment. See [[Database migrations]] for details.
 
 Here is an example of a minimal schema provided with StartER:
 
@@ -125,29 +128,27 @@ values
 
 This seeder inserts some example records into the `user` and `item` tables.
 
-### Synchronization
+### Reset
 
-To apply the schema to your local SQLite file, use the command:
-
-```bash
-npm run database:schema:load
-```
-
-To use the seeder:
+To drop all tables and replay all SQL files (schema + migrations + seeder) from scratch, use:
 
 ```bash
-npm run database:seeder:load
-```
-
-You can do both in one command with:
-
-```bash
-npm run database:sync
+npm run database:reset
 ```
 
 > [!CAUTION]
-> **Warning:** These commands are useful during development to easily reset your database, but **all the previous data will be lost**.
-> They prompt for confirmation before execution, unless the `--no-interaction` or `-n` argument is passed (useful for CI/CD environments).
+> **Warning:** This command is useful during development to easily reset your database, but **all the previous data will be lost**.
+> It prompts for confirmation before execution, unless the `--no-interaction` or `-n` argument is passed (useful for CI/CD environments).
+
+### Migrate
+
+To apply only un-applied migrations to an existing database (preserving data), use:
+
+```bash
+npm run database:migrate
+```
+
+This command is designed for production deployments. See [[Database migrations]] for the full explanation.
 
 ## Exploring the database
 
@@ -178,3 +179,4 @@ foreign key(user_id) references user(id) on delete cascade
 * [[The Repository pattern]]
 * [[Creating your first resource]]
 * [[Many-to-many and transactions]]
+* [[Database migrations]]

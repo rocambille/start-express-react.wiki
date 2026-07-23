@@ -10,9 +10,8 @@ Toutes les commandes listées ci-dessous peuvent être exécutées directement d
 | :--- | :--- |
 | `npm run make:clone` | Duplique un module existant avec renommage automatique |
 | `npm run make:purge` | Supprime les modules d'exemple (item, auth, user) |
-| `npm run database:schema:load` | Charge le schéma SQL dans la base de données SQLite |
-| `npm run database:seeder:load` | Charge les données de test dans la base de données SQLite |
-| `npm run database:sync` | Charge le schéma SQL et les données de test dans la base de données SQLite |
+| `npm run database:reset` | Supprime toutes les tables et rejoue tous les fichiers SQL (schéma + migrations + seeder) |
+| `npm run database:migrate` | Applique les scripts de migration non appliqués (production : préserve les données) |
 | `npm run install:check` | Vérifie la validité de l'installation et de la base de données |
 | `npm run biome:check` | Vérifie le style et la qualité du code avec Biome |
 | `npm run biome:fix` | Corrige automatiquement les problèmes de formatage (Biome) |
@@ -56,50 +55,42 @@ npm run make:purge -- --keep-auth
 > [!WARNING]
 > Cette opération est **réversible** grâce au suivi des versions avec Git.
 
-### `database:schema:load`
+### `database:reset`
 
-Charge le schéma SQL (`src/database/schema.sql`) dans la base de données SQLite.
+Supprime toutes les tables et rejoue tous les fichiers SQL depuis le début : `schema.sql` d'abord, puis les scripts de migration de `src/database/migrations/` par ordre alphabétique, puis `seeder.sql`.
 
 ```bash
-npm run database:schema:load
+npm run database:reset
 ```
 
 Pour ignorer l'invite de confirmation (utile en CI/CD) :
 ```bash
-npm run database:schema:load -- -n
+npm run database:reset -- -n
 ```
 
-### `database:seeder:load`
+Cette commande alimente également une table de suivi `_migrations`, de sorte que vous pouvez exécuter `database:migrate` par la suite sans conflit.
 
-Charge les données de test (`src/database/seeder.sql`) dans la base de données SQLite.
+### `database:migrate`
+
+Applique uniquement les fichiers SQL non encore appliqués à une base de données existante, préservant ainsi les données. Conçu pour les déploiements en production.
 
 ```bash
-npm run database:seeder:load
+npm run database:migrate
 ```
 
 Pour ignorer l'invite de confirmation (utile en CI/CD) :
 ```bash
-npm run database:seeder:load -- -n
+npm run database:migrate -- -n
 ```
 
-### `database:sync`
+Cette commande :
+- Sauvegarde la base de données avant d'appliquer les modifications
+- Ignore les fichiers déjà appliqués (suivis dans une table `_migrations`)
+- Avertit si un fichier déjà appliqué a été modifié (différence de checksum)
+- Encapsule toutes les modifications dans une transaction (tout ou rien)
+- N'applique PAS `seeder.sql` (les données de test concernent uniquement le développement)
 
-Réinitialise votre base de données SQLite locale (`data/sqlite/database.sqlite`) à partir du schéma SQL et des données de test.
-
-```bash
-npm run database:sync
-```
-
-C'est l'équivalent de :
-
-```bash
-npm run database:schema:load && npm run database:seeder:load
-```
-
-Pour ignorer l'invite de confirmation (utile en CI/CD) :
-```bash
-npm run database:sync -- -n
-```
+Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]] pour plus d'explications.
 
 ### `install:check`
 
@@ -119,7 +110,7 @@ npm run types:check    # Vérifie le typage
 
 ## Bonnes pratiques et cas d'usage
 
-* **Réinitialisation propre** : utilisez `npm run database:sync` régulièrement pendant le développement pour repartir d'un état de base de données connu et propre.
+* **Réinitialisation propre** : utilisez `npm run database:reset` régulièrement pendant le développement pour repartir d'un état de base de données connu et propre.
 * **Vérification avant commit** : le hook pre-commit lance `npm run types:check`, `npm run biome:check` et `npx vitest run --exclude tests/install`. Vous pouvez les lancer manuellement avant de commiter vos changements pour vous assurer que le code respecte les standards du projet.
 * **Zéro-Config** : grâce à SQLite, aucun de ces scripts ne nécessite de lancer Docker au préalable, ce qui rend le cycle de développement beaucoup plus rapide.
 
@@ -128,3 +119,4 @@ npm run types:check    # Vérifie le typage
 * [[Installation|installation-fr-FR]]
 * [[Structure des répertoires|structure-des-répertoires-fr-FR]]
 * [[Database|database-fr-FR]]
+* [[Migrations de base de données|migrations-de-base-de-données-fr-FR]]

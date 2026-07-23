@@ -73,7 +73,10 @@ console.log("Nouvel ID:", result.lastInsertRowid);
 
 ### Schéma
 
-Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`.
+Le schéma de la base de données est défini dans le fichier `src/database/schema.sql`. Pendant le prototypage, vous modifiez ce fichier librement pour définir vos tables.
+
+> [!NOTE]
+> Si vous déployez votre application en production, `schema.sql` devient gelé après le premier déploiement. Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]] pour plus de détails.
 
 Voici un exemple de schéma minimal fourni avec StartER :
 
@@ -125,29 +128,27 @@ values
 
 Ce seeder insère quelques enregistrements d'exemple dans les tables `user` et `item`.
 
-### Synchronisation
+### Réinitialisation (Reset)
 
-Pour appliquer le schéma à votre fichier SQLite local, utilisez la commande :
-
-```bash
-npm run database:schema:load
-```
-
-Pour utiliser le seeder :
+Pour supprimer toutes les tables et rejouer tous les fichiers SQL (schéma + migrations + seeder) depuis le début, utilisez :
 
 ```bash
-npm run database:seeder:load
-```
-
-Vous pouvez faire les deux en une commande avec :
-
-```bash
-npm run database:sync
+npm run database:reset
 ```
 
 > [!CAUTION]
-> **Attention :** ces commandes sont utiles pendant le développement pour réinitialiser facilement votre base de données, mais **toutes les données précédentes** seront **perdues**.
-> Les commandes demandent confirmation avant l'exécution, sauf si l'argument `--no-interaction` ou `-n` est passé (utile pour les environnements CI/CD).
+> **Attention :** cette commande est utile pendant le développement pour réinitialiser facilement votre base de données, mais **toutes les données précédentes** seront **perdues**.
+> Elle demande confirmation avant l'exécution, sauf si l'argument `--no-interaction` ou `-n` est passé (utile pour les environnements CI/CD).
+
+### Migration (Migrate)
+
+Pour appliquer uniquement les migrations non encore appliquées sur une base de données existante (en préservant les données), utilisez :
+
+```bash
+npm run database:migrate
+```
+
+Cette commande est conçue pour les déploiements en production. Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]] pour l'explication complète.
 
 ## Explorer la base de données
 
@@ -178,3 +179,4 @@ foreign key(user_id) references user(id) on delete cascade
 * [[Le pattern Repository|le-pattern-repository-fr-FR]]
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
 * [[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]
+* [[Migrations de base de données|migrations-de-base-de-données-fr-FR]]

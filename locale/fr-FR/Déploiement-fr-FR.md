@@ -16,7 +16,7 @@ Cela permet de bénéficier du rechargement à chaud, d'un rendu serveur (SSR) d
 Commencez par initialiser votre base de données locale si ce n'est pas déjà fait :
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 Ensuite, lancez le serveur :
@@ -26,6 +26,9 @@ npm run dev
 ```
 
 Le serveur Express est alors accessible sur l'adresse : `http://localhost:5173`. Ce mode utilise les sources brutes (TypeScript, JSX...) sans passer par un processus de build.
+
+> [!NOTE]
+> Pour les déploiements en production, ne lancez pas `database:reset` car cette commande supprime toutes les tables et données existantes. Utilisez plutôt `npm run database:migrate` pour faire évoluer votre schéma en toute sécurité. Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]] pour plus de détails.
 
 #### Mode production locale
 
@@ -79,7 +82,7 @@ Le build client et serveur sera généré dans `dist/`, et le serveur Express se
 
 #### Base de données et persistance
 
-Puisque StartER utilise SQLite, la base de données est un simple fichier situé dans `src/database/data/database.sqlite`.
+Puisque StartER utilise SQLite, la base de données est un simple fichier situé dans `data/sqlite/database.sqlite`.
 
 Pour conserver vos données lors d'un déploiement avec Docker, vous devez utiliser un **volume** qui pointe vers le répertoire des données :
 
@@ -89,7 +92,7 @@ services:
   server:
     # ... configuration du serveur ...
     volumes:
-      - ./src/database/data:/app/src/database/data
+      - ./data/sqlite:/app/data/sqlite
 ```
 
 Ainsi, même si vous recréez le conteneur, le fichier SQLite restera intact sur votre machine hôte.
@@ -135,9 +138,10 @@ mon-domaine.com {
 
 * **Ne commitez jamais** le fichier `.env` ou le fichier `database.sqlite` (ils sont exclus par défaut dans le `.gitignore`).
 * En production, utilisez toujours une clé `APP_SECRET` forte et unique.
-* Assurez-vous que le dossier `src/database/data` possède les droits d'écriture pour l'utilisateur qui lance le serveur.
+* Assurez-vous que le dossier `data/sqlite` possède les droits d'écriture pour l'utilisateur qui lance le serveur.
 
 ## Voir aussi
 
 * [[Un serveur unique|un-serveur-unique-fr-FR]]
 * [[Installation|installation-fr-FR]]
+* [[Migrations de base de données|migrations-de-base-de-données-fr-FR]]

@@ -23,7 +23,10 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
-    │   └── schema.sql
+    │   ├── schema.sql
+    │   ├── migrations
+    │   │   └── ...
+    │   └── seeder.sql
     ├── express
     │   ├── routes.ts
     │   ├── helpers
@@ -154,7 +157,7 @@ docker compose -f compose.prod.yaml up --build
 
 #### The `index.html` file
 
-The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [one server] of StartER for details [warning: the page is more technical than the rest of the wiki]).
+The `index.html` file references `entry-client` and includes a `<!--ssr-outlet-->` tag where the server-rendered markup is injected (see explanation about the [[One server]] of StartER for details [warning: the page is more technical than the rest of the wiki]).
 
 Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.com/) by linking the library and adjusting some basic variables.
 
@@ -209,7 +212,7 @@ The `express` and `react` directories are the heart of your StartER application.
 * A **`modules`** (Express) or **`components`** (React) folder contains your business logic and UI.
 * A **`routes`** file centralizes the registration of all endpoints or pages in the application.
 
-The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`) and the [SQLite](https://www.sqlite.org/index.html) database declaration. The local `database.sqlite` database file generated on the fly will be hosted at the root of the project in the `data/sqlite/` subdirectory.
+The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), optional migration scripts in the `migrations/` subfolder, and the [SQLite](https://www.sqlite.org/index.html) database declaration. The local `database.sqlite` database file generated on the fly will be hosted at the root of the project in the `data/sqlite/` subdirectory.
 
 The `types` directory contains the [TypeScript](https://www.typescriptlang.org/) type definitions shared throughout your StartER application.
 

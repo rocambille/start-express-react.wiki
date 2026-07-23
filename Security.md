@@ -91,7 +91,49 @@ This mechanism allows us to say "the CSRF session is active as long as there is 
 Each mutative request includes a header containing the same value as the one stored in the cookie: this is the "double-submit".
 
 ```text
-X-CSRF-Token: <token>
+  Legitimate request (same origin)
+
+  Browser (React)                        Express Server
+     │                                        │
+     │  1. Generate random token              │
+     │     csrfToken() in mutate.ts           │
+     │                                        │
+     │  2. Store in cookie                    │
+     │     __Host-x-csrf-token=abc123         │
+     │     (SameSite=strict, 30s expiry)      │
+     │                                        │
+     │  3. Send mutation request              │
+     │     POST /api/items                    │
+     │     Cookie: __Host-x-csrf-token=abc123 │
+     │     Header: x-csrf-token: abc123       │
+     │     Body: { title: "..." }             │
+     │───────────────────────────────────────>│
+     │                                        │
+     │                  4. Compare:           │
+     │                    cookie === header ? │
+     │                    abc123 === abc123   │
+     │                    ✓ Match → proceed   │
+     │                                        │
+     │  201 Created                           │
+     │<───────────────────────────────────────│
+```
+
+```text
+  Attacker request (cross-site)
+
+  Attacker Site (evil.com)                Express Server
+     │                                        │
+     │  POST /api/items                       │
+     │  Header: x-csrf-token: guess123        │
+     │  (No cookie: SameSite=strict blocks it)│
+     │───────────────────────────────────────>│
+     │                                        │
+     │                    cookie === header ? │
+     │                    ∅ === guess123      │
+     │                    ✗ No match          │
+     │                                        │
+     │  401 Unauthorized                      │
+     │<───────────────────────────────────────│
 ```
 
 #### Server-side verification

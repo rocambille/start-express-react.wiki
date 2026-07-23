@@ -22,6 +22,8 @@
 
 &emsp;[[Creating your first tests]]
 
+&emsp;[[Troubleshooting]]
+
 **Explanations**
 
 &emsp;[[Directory structure]]
@@ -37,6 +39,8 @@
 &emsp;[[Authorization]]
 
 &emsp;[[Security]]
+
+&emsp;[[Error handling]]
 
 &emsp;[[Contracts and verification]]
 
@@ -67,3 +71,5 @@
 &emsp;[[One server]]
 
 &emsp;[[Many-to-many and transactions]]
+
+&emsp;[[Database migrations]]

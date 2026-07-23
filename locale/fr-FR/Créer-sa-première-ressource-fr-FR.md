@@ -10,14 +10,17 @@ Dans notre architecture "Zéro-Config" avec [SQLite](https://www.sqlite.org/inde
 
 1. **Mise à jour du schéma** : ouvrez le fichier `src/database/schema.sql` et ajoutez la déclaration `CREATE TABLE` pour votre nouvelle ressource.
 2. **Mise à jour des données (optionnel)** : si vous le souhaitez, vous pouvez ajouter quelques données de test (appelées *fixtures* ou *seeds* dans d'autres écosystèmes) dans `src/database/seeder.sql`.
-3. **Synchronisation** : pour que votre fichier local `database.sqlite` prenne en compte ces modifications, exécutez la commande suivante dans votre terminal :
+3. **Réinitialisation** : pour que votre fichier local `database.sqlite` prenne en compte ces modifications, exécutez la commande suivante dans votre terminal :
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 > [!TIP]
-> 🤖 **Raccourci IA** : au lieu d'écrire le SQL à la main, demandez à votre agent IA : "Crée une déclaration `CREATE TABLE` pour une ressource `task` avec `title`, `description` et `user_id`. Ajoute-la à `schema.sql` et lance `npm run database:sync`."
+> 🤖 **Raccourci IA** : au lieu d'écrire le SQL à la main, demandez à votre agent IA : "Crée une déclaration `CREATE TABLE` pour une ressource `task` avec `title`, `description` et `user_id`. Ajoute-la à `schema.sql` et lance `npm run database:reset`."
+
+> [!TIP]
+> Cela fonctionne parfaitement pendant la phase de prototypage. Si vous déployez ensuite votre application en production, les modifications de schéma sont gérées différemment. Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]].
 
 > [!CAUTION]
 > Attention, cette commande réinitialise complètement votre base de données locale. Toutes les données existantes seront effacées et remplacées par celles du `seeder.sql`.
@@ -522,8 +525,10 @@ Le même composant `ItemForm` est utilisé pour les 2 pages. Les props permetten
 * choisir l'action à déclencher à la soumission.
 
 ```tsx
-import { type PropsWithChildren, useId } from "react";
+import { type PropsWithChildren, useId, useState } from "react";
 import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
 
 const itemSchema = z.object({
   title: z.string().min(1, "Le titre est requis"),
@@ -536,6 +541,7 @@ interface ItemFormProps extends PropsWithChildren {
 
 function ItemForm({ children, defaultValue, action }: ItemFormProps) {
   const titleId = useId();
+  const [errors, setErrors] = useState<ZodIssue[]>([]);
 
   return (
     <form
@@ -546,10 +552,11 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
         const parsed = itemSchema.safeParse({ title });
 
         if (!parsed.success) {
-          alert(z.prettifyError(parsed.error));
+          setErrors(parsed.error.issues);
           return;
         }
 
+        setErrors([]);
         action(parsed.data);
       }}
     >
@@ -560,7 +567,11 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
           type="text"
           name="title"
           defaultValue={defaultValue.title}
+          // undefined omet l'attribut ; false afficherait un style "valide" prématurément
+          aria-invalid={hasError(errors, "title") || undefined}
+          aria-describedby={`${titleId}-error`}
         />
+        <FormError issues={errors} name="title" id={`${titleId}-error`} />
       </p>
 
       {children}
@@ -578,6 +589,9 @@ Ce pattern rend le code plus réutilisable : un seul composant gère la saisie e
 * **Un fichier = une responsabilité** : séparez toujours les déclarations de routes des callbacks en isolant vos actions.
 * **Architecture modulaire** : regroupez vos fichiers par ressource (`item`, `user`, etc.) plutôt que par type de fichier.
 * **Composants réutilisables** : centralisez la logique de formulaire dans un seul composant alimenté par des props différentes selon les cas (création, édition).
+
+> [!IMPORTANT]
+> **L'accessibilité compte dès le premier jour.** Utilisez toujours des éléments HTML sémantiques (`<form>`, `<label>`, `<button>`) et associez chaque champ à un `<label>` via la paire `htmlFor` / `id`. Ajoutez des attributs `aria-label` aux formulaires et éléments interactifs. Ces bonnes habitudes ne coûtent rien au développement mais rendent votre application utilisable par tous (y compris les utilisateurs qui dépendent de lecteurs d'écran ou de la navigation au clavier).
 
 ## Voir aussi
 

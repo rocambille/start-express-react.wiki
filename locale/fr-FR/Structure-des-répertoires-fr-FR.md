@@ -22,7 +22,10 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
-    │   └── schema.sql
+    │   ├── schema.sql
+    │   ├── migrations
+    │   │   └── ...
+    │   └── seeder.sql
     ├── express
     │   ├── routes.ts
     │   ├── helpers
@@ -208,7 +211,7 @@ Les répertoires `express` et `react` sont le cœur de votre application StartER
 * un dossier **`modules`** (Express) ou **`components`** (React) contient votre logique métier et votre UI.
 * un fichier **`routes`** centralise l'enregistrement de tous les endpoints ou pages de l'application.
 
-Le répertoire `database` contient votre schéma de base de données (`schema.sql`), le seeder éventuel (`seeder.sql`) et la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html). Le fichier de base de données local `database.sqlite` généré à la volée sera hébergé à la racine du projet dans le sous-répertoire `data/sqlite/`.
+Le répertoire `database` contient votre schéma de base de données (`schema.sql`), les scripts de migration éventuels dans le sous-dossier `migrations/`, le seeder éventuel (`seeder.sql`) et la déclaration de la base de données [SQLite](https://www.sqlite.org/index.html). Le fichier de base de données local `database.sqlite` généré à la volée sera hébergé à la racine du projet dans le sous-répertoire `data/sqlite/`.
 
 Le répertoire `types` contient les définitions de types [TypeScript](https://www.typescriptlang.org/) partagées par l'ensemble de votre application StartER.
 

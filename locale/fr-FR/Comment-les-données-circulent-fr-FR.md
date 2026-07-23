@@ -6,9 +6,9 @@ StartER utilise une approche légère et native pour la gestion des données. Il
 
 Les trois fichiers clés sont :
 
-* `src/react/helpers/cache.ts` — lecture des données
-* `src/react/helpers/mutate.ts` — écriture des données
-* `src/react/components/DataRefreshContext.tsx` — pont entre les mutations et les re-rendus
+* `src/react/helpers/cache.ts` : lecture des données
+* `src/react/helpers/mutate.ts` : écriture des données
+* `src/react/components/DataRefreshContext.tsx` : pont entre les mutations et les re-rendus
 
 ## Le cycle de circulation des données
 

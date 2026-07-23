@@ -17,6 +17,15 @@ const itemSchema = z.object({
 Then, use it during submission in `action={}`:
 
 ```tsx
+import { useState } from "react";
+import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
+
+// ...
+
+const [errors, setErrors] = useState<ZodIssue[]>([]);
+
 <form
   action={(formData) => {
     const title = formData.get("title")?.toString() ?? "";
@@ -25,16 +34,27 @@ Then, use it during submission in `action={}`:
     const parsed = itemSchema.safeParse({ title });
 
     if (!parsed.success) {
-      // Display errors to the user
-      alert(z.prettifyError(parsed.error));
+      // Display inline errors under each field
+      setErrors(parsed.error.issues);
       return;
     }
 
     // 2. Data is validated and typed (parsed.data)
+    setErrors([]);
     action(parsed.data);
   }}
 >
+  <input
+    // undefined omits the attribute; false would show a "valid" style prematurely
+    aria-invalid={hasError(errors, "title") || undefined}
+    aria-describedby="title-error"
+  />
+  <FormError issues={errors} name="title" id="title-error" />
+</form>
 ```
+
+> [!NOTE]
+> HTML native validation (e.g., `type="email"`, `required`) runs **before** JavaScript. If the browser rejects the input at the HTML level, the `action` callback never executes and `<FormError>` won't trigger. This is expected behavior: the two validation layers are complementary, not redundant. Zod catches constraints that HTML can't express (like `min(1)` on a text field without `required`).
 
 ## Express validation
 

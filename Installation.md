@@ -89,6 +89,12 @@ Now you can install the dependencies into your project's local `node_modules` di
 npm install
 ```
 
+You can also open the folder with your preferred code editor. For instance, you can use VSCode:
+
+```bash
+code .
+```
+
 ### Initial configuration
 
 Depending on the application's runtime environment, you may find it useful to have different configuration values.
@@ -124,7 +130,7 @@ For a detailed description of each variable and advanced options, see the [[Dire
 Once the application is built and configured, generate your local database (`database.sqlite` file) from the provided default schema:
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 We recommend checking that the installation and configuration are correct before continuing:

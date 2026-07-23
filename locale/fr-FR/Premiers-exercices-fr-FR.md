@@ -33,7 +33,13 @@ describe("Hello API", () => {
 });
 ```
 
-Exécutez `npm run test` dans votre terminal. Le test échouera car la route n'existe pas encore. C'est la première étape du Développement Piloté par les Tests (Test-Driven Development ou TDD).
+Ouvrez un terminal dans le dossier racine de l'application et exécutez la commande suivante :
+
+```bash
+npm run test
+```
+
+Le test échouera car la route n'existe pas encore. C'est la première étape du Développement Piloté par les Tests (Test-Driven Development ou TDD).
 
 **Étape 2 : créer un fichier de routes**
 
@@ -181,17 +187,187 @@ Rechargez la page http://localhost:5173/about. Vous devriez maintenant voir le m
 🎉 Si vous voyez le message "hello, world!" dans votre navigateur, votre intégration est réussie.
 Vous venez de réaliser une boucle complète entre le client React et le serveur Express !
 
+### Exercice 4 : étendre une ressource existante
+
+Maintenant que vous savez connecter le frontend au backend, entraînons-nous à modifier une ressource existante. Nous allons ajouter un champ `description` à la ressource `item`. Cet exercice vous fait traverser un cycle complet de modification : base de données → types → backend → frontend.
+
+**Étape 1 : mettre à jour le schéma de base de données**
+
+Ouvrez `src/database/schema.sql` et ajoutez une colonne `description` à la table `item` :
+
+```sql
+create table item (
+  id integer primary key not null,
+  title varchar(255) not null,
+  description text default '',
+  created_at datetime default current_timestamp,
+  deleted_at datetime default null,
+  user_id integer not null,
+  foreign key(user_id) references user(id) on delete cascade
+);
+```
+
+Puis réinitialisez la base de données pour appliquer le changement :
+
+```bash
+npm run database:reset
+```
+
+> [!CAUTION]
+> Cette commande efface toutes les données existantes. En phase de prototypage, c'est attendu et sans danger.
+
+**Étape 2 : mettre à jour le type partagé**
+
+Ouvrez `src/types/index.d.ts` et ajoutez `description` au type `Item` :
+
+```typescript
+type Item = {
+  id: RowId;
+  title: string;
+  description: string;
+  user_id: RowId;
+};
+```
+
+Après la sauvegarde, TypeScript signalera immédiatement des erreurs partout où `Item` est utilisé sans le nouveau champ. C'est le système de types qui travaille pour vous : il sert de checklist de tous les fichiers à mettre à jour.
+
+**Étape 3 : mettre à jour le repository**
+
+Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier trois choses :
+
+1. Le schéma Zod de sortie :
+    ```typescript
+    const itemSchema: z.ZodType<Item> = z.object({
+      id: z.number(),
+      title: z.string(),
+      description: z.string(),
+      user_id: z.number(),
+    });
+    ```
+
+2. Les requêtes SQL dans `find` et `findAll` pour inclure la nouvelle colonne :
+    ```sql
+    select id, title, description, user_id from item where ...
+    ```
+
+3. Les méthodes `create` et `update` pour gérer `description` :
+    ```typescript
+    create(item: Omit<Item, "id">): RowId {
+      const result = database
+        .prepare("insert into item (title, description, user_id) values (?, ?, ?)")
+        .run(item.title, item.description, item.user_id);
+
+      return result.lastInsertRowid;
+    }
+    ```
+
+**Étape 4 : mettre à jour le validateur**
+
+Ouvrez `src/express/modules/item/itemValidator.ts` et ajoutez `description` au schéma DTO :
+
+```typescript
+const itemDTOSchema = z.object({
+  title: z.string().max(255),
+  description: z.string().max(1000).optional().default(""),
+  user_id: z.number(),
+});
+```
+
+**Étape 5 : mettre à jour le formulaire React**
+
+Ouvrez `src/react/components/item/ItemForm.tsx` et ajoutez un champ pour la description. Vous devrez aussi mettre à jour le schéma Zod et l'extraction du `FormData` dans l'`action` du formulaire.
+
+**Étape 6 : vérifier le résultat**
+
+Lancez le serveur de développement (`npm run dev`) et testez le cycle complet :
+
+1. Créez un nouvel item avec une description
+2. Vérifiez que la description apparaît sur la page de détail
+3. Modifiez l'item et changez la description
+
+🎉 Si tout fonctionne, félicitations ! Vous venez de réaliser un cycle complet de modification sur toute la stack : **base de données → types → backend → frontend**.
+
+> [!TIP]
+> Remarquez comment TypeScript vous a guidé tout au long du processus. Après avoir changé le type `Item`, le compilateur vous a indiqué exactement quels fichiers devaient être mis à jour. C'est la puissance des types partagés dans StartER.
+
+### Exercice 5 : réparer les tests cassés
+
+Si vous exécutez `npm run test` après l'exercice 4, vous verrez que les tests échouent. C'est normal ! Les tests ne connaissent pas encore le nouveau champ `description`. Cet exercice vous apprend à maintenir les tests en phase avec votre code.
+
+**Étape 1 : comprendre pourquoi les tests échouent**
+
+Exécutez les tests :
+
+```bash
+npm run test
+```
+
+Les erreurs pointent vers les **contrats** (`tests/contracts/items.ts`) et les **fixtures** (`tests/fixtures/items.ts`). Ces fichiers définissent les données de test et les comportements attendus de l'API. Ils ne connaissent pas encore le champ `description`.
+
+**Étape 2 : mettre à jour les fixtures**
+
+Ouvrez `tests/fixtures/items.ts` et ajoutez le champ `description` à chaque item :
+
+```typescript
+export const allItems: Item[] = [
+  {
+    id: 1,
+    title: "Stuff",
+    description: "",
+    user_id: fooUser.id,
+  },
+  {
+    id: 2,
+    title: "Doodads",
+    description: "",
+    user_id: barUser.id,
+  },
+];
+```
+
+**Étape 3 : mettre à jour les contrats**
+
+Ouvrez `tests/contracts/items.ts` et ajoutez `description` dans le `body` de chaque requête qui envoie des données (les cas `add` et `edit`) :
+
+```typescript
+// Dans le cas "add > success"
+request: {
+  body: { title: "new item", description: "" },
+  jwtPayload: { sub: fooUser.id },
+},
+
+// Dans les cas "edit > success", "edit > forbidden", "edit > not_found"
+request: {
+  body: { title: "updated", description: allItems[0].description },
+  jwtPayload: { sub: allItems[0].user_id },
+},
+```
+
+**Étape 4 : relancer les tests**
+
+```bash
+npm run test
+```
+
+🎉 Si tous les tests passent, félicitations ! Vous avez compris le rôle des contrats et des fixtures dans le système de vérification de StartER.
+
+> [!TIP]
+> Les contrats sont la **source de vérité** de l'API. En les mettant à jour *avant* ou *juste après* votre implémentation, vous gardez une documentation vivante qui vérifie automatiquement votre code.
+
 ### Félicitations !
 
 Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
-1. créer un endpoint API avec Express
-2. créer une page React et la relier au routeur
-3. connecter le frontend au backend pour afficher des données dynamiques
+1. Créer un endpoint API avec Express
+2. Créer une page React et la relier au routeur
+3. Connecter le frontend au backend pour afficher des données dynamiques
+4. Modifier une ressource existante sur toute la stack
+5. Mettre à jour les tests pour qu'ils reflètent vos modifications
 
 ## Bonnes pratiques et cas d'usage
 
 * **Procédez par étapes** : testez chaque partie (backend isolé, puis frontend isolé) avant de tenter de les connecter. Cela facilite grandement le débogage en cas de problème de récupération des données.
+* **Laissez TypeScript vous guider** : quand vous modifiez un type partagé, suivez les erreurs du compilateur. Elles vous montrent chaque fichier à mettre à jour.
 
 ## Voir aussi
 

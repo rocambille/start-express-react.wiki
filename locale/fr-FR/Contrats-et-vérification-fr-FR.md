@@ -52,7 +52,7 @@ const contracts = {
 Une force majeure de StartER réside dans l'utilisation de **SQLite en mémoire** pour la vérification :
 
 * **Isolation parfaite** : chaque test d'API démarre avec une base de données vide et indépendante créée en mémoire (`:memory:`). Un test ne peut jamais corrompre les données d'un autre test.
-* **Respect du schéma** : avant chaque scénario, le schéma (`schema.sql`) est appliqué. Vous testez donc toujours contre une structure de base de données réelle et à jour.
+* **Respect du schéma** : avant chaque scénario, le schéma (`schema.sql`) et tous les scripts de migration dans `src/database/migrations/` sont appliqués. Vous testez donc toujours contre une structure de base de données réelle et à jour.
 * **Vitesse** : l'exécution est quasi instantanée car aucun accès disque n'est nécessaire.
 
 ## Tests React

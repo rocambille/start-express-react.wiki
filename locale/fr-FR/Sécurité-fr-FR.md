@@ -91,7 +91,50 @@ Ce mécanisme permet de dire "la session CSRF est active tant qu'il y a de l'act
 Chaque requête mutative inclut un en-tête contenant la même valeur que celle stockée dans le cookie : c'est le "double-submit".
 
 ```text
-X-CSRF-Token: <token>
+  Requête légitime (même origine)
+
+  Navigateur (React)                     Serveur Express
+     │                                        │
+     │  1. Générer un jeton aléatoire         │
+     │     csrfToken() dans mutate.ts         │
+     │                                        │
+     │  2. Stocker dans le cookie             │
+     │     __Host-x-csrf-token=abc123         │
+     │     (SameSite=strict, expiration 30s)  │
+     │                                        │
+     │  3. Envoyer la requête mutative        │
+     │     POST /api/items                    │
+     │     Cookie: __Host-x-csrf-token=abc123 │
+     │     Header: x-csrf-token: abc123       │
+     │     Body: { title: "..." }             │
+     │───────────────────────────────────────>│
+     │                                        │
+     │                  4. Comparer :         │
+     │                    cookie === header ? │
+     │                    abc123 === abc123   │
+     │                    ✓ Identiques → OK   │
+     │                                        │
+     │  201 Created                           │
+     │<───────────────────────────────────────│
+```
+
+```text
+  Requête malveillante (cross-site)
+
+  Site attaquant (evil.com)               Serveur Express
+     │                                        │
+     │  POST /api/items                       │
+     │  Header: x-csrf-token: guess123        │
+     │  (Pas de cookie : SameSite=strict      │
+     │   bloque l'envoi)                      │
+     │───────────────────────────────────────>│
+     │                                        │
+     │                    cookie === header ? │
+     │                    ∅ === guess123      │
+     │                    ✗ Non concordant    │
+     │                                        │
+     │  401 Unauthorized                      │
+     │<───────────────────────────────────────│
 ```
 
 #### Vérification côté serveur

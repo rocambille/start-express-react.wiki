@@ -17,6 +17,15 @@ const itemSchema = z.object({
 Puis, utilisez-le lors de la soumission dans `action={}` :
 
 ```tsx
+import { useState } from "react";
+import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
+
+// ...
+
+const [errors, setErrors] = useState<ZodIssue[]>([]);
+
 <form
   action={(formData) => {
     const title = formData.get("title")?.toString() ?? "";
@@ -25,16 +34,27 @@ Puis, utilisez-le lors de la soumission dans `action={}` :
     const parsed = itemSchema.safeParse({ title });
 
     if (!parsed.success) {
-      // Afficher les erreurs à l'utilisateur
-      alert(z.prettifyError(parsed.error));
+      // Afficher les erreurs en ligne sous chaque champ
+      setErrors(parsed.error.issues);
       return;
     }
 
     // 2. Les données sont validées (parsed.data) et typées
+    setErrors([]);
     action(parsed.data);
   }}
 >
+  <input
+    // undefined omet l'attribut ; false afficherait un style "valide" prématurément
+    aria-invalid={hasError(errors, "title") || undefined}
+    aria-describedby="title-error"
+  />
+  <FormError issues={errors} name="title" id="title-error" />
+</form>
 ```
+
+> [!NOTE]
+> La validation HTML native (ex : `type="email"`, `required`) s'exécute **avant** JavaScript. Si le navigateur rejette la saisie au niveau HTML, le callback `action` ne s'exécute jamais et `<FormError>` ne se déclenche pas. C'est un comportement attendu : les deux couches de validation sont complémentaires, pas redondantes. Zod capture les contraintes que le HTML ne peut pas exprimer (comme `min(1)` sur un champ texte sans `required`).
 
 ## Validation côté Express
 

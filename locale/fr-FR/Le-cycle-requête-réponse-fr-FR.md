@@ -56,6 +56,46 @@ app.use(/(.*)/, async (req, res, next) => {
 Les requêtes adressées à l'API (préfixées par `/api`) sont traitées par Express via un système de routage modulaire.
 Chaque module est isolé dans `src/express/modules`, ce qui rend l'architecture facile à étendre.
 
+Pour une requête mutative authentifiée (par exemple `POST /api/items`), la requête traverse la chaîne de middlewares suivante :
+
+```text
+  POST /api/items
+       │
+       ▼
+  ┌───────────────┐
+  │ Rate Limiter  │─── 429 Too Many Requests
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐
+  │ cookie-parser │─── Analyse __Host-auth, __Host-x-csrf-token
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐
+  │  Vérif. CSRF  │─── 401 (cookie ≠ header)
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐
+  │ express.json  │─── 400 (JSON malformé)
+  └───────┬───────┘
+          ▼
+  ┌─────────────────┐
+  │verifyAccessToken│─── 401 (JWT invalide/absent)
+  │  → injecte      │
+  │    req.me       │
+  └───────┬─────────┘
+          ▼
+  ┌───────────────┐
+  │  Validateur   │─── 400 (erreurs Zod)
+  │  → assainit   │
+  │    req.body   │
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐
+  │    Action     │─── 201 Created
+  │  (add item)   │    { insertId }
+  └───────────────┘
+```
+
 #### Routage
 
 Les routes sont organisées par modules dans le dossier `src/express/modules` pour être utilisées dans `src/express/routes.ts`. Cela pourrait ressembler à :

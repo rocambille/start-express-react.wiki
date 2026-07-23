@@ -11,18 +11,23 @@ StartER uses TypeScript to guarantee a strict, shared contract between your data
 The `src/types/index.d.ts` file is the central point for defining types shared between all parts of the application. It provides a set of types that are accessible globally without the need for explicit imports.
 
 ```typescript
+type RowId = number | bigint;
+
 type Item = {
-  id: number;
+  id: RowId;
   title: string;
-  user_id: number;
+  user_id: RowId;
 };
 
 type User = {
-  id: number;
+  id: RowId;
   email: string;
   name: string;
 };
 ```
+
+> [!NOTE]
+> **Why `RowId = number | bigint`?** This is not a design choice but a constraint of the `node:sqlite` module. The `lastInsertRowid` property returned by SQLite's `run()` method is typed as `number | bigint` because SQLite integer primary keys can exceed JavaScript's `Number.MAX_SAFE_INTEGER` for very large datasets. In practice, IDs will almost always be `number`, but the union type honestly represents what SQLite actually returns at runtime. Using `Number(lastInsertRowid)` would silently truncate large values, and type assertions like `as number` would mask the mismatch, so this union type is the safest approach.
 
 Types defined here are automatically available throughout the code, without import.
 

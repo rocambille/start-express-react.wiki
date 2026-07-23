@@ -63,6 +63,24 @@ export default createValidator(itemDTOSchema, (req) => ({
 * **Fail fast**: if data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
 * **Trusted data**: the optional second argument allows "merging" client data with server data (like `req.me.id`).
 
+> [!NOTE]
+> **Understanding the extraction flow**: the second argument of `createValidator` is an **extraction function** that runs *before* Zod validation. The flow is:
+>
+> 1. `extract(req)` merges `req.body` with trusted server-side data (e.g., `user_id: req.me.id`)
+> 2. `schema.safeParse(extractedData)` validates the *merged* result
+>
+> This means the Zod schema validates `user_id` even though it was overwritten by the server. This is intentional: the schema validates the *complete data shape* that will be passed to the repository, not just the client input. If you removed `user_id` from the schema, Zod would strip it during sanitization and the repository would receive an incomplete object.
+>
+> ```text
+> Client sends:    { title: "My item", user_id: 999 }
+>                         ↓
+> extract(req):    { title: "My item", user_id: req.me.id }  ← overwrite
+>                         ↓
+> safeParse():     validates { title: string, user_id: number } ← full shape
+>                         ↓
+> req.body =       { title: "My item", user_id: 42 }  ← sanitized & trusted
+> ```
+
 ## Usage in routes
 
 Combining these tools keeps routes and actions extremely clean:

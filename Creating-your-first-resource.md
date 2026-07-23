@@ -10,14 +10,17 @@ In our "Zero-Config" architecture with [SQLite](https://www.sqlite.org/index.htm
 
 1. **Schema update**: open the `src/database/schema.sql` file and add the `CREATE TABLE` declaration for your new resource.
 2. **Data update (optional)**: if you wish, you can add some test data (called *fixtures* or *seeds* in other ecosystems) to `src/database/seeder.sql`.
-3. **Synchronization**: to make your local `database.sqlite` file take these changes into account, run the following command in your terminal:
+3. **Reset**: to make your local `database.sqlite` file take these changes into account, run the following command in your terminal:
 
 ```bash
-npm run database:sync
+npm run database:reset
 ```
 
 > [!TIP]
-> 🤖 **AI shortcut**: instead of writing SQL by hand, ask your AI agent: "Create a `CREATE TABLE` statement for a `task` resource with `title`, `description`, and `user_id`. Add it to `schema.sql` and run `npm run database:sync`."
+> 🤖 **AI shortcut**: instead of writing SQL by hand, ask your AI agent: "Create a `CREATE TABLE` statement for a `task` resource with `title`, `description`, and `user_id`. Add it to `schema.sql` and run `npm run database:reset`."
+
+> [!TIP]
+> This works perfectly during prototyping. If you later deploy your application to production, schema changes are handled differently. See [[Database migrations]].
 
 > [!CAUTION]
 > Attention, this command completely resets your local database. All existing data will be erased and replaced by the data from `seeder.sql`.
@@ -522,8 +525,10 @@ The same `ItemForm` component is used for both pages. Props allow you to:
 * Choose the action to trigger upon submission.
 
 ```tsx
-import { type PropsWithChildren, useId } from "react";
+import { type PropsWithChildren, useId, useState } from "react";
 import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
 
 const itemSchema = z.object({
   title: z.string().min(1, "The title is required"),
@@ -536,6 +541,7 @@ interface ItemFormProps extends PropsWithChildren {
 
 function ItemForm({ children, defaultValue, action }: ItemFormProps) {
   const titleId = useId();
+  const [errors, setErrors] = useState<ZodIssue[]>([]);
 
   return (
     <form
@@ -546,10 +552,11 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
         const parsed = itemSchema.safeParse({ title });
 
         if (!parsed.success) {
-          alert(z.prettifyError(parsed.error));
+          setErrors(parsed.error.issues);
           return;
         }
 
+        setErrors([]);
         action(parsed.data);
       }}
     >
@@ -560,7 +567,11 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
           type="text"
           name="title"
           defaultValue={defaultValue.title}
+          // undefined omits the attribute; false would show a "valid" style prematurely
+          aria-invalid={hasError(errors, "title") || undefined}
+          aria-describedby={`${titleId}-error`}
         />
+        <FormError issues={errors} name="title" id={`${titleId}-error`} />
       </p>
 
       {children}
@@ -578,6 +589,9 @@ This pattern makes the code more reusable: a single component handles input and 
 * **One file = one responsibility**: always separate route declarations from callbacks by isolating your actions.
 * **Modular architecture**: group your files by resource (`item`, `user`, etc.) rather than by file type.
 * **Reusable components**: centralize form logic into a single component populated by different props depending on the case (creation, editing).
+
+> [!IMPORTANT]
+> **Accessibility matters from day one.** Always use semantic HTML elements (`<form>`, `<label>`, `<button>`) and associate every input with a `<label>` via the `htmlFor` / `id` pair. Add `aria-label` attributes to forms and interactive elements. These small habits cost nothing during development but make your application usable by everyone (including users who rely on screen readers or keyboard navigation).
 
 ## See also
 

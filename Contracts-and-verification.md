@@ -51,7 +51,7 @@ const contracts = {
 A major strength of StartER lies in using **in-memory SQLite** for verification:
 
 * **Perfect isolation**: each API test starts with a fresh, independent database in memory (`:memory:`). One test can never corrupt another.
-* **Schema compliance**: the schema (`schema.sql`) is applied before each scenario. You are always testing against the real structure.
+* **Schema compliance**: the schema (`schema.sql`) and all migration scripts in `src/database/migrations/` are applied before each scenario. You are always testing against the real, up-to-date production database structure.
 * **Speed**: near-instant execution because no disk access is required.
 
 ## React tests
