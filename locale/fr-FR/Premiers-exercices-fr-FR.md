@@ -144,7 +144,17 @@ export default routes;
 
 **Étape 3 : mettre à jour la navigation**
 
-Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ouvrez le fichier `src/react/components/NavBar.tsx` et ajoutez un nouvel élément à la navigation.
+Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ouvrez le fichier `src/react/components/NavBar.tsx` et ajoutez un nouvel élément à la navigation :
+
+```jsx
+<nav>
+  <ul>
+    {link("/", "Home")}
+    {link("/about", "About")}
+    { /* ... */ }
+  </ul>
+</nav>
+```
 
 **Étape 4 : tester la page**
 
