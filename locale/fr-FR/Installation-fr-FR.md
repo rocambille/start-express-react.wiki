@@ -2,7 +2,7 @@
 
 ## Présentation
 
-Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet. 
+Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet.
 
 ### Pourquoi StartER ?
 
@@ -146,6 +146,22 @@ npm run dev
 ```
 
 Une fois le serveur démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
+
+> [!IMPORTANT]
+> Par défaut, l'application demande une **authentification au premier démarrage**. StartER utilise une authentification par **Lien Magique** (Magic Link) au lieu de mots de passe. Voici comment se connecter en développement :
+>
+> 1. Entrez une adresse email dans le formulaire de connexion (par exemple, `jdoe@mail.com`) :
+>
+> <img width="927" height="279" alt="Screenshot 2026-07-24 at 15-13-22 Start Express React" src="https://github.com/user-attachments/assets/e8cd715d-4466-411d-92e5-674b413c92d8" />
+>
+> 2. Comme aucun serveur email n'est encore configuré, le lien de connexion sera **affiché dans votre terminal** (celui qui exécute `npm run dev`). Cherchez une ligne comme :
+>    ```
+>    Magic Link for jdoe@mail.com:
+>    http://localhost:5173/verify?token=abc123...
+>    ```
+> 3. Copiez et collez l'URL dans votre navigateur pour finaliser la connexion.
+>
+> Vous n'avez pas besoin de Docker ou d'une configuration email pour que cela fonctionne.
 
 > [!TIP]
 > Pour tester localement l'envoi d'emails, vous pouvez utiliser [Mailpit](https://mailpit.axllent.org/) avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Configurez la variable `SMTP_URL` dans le fichier `.env` :
