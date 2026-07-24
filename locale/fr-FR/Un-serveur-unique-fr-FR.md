@@ -1,9 +1,30 @@
+> [!NOTE]
+> **Cette page est optionnelle.** Vous n'avez pas besoin de lire ou de comprendre cette page pour construire des fonctionnalités avec StartER. Elle explique comment l'architecture à serveur unique fonctionne en interne. Si vous débutez, rendez-vous plutôt sur [[Premiers exercices|premiers-exercices-fr-FR]].
+
 **Résumé** : Dans StartER, l'architecture s'appuie sur un **serveur unique** en attachant un serveur de développement Vite au serveur Express. Cela simplifie le développement tout en permettant le rendu côté serveur (SSR) de manière fluide.
+
+**Ce que vous apprendrez :**
+- Connaître l'architecture à serveur unique et pourquoi elle existe
+- Comprendre comment Vite s'intègre à Express pour le SSR
+- Identifier la différence entre les modes serveur développement et production
 
 > [!TIP]
 > Si certains termes vous semblent complexes (SSR, HMR, Middleware...), n'hésitez pas à consulter le [[Glossaire technique|glossaire-technique-fr-FR]].
 
 ## Les concepts de base
+
+### Le modèle mental en 30 secondes
+
+Imaginez StartER comme un restaurant avec deux guichets :
+
+- **Guichet 1 (`/api/*`)** : sert des données brutes (JSON). C'est votre API Express.
+- **Guichet 2 (tout le reste)** : sert des plats cuisinés (des pages HTML). C'est React rendu côté serveur.
+
+Les deux guichets sont servis par la **même cuisine** (un seul serveur Express). Le chef (Vite, en développement) aide à préparer les plats mais ne sert pas directement : Express gère tout le service.
+
+Vous n'avez besoin de travailler que dans la cuisine (vos modules et composants). L'infrastructure de service est gérée pour vous.
+
+### Comment Vite s'intègre à Express
 
 Vite fournit un serveur de développement qui intègre des [fonctionnalités avancées](https://vite.dev/guide/features.html) (par exemple, le <abbr title="Hot Module Replacement">HMR</abbr> ou la gestion native de JSX). L'outil fonctionne parfaitement pour notre application React. Mais lorsque nous souhaitons inclure une application Express, les choses peuvent devenir compliquées pour gérer 2 serveurs indépendants (le serveur de développement Vite et le serveur Express) et les faire communiquer ensemble.
 

@@ -1,5 +1,11 @@
 **Résumé** : Ce tutoriel vous guide dans la création d'une ressource complète (un "item") métier, depuis la réception de la requête par le backend jusqu'à la création de l'interface utilisateur sur le frontend.
 
+**Ce que vous apprendrez :**
+- Concevoir une table de base de données pour une nouvelle ressource
+- Construire un module Express complet (routes, actions, repository, validateur)
+- Créer des composants React CRUD connectés à votre API
+- Utiliser `make:clone` pour créer un nouveau module
+
 ## Le concept de ressource
 
 Dans le développement web moderne, une **ressource** représente une entité métier (un utilisateur, un article, un produit, ou n'importe quel *item*). La gestion de cette ressource implique de créer des points d'accès sur le serveur (via une API) et des vues correspondantes côté client (via des composants React) pour permettre les opérations de création, lecture, mise à jour et suppression (CRUD).

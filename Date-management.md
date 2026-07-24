@@ -1,5 +1,10 @@
 **Summary**: Date management is notoriously difficult in JavaScript because of how `new Date()` handles timezones. This page explains how to handle dates and times reliably in your application using the provided `datetime` helper.
 
+**What you'll learn:**
+- Handle timezone-aware dates in a fullstack application
+- Use the provided date formatting helpers
+- Configure the application timezone via environment variables
+
 ## The mental model
 
 StartER recommends using a "UTC for storage, fixed timezone for UI" strategy. 

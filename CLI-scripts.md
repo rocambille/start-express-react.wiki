@@ -1,5 +1,11 @@
 **Summary**: This page documents the productivity scripts provided with StartER via `npm run` commands.
 
+**What you'll learn:**
+- Use the available npm scripts for development, testing, and database management
+- Run `make:clone` to scaffold new modules
+- Run `database:reset` to reset the database
+- Run `database:migrate` to migrate the database
+
 ## Automation and utilities
 
 StartER comes with several scripts centralizing repetitive tasks (module creation, cleaning, database synchronization, code quality checking). These commands facilitate development and ensure project consistency.

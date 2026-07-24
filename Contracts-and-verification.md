@@ -1,5 +1,10 @@
 **Summary**: This page describes the StartER verification strategy, based on **Contract-Driven Development** for the API and **React Testing Library** for the interface.
 
+**What you'll learn:**
+- Define API contracts as declarative TypeScript objects
+- Use in-memory SQLite to ensure test isolation
+- Run contract-driven tests and interpret their results
+
 ## Verification in the AI era
 
 In StartER, tests are not just for catching bugs; they serve as **AI guardrails** and **living documentation**. By defining the API behavior declaratively in `tests/contracts/`, you provide a clear specification that AI agents can use to generate and verify code.
@@ -42,13 +47,16 @@ const contracts = {
 ```
 
 ### Why this is AI-native:
+
+Contracts are:
+
 * **Context-rich**: an AI agent reading this file knows all handled error cases (401, 404, 400) at a glance.
-* **Self-correction**: if the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
-* **Consistency**: the test runner (`tests/express/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
+* **Self-correcting**: if the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
+* **Consistent**: the test runner (`tests/express/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
 
 ## Isolation and performance (SQLite)
 
-A major strength of StartER lies in using **in-memory SQLite** for verification:
+A major strength of StartER lies in using **in-memory SQLite** for verification. This ensures:
 
 * **Perfect isolation**: each API test starts with a fresh, independent database in memory (`:memory:`). One test can never corrupt another.
 * **Schema compliance**: the schema (`schema.sql`) and all migration scripts in `src/database/migrations/` are applied before each scenario. You are always testing against the real, up-to-date production database structure.

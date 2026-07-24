@@ -1,5 +1,10 @@
 **Résumé** : Cette page liste les erreurs les plus courantes rencontrées en travaillant avec StartER, avec leurs symptômes et solutions.
 
+**Ce que vous apprendrez :**
+- Diagnostiquer les erreurs StartER les plus courantes
+- Corriger les problèmes de CSRF, routage et schéma
+- Identifier où chercher quand quelque chose ne fonctionne pas
+
 ## Route introuvable (404 sur un nouvel endpoint)
 
 **Symptôme** : vous avez créé un nouveau module avec `make:clone`, mais les requêtes vers votre nouvel endpoint renvoient `404`.

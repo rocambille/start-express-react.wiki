@@ -1,5 +1,10 @@
 **Résumé** : Le cycle requête-réponse est au cœur de toute application web. Dans StartER, il est pris en charge par une architecture unifiée combinant Express (API) et React (interface), le tout géré par [[un serveur unique|un-serveur-unique-fr-FR]].
 
+**Ce que vous apprendrez :**
+- Tracer une requête du navigateur à la base de données et retour
+- Identifier où les middleware s'exécutent dans le pipeline
+- Connaître la différence entre les requêtes API et les requêtes de page SSR
+
 ## Vue d'ensemble
 
 Lorsqu'un utilisateur interagit avec StartER, chaque action suit un enchaînement précis : de la requête du navigateur à la réponse rendue par le serveur.

@@ -1,5 +1,10 @@
 **Summary**: Errors are inevitable. This page explains how StartER handles them, and how to add proper error handling to your own modules.
 
+**What you'll learn:**
+- Identify which errors are handled by middleware vs. your code
+- Create errors with custom HTTP status codes
+- Understand how React error boundaries work in StartER
+
 ## How errors flow in StartER
 
 When something goes wrong during a request, StartER follows a clear chain:

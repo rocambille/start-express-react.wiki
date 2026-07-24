@@ -1,5 +1,10 @@
 **Summary**: This page explains StartER's approach to database evolution: declarative schema editing during prototyping, and forward-only migration scripts for production deployment.
 
+**What you'll learn:**
+- Create incremental migration files for schema changes
+- Run migrations with the provided CLI command
+- Understand when to use migrations vs. database reset
+
 ## Two modes, one source of truth
 
 StartER is a prototyping framework. Most of the time, your application lives on localhost in development mode. When you're ready to deploy, you opt into a different workflow, but `schema.sql` remains the foundation in both cases.

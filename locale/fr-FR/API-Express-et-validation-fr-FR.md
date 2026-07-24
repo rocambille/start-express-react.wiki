@@ -1,5 +1,10 @@
 **Résumé** : Cette page détaille des concepts avancés du routage Express dans StartER, notamment l'usage de factories pour simplifier la conversion des paramètres d'URL et la validation des données avec Zod.
 
+**Ce que vous apprendrez :**
+- Structurer les routes, actions et validateurs Express
+- Comprendre comment les données de requête sont extraites et validées
+- Utiliser le pattern param converter pour la recherche de ressources
+
 ## Manipulation et sécurité des requêtes
 
 Le backend doit garantir que les données reçues via les requêtes HTTP sont conformes aux attentes avant de les traiter. Pour réduire le code répétitif (boilerplate), StartER fournit deux utilitaires dans `src/express/helpers` : `createParamConverter` et `createValidator`.

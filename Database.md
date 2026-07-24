@@ -1,5 +1,10 @@
 **Summary**: StartER relies on a native [SQLite](https://www.sqlite.org/index.html) database for persistent storage. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
+**What you'll learn:**
+- Create and modify database tables using `schema.sql`
+- Write seed data for development and testing
+- Reset and rebuild the database with CLI commands
+
 ## Why SQLite?
 
 The choice of SQLite for StartER is based on several criteria that simplify development:

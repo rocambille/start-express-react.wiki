@@ -1,5 +1,10 @@
 **Résumé** : La structure par défaut d'une application StartER est un point de départ. Vous êtes libre d'organiser votre application comme bon vous semble. StartER n'impose aucune contrainte quant à l'emplacement d'un élément, tant que vous adaptez le code à votre organisation : vous avez la main !
 
+**Ce que vous apprendrez :**
+- Identifier le rôle de chaque répertoire dans un projet StartER
+- Localiser les fichiers de configuration et les variables d'environnement
+- Comprendre la configuration Docker pour le développement et la production
+
 ## L'organisation des fichiers
 
 StartER propose une structure de départ robuste, mais non stricte. L'objectif est d'avoir une organisation claire pour vos fichiers frontend et backend, ainsi que la configuration.

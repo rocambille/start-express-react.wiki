@@ -1,5 +1,12 @@
 **Résumé** : Pour bien démarrer avec StartER, voici quelques exercices pratiques à réaliser après l'installation.
 
+**Ce que vous apprendrez :**
+- Créer un endpoint API Express avec un test
+- Créer une page React avec routage
+- Connecter le frontend au backend
+- Modifier une ressource existante sur toute la stack
+- Mettre à jour les tests pour qu'ils reflètent vos modifications
+
 ## Les objectifs
 
 Ces exercices vous permettront de vérifier que votre environnement est fonctionnel et d'expérimenter les principes essentiels du framework, du routage Express à l'intégration React.
@@ -87,6 +94,9 @@ Exécutez `npm run test` à nouveau. Le test devrait maintenant passer !
 Vous pouvez également redémarrer votre serveur si nécessaire et visiter http://localhost:5173/api/hello dans votre navigateur. Vous devriez voir la réponse JSON.
 
 🎉 Si tout fonctionne, félicitations : votre première route Express est opérationnelle !
+
+> [!WARNING]
+> **À propos des tests de mutation (POST, PUT, DELETE)** : le test ci-dessus utilise une requête `GET`, qui fonctionne sans configuration particulière. Si vous essayez de tester une requête `POST`, `PUT` ou `DELETE`, vous obtiendrez une erreur `401 Unauthorized`. C'est parce que StartER protège les routes de mutation avec des **jetons CSRF**. Vous apprendrez comment gérer cela dans [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]. Pour l'instant, restez sur des requêtes `GET` dans vos tests.
 
 ### Exercice 2 : créer une page "À propos"
 
@@ -189,6 +199,9 @@ function About() {
 
 export default About;
 ```
+
+> [!NOTE]
+> **Comment fonctionne `cache()`** : `cache()` est un petit utilitaire qui effectue un appel API et stocke le résultat en mémoire. Si la même URL est demandée à nouveau, il retourne le résultat stocké au lieu de faire un nouvel appel réseau. Le hook `use()` de React lit le résultat et suspend le composant jusqu'à l'arrivée des données. Vous trouverez une explication complète dans [[Comment les données circulent|comment-les-données-circulent-fr-FR]].
 
 **Étape 2 : tester l'intégration**
 
@@ -337,20 +350,111 @@ export const allItems: Item[] = [
 
 **Étape 3 : mettre à jour les contrats**
 
-Ouvrez `tests/contracts/items.ts` et ajoutez `description` dans le `body` de chaque requête qui envoie des données (les cas `add` et `edit`) :
+Ouvrez `tests/contracts/items.ts`. Vous devez ajouter `description` dans le `body` de chaque requête qui envoie des données (les cas `create` et `edit`). Voici le fichier complet mis à jour :
 
 ```typescript
-// Dans le cas "add > success"
-request: {
-  body: { title: "new item", description: "" },
-  jwtPayload: { sub: fooUser.id },
-},
+import { allItems } from "../fixtures/items";
+import { barUser, fooUser } from "../fixtures/users";
 
-// Dans les cas "edit > success", "edit > forbidden", "edit > not_found"
-request: {
-  body: { title: "updated", description: allItems[0].description },
-  jwtPayload: { sub: allItems[0].user_id },
-},
+export default (<Contract>{
+  browse: {
+    method: "get",
+    path: "/api/items",
+    cases: {
+      success: {
+        request: {},
+        response: { status: 200, body: allItems },
+      },
+    },
+  },
+  create: {
+    method: "post",
+    path: "/api/items",
+    cases: {
+      success: {
+        request: {
+          body: { title: "new item", description: "" },
+          jwtPayload: { sub: fooUser.id },
+        },
+        response: { status: 201, body: { insertId: expect.any(Number) } },
+      },
+      bad_request: {
+        request: { body: {}, jwtPayload: { sub: fooUser.id } },
+        response: { status: 400, body: expect.any(Array) },
+      },
+      unauthorized: {
+        request: { body: { title: "new item", description: "" }, jwtPayload: null },
+        response: { status: 401, body: {} },
+      },
+    },
+  },
+  delete: {
+    method: "delete",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: { jwtPayload: { sub: fooUser.id } },
+        response: { status: 204, body: {} },
+      },
+      unauthorized: {
+        request: { jwtPayload: null },
+        response: { status: 401, body: {} },
+      },
+      forbidden: {
+        request: { jwtPayload: { sub: barUser.id } },
+        response: { status: 403, body: {} },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: { jwtPayload: { sub: fooUser.id } },
+        response: { status: 204, body: {} },
+      },
+    },
+  },
+  edit: {
+    method: "put",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: allItems[0].user_id },
+        },
+        response: { status: 204, body: {} },
+      },
+      forbidden: {
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: barUser.id },
+        },
+        response: { status: 403, body: {} },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: fooUser.id },
+        },
+        response: { status: 404, body: {} },
+      },
+    },
+  },
+  read: {
+    method: "get",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: {},
+        response: { status: 200, body: allItems[0] },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: {},
+        response: { status: 404, body: {} },
+      },
+    },
+  },
+});
 ```
 
 **Étape 4 : relancer les tests**

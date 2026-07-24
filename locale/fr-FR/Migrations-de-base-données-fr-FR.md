@@ -1,5 +1,10 @@
 **Résumé** : Cette page explique l'approche de StartER concernant l'évolution de la base de données : édition déclarative du schéma pendant le prototypage, et scripts de migration successifs (forward-only) pour le déploiement en production.
 
+**Ce que vous apprendrez :**
+- Créer des fichiers de migration incrémentaux pour les changements de schéma
+- Exécuter les migrations avec la commande CLI fournie
+- Comprendre quand utiliser les migrations vs. la réinitialisation de la base
+
 ## Deux modes, une seule source de vérité
 
 StartER est un framework de prototypage. La plupart du temps, votre application s'exécute sur localhost en mode développement. Lorsque vous êtes prêt à déployer, vous optez pour un workflow différent, mais `schema.sql` reste la base dans les deux cas.

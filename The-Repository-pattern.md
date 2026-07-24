@@ -1,5 +1,10 @@
 **Summary**: To access the database, StartER adopts the *Repository pattern*. This pattern encapsulates SQL queries in dedicated classes and provides a clear interface for performing CRUD operations.
 
+**What you'll learn:**
+- Understand why SQL is isolated in repository files
+- Implement CRUD methods with Zod output parsing
+- Use soft delete and offset-based pagination
+
 ## Why the Repository pattern?
 
 The Repository pattern enforces a strict **separation of concerns** by keeping *data access logic* isolated from *business logic*. 

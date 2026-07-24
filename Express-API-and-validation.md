@@ -1,5 +1,10 @@
 **Summary**: This page details advanced concepts of Express routing in StartER, including using factories to simplify URL parameter conversion and data validation with Zod.
 
+**What you'll learn:**
+- Structure Express routes, actions, and validators
+- Understand how request data is extracted and validated
+- Use the param converter pattern for resource lookup
+
 ## Request manipulation and security
 
 The backend must ensure that the data received via HTTP requests matches expectations before processing it. To reduce boilerplate code, StartER provides two utilities in `src/express/helpers`: `createParamConverter` and `createValidator`.

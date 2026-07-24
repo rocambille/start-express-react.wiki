@@ -1,5 +1,10 @@
 **Résumé** : Cette section présente les différentes manières de déployer une application StartER, en environnement de développement ou de production.
 
+**Ce que vous apprendrez :**
+- Déployer une application StartER avec Docker
+- Configurer un reverse proxy avec Caddy pour le HTTPS
+- Évaluer quand SQLite suffit et quand envisager des alternatives
+
 ## L'architecture isomorphe
 
 StartER repose sur une architecture isomorphe (frontend et backend intégrés), ce qui simplifie la configuration : une seule commande permet de construire et de lancer l'ensemble du projet.
@@ -133,6 +138,40 @@ mon-domaine.com {
 1. Lancez StartER (via Docker ou `npm start`).
 2. Lancez Caddy avec cette configuration.
 3. Votre application est disponible en HTTPS sur `https://mon-domaine.com`.
+
+## Quand envisager des alternatives à SQLite
+
+SQLite est un moteur de base de données remarquable qui gère bien plus de trafic que ce que la plupart des développeurs imaginent. Cependant, certains scénarios peuvent nécessiter des alternatives.
+
+### Quand SQLite suffit
+
+| Scénario | SQLite le gère ? |
+|----------|-----------------|
+| Projet personnel / portfolio | ✅ Absolument |
+| Outil interne (< 100 utilisateurs) | ✅ Facilement |
+| Site public à forte lecture (blog, docs) | ✅ Bien adapté |
+| Trafic d'écriture modéré (< 50 écritures/sec) | ✅ Avec le mode WAL |
+| Déploiement sur un seul serveur | ✅ Idéal |
+
+### Quand envisager PostgreSQL ou MySQL
+
+| Signal | Pourquoi c'est important |
+|--------|-------------------------|
+| **Plusieurs instances de serveur** | SQLite est une base de données basée sur un fichier. Deux serveurs ne peuvent pas écrire en toute sécurité dans le même fichier simultanément. Si vous avez besoin de mise à l'échelle horizontale (plusieurs serveurs derrière un load balancer), vous avez besoin d'une base de données client-serveur. |
+| **Écritures concurrentes intensives** | SQLite utilise un verrouillage au niveau du fichier. Si votre application a de nombreuses opérations d'écriture simultanées (ex. : outil de collaboration en temps réel), une base client-serveur gère mieux la concurrence en écriture. |
+| **Jeux de données volumineux (> 1 Go)** | SQLite peut gérer de gros fichiers, mais les performances des requêtes se dégradent sans indexation soigneuse. Le planificateur de requêtes de PostgreSQL est plus sophistiqué pour les requêtes complexes sur de grandes tables. |
+| **Fonctionnalités avancées** | Recherche full-text, indexation JSON, requêtes géospatiales, notifications pub/sub : PostgreSQL offre des capacités natives plus riches. |
+
+### Comment migrer
+
+StartER utilise du SQL brut (sans ORM), ce qui rend la migration assez directe :
+
+1. **Schéma** : votre `schema.sql` est du SQL standard. La plupart des instructions fonctionnent telles quelles dans PostgreSQL (ajustements mineurs pour `INTEGER PRIMARY KEY` → `SERIAL`).
+2. **Repositories** : remplacez l'import `database` par un client PostgreSQL (ex. : `pg`). Puisque les repositories utilisent des requêtes préparées avec des marqueurs `?`, vous devez principalement passer à la syntaxe `$1, $2`.
+3. **Synchrone → Asynchrone** : les appels synchrones `database.prepare().run()` doivent devenir `await client.query()`. C'est le changement le plus important, mais TypeScript vous guidera à travers chaque fichier à mettre à jour.
+
+> [!TIP]
+> Une bonne règle : **commencez avec SQLite, migrez quand vous avez une raison spécifique de le faire**. Une migration prématurée vers PostgreSQL ajoute de la complexité de configuration (Docker, pool de connexions, migrations) qui ralentit le prototypage, exactement ce que StartER est conçu pour accélérer.
 
 ## Bonnes pratiques et cas d'usage
 

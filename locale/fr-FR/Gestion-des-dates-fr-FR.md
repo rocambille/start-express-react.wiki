@@ -1,5 +1,10 @@
 **Résumé** : La gestion des dates est notoirement difficile en JavaScript à cause de la façon dont `new Date()` gère les fuseaux horaires. Cette page explique comment gérer les dates et heures de manière fiable dans votre application à l'aide du helper `datetime`.
 
+**Ce que vous apprendrez :**
+- Gérer les dates avec fuseau horaire dans une application fullstack
+- Utiliser les helpers de formatage de dates fournis
+- Configurer le fuseau horaire de l'application via les variables d'environnement
+
 ## Le modèle mental
 
 StartER recommande une stratégie "UTC pour le stockage, fuseau horaire fixe pour l'UI".

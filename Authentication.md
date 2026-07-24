@@ -1,5 +1,10 @@
 **Summary**: StartER offers a complete and secure password-less authentication implementation (**Magic Link**), based on opaque tokens stored in the database and a session **JWT** stored in a **secure cookie**.
 
+**What you'll learn:**
+- Understand the magic link authentication flow
+- Identify how JWTs are stored and verified via secure cookies
+- Use `req.me` to access the current user in your own modules
+
 ## How authentication works
 
 The process in StartER relies on a login link sent by email:

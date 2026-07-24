@@ -1,5 +1,11 @@
 **Summary**: Learn how to test your application, starting from the simplest requests to dealing with security tokens and understanding why StartER uses an advanced "contract" system.
 
+**What you'll learn:**
+- Write a GET test with supertest
+- Handle CSRF tokens in POST/PUT/DELETE tests
+- Test React components with Testing Library
+- Understand why the contract system exists
+
 ## The testing continuum
 
 StartER uses an advanced **Contract-driven testing** architecture (located in `tests/contracts/`) to automatically verify the core framework's health. While this is powerful, it is abstract and not recommended for beginners.

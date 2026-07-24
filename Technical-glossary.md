@@ -1,5 +1,9 @@
 **Summary**: This glossary defines technical terms, acronyms, and concepts commonly used in the StartER documentation.
 
+**What you'll learn:**
+- Find definitions for technical terms used throughout the wiki
+- Understand acronyms like SSR, HMR, CSRF, JWT, and ORM
+
 Whenever a term seems obscure during a tutorial, feel free to come back and check its meaning here.
 
 ## Core architecture

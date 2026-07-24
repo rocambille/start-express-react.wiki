@@ -1,5 +1,10 @@
 **Summary**: This section presents the various ways to deploy a StartER application, in both development and production environments.
 
+**What you'll learn:**
+- Deploy a StartER application with Docker
+- Configure a reverse proxy with Caddy for HTTPS
+- Evaluate when SQLite is sufficient and when to consider alternatives
+
 ## Isomorphic architecture
 
 StartER is based on an isomorphic architecture (integrated frontend and backend), which simplifies configuration: a single command allows you to build and launch the entire project.
@@ -132,6 +137,40 @@ my-domain.com {
 1. Launch StartER (via Docker or `npm start`).
 2. Launch Caddy with this configuration.
 3. Your application is available in HTTPS at `https://my-domain.com`.
+
+## When to consider alternatives to SQLite
+
+SQLite is a remarkable database engine that handles far more traffic than most developers expect. However, there are scenarios where you may need to consider alternatives.
+
+### When SQLite is enough
+
+| Scenario | SQLite handles it? |
+|----------|-------------------|
+| Personal project / portfolio | ✅ Absolutely |
+| Internal tool (< 100 users) | ✅ Easily |
+| Read-heavy public site (blog, docs) | ✅ Well suited |
+| Moderate write traffic (< 50 writes/sec) | ✅ With WAL mode |
+| Single-server deployment | ✅ Ideal |
+
+### When to consider PostgreSQL or MySQL
+
+| Signal | Why it matters |
+|--------|---------------|
+| **Multiple server instances** | SQLite is a file-based database. Two servers cannot safely write to the same file simultaneously. If you need horizontal scaling (multiple app servers behind a load balancer), you need a client-server database. |
+| **Heavy concurrent writes** | SQLite uses file-level locking. If your application has many simultaneous write operations (e.g., a real-time collaboration tool), a client-server database handles write concurrency better. |
+| **Large datasets (> 1 GB)** | SQLite can handle large files, but query performance degrades without careful indexing. PostgreSQL's query planner is more sophisticated for complex queries on large tables. |
+| **Advanced features** | Full-text search, JSON indexing, geospatial queries, pub/sub notifications: PostgreSQL has richer built-in capabilities. |
+
+### How to migrate
+
+StartER uses raw SQL (no ORM), which makes migration straightforward:
+
+1. **Schema**: your `schema.sql` is standard SQL. Most statements work as-is in PostgreSQL (minor adjustments for `INTEGER PRIMARY KEY` → `SERIAL`).
+2. **Repositories**: replace the `database` import with a PostgreSQL client (e.g., `pg`). Since repositories use prepared statements with `?` placeholders, you mainly need to switch to `$1, $2` syntax.
+3. **Sync → Async**: the synchronous `database.prepare().run()` calls must become `await client.query()`. This is the largest change, but TypeScript will guide you through every file that needs updating.
+
+> [!TIP]
+> A good rule of thumb: **start with SQLite, migrate when you have a specific reason to**. Premature migration to PostgreSQL adds configuration complexity (Docker, connection pooling, migrations) that slows down prototyping, the very thing StartER is designed to accelerate.
 
 ## Best practices and use cases
 

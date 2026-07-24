@@ -1,5 +1,10 @@
 **Résumé** : Cette page explique la philosophie "AI-Native" de StartER et pourquoi son architecture est particulièrement adaptée à la co-création avec des agents IA.
 
+**Ce que vous apprendrez :**
+- Identifier les principes architecturaux clés qui rendent StartER lisible pour les agents IA
+- Comprendre la philosophie « Zéro-Magie » et ses implications pratiques
+- Utiliser les contrats comme spécifications lisibles par l'IA
+
 ## Pourquoi la "Zéro Magie" est cruciale pour l'IA
 
 Les agents IA fonctionnent en prédisant les prochains tokens en fonction du contexte. Lorsqu'un framework utilise de la "Magie" (middleware caché, ORM complexe, injection de dépendances dynamique, etc.), cette logique est invisible pour la fenêtre de contexte actuelle de l'IA.

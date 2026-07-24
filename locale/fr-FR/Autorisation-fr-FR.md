@@ -1,5 +1,9 @@
 **Résumé** : Cette page explique comment centraliser et appliquer des règles d'accès sécurisées (ex: "seul le propriétaire peut modifier") en utilisant les objets `req.me` et les entités injectées.
 
+**Ce que vous apprendrez :**
+- Implémenter un contrôle d'accès basé sur la propriété dans les actions
+- Utiliser le pattern de mur d'authentification pour protéger les routes
+
 ## Le principe de l'autorisation
 
 L'autorisation intervient **après** l'authentification. Une fois que l'on sait "qui" est l'utilisateur (`req.me`), il faut vérifier s'il a le droit d'effectuer l'action demandée sur une ressource précise (ex: `req.item`).

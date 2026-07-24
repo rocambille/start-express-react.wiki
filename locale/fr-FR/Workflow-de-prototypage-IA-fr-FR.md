@@ -1,5 +1,10 @@
 **Résumé** : Ce guide décrit une **"boucle en 4 étapes"** pour le prototypage rapide dans StartER en utilisant des agents IA comme Cursor, Windsurf ou GitHub Copilot.
 
+**Ce que vous apprendrez :**
+- Utiliser `make:clone` pour créer de nouveaux modules à partir de modèles existants
+- Guider un agent IA à travers un cycle de modification StartER
+- Vérifier le code généré par l'IA par rapport aux contrats
+
 ## La boucle de co-création IA
 
 Pour passer d'une idée à une fonctionnalité opérationnelle en quelques minutes, suivez cette boucle structurée. Elle fournit à l'IA les contraintes dont elle a besoin pour réussir.

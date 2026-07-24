@@ -1,4 +1,9 @@
-**Summary**: StartER is a web application framework for educational purposes based on React / Express. Whether you are a beginner or an experienced developer, this guide will walk you through installing and configuring your first StartER application in a few minutes.
+**Summary**: StartER is a pedagogical web application framework based on React / Express. Whether you are a beginner or an experienced developer, this guide will walk you through installing and configuring your first StartER application in a few minutes.
+
+**What you'll learn:**
+- Set up a StartER application from the GitHub template
+- Configure environment variables for development
+- Run the development server and verify the installation
 
 ## Overview
 
@@ -146,6 +151,23 @@ npm run dev
 ```
 
 Once the server is started, your application will be accessible in your web browser at http://localhost:5173.
+
+> [!IMPORTANT]
+>
+> By default, the application requires **authentication from the first launch**. StartER uses **Magic Link** authentication instead of passwords. Here's how to log in during development:
+>
+> 1. Click "Account" in the navigation bar, then enter any email address (e.g., `jdoe@mail.com` from the seeder data).
+>
+> <img width="927" height="279" alt="Screenshot 2026-07-24 at 15-13-22 Start Express React" src="https://github.com/user-attachments/assets/e8cd715d-4466-411d-92e5-674b413c92d8" />
+>
+> 2. Since no email server is configured yet, the login link will be **printed in your terminal** (the one running `npm run dev`). Look for a line like:
+>    ```
+>    Magic Link for jdoe@mail.com:
+>    http://localhost:5173/verify?token=abc123...
+>    ```
+> 3. Copy and paste this URL into your browser to complete the login.
+>
+> You do not need Docker or any email setup for this to work.
 
 > [!TIP]
 > To test sending emails locally, you can use [Mailpit](https://mailpit.axllent.org/) with Docker (you must have [Docker Engine](https://docs.docker.com/engine/install/) installed on your machine). Configure the `SMTP_URL` variable in the `.env` file:

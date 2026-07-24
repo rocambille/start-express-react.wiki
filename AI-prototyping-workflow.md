@@ -1,5 +1,10 @@
 **Summary**: This guide outlines the **"4-Step Loop"** for rapid prototyping in StartER using AI agents like Cursor, Windsurf, or GitHub Copilot.
 
+**What you'll learn:**
+- Use `make:clone` to scaffold new modules from existing patterns
+- Guide an AI agent through a StartER modification cycle
+- Verify AI-generated code against contracts
+
 ## The AI co-creation loop
 
 To move from an idea to a working feature in minutes, follow this structured loop. It provides the AI with the constraints it needs to be successful.

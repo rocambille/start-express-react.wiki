@@ -1,5 +1,10 @@
 **Summary**: Discover how to handle complex database relationships (many-to-many) and ensure data integrity using SQL Transactions, without relying on an ORM.
 
+**What you'll learn:**
+- Model many-to-many relationships with a junction table
+- Use SQLite transactions for multi-step database operations
+- Implement a tag or category system for a resource
+
 ## Many-to-many relationships
 
 In StartER, the default `item` resource is simple: one user owns many items (a 1-to-N relationship). But real-world applications often require **many-to-many (M:N)** relationships.

@@ -1,5 +1,9 @@
 **Résumé** : Ce lexique définit les termes techniques, acronymes et concepts couramment employés dans la documentation de StartER.
 
+**Ce que vous apprendrez :**
+- Trouver les définitions des termes techniques utilisés dans le wiki
+- Comprendre les acronymes comme SSR, HMR, CSRF, JWT et ORM
+
 Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à venir vérifier sa signification ici.
 
 ## Architecture centrale

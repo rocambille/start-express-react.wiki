@@ -1,5 +1,12 @@
 **Summary**: To get started with StartER, here are some practical exercises to complete after installation.
 
+**What you'll learn:**
+- Create an Express API endpoint with a test
+- Create a React page with routing
+- Connect the frontend to the backend
+- Modify an existing resource across the full stack
+- Update tests to reflect your changes
+
 ## Objectives
 
 They'll allow you to verify that your environment is functional and experiment with the framework's essential principles, from Express routing to React integration.
@@ -87,6 +94,9 @@ Run `npm run test` again. The test should now pass!
 You can also restart your server if necessary and visit http://localhost:5173/api/hello in your browser or use a tool like cURL or Postman. You should see the JSON response.
 
 🎉 If everything works, congratulations: your first Express route is up and running!
+
+> [!WARNING]
+> **About testing mutations (POST, PUT, DELETE)**: the test above uses a `GET` request, which works without any special setup. If you try to test a `POST`, `PUT`, or `DELETE` request, you will get a `401 Unauthorized` error. This is because StartER protects mutation routes with **CSRF tokens**. You'll learn how to handle this in [[Creating your first tests]]. For now, stick with `GET` requests in your tests.
 
 ### Exercise 2: Create an "About" page
 
@@ -189,6 +199,9 @@ function About() {
 
 export default About;
 ```
+
+> [!NOTE]
+> **How `cache()` works**: `cache()` is a small helper that fetches an API URL and stores the result in memory. If the same URL is requested again, it returns the stored result instead of making another network call. React's `use()` hook reads the result and suspends the component until the data arrives. You'll find a full explanation in [[How data flows]].
 
 **Step 2: test the integration**
 
@@ -337,20 +350,111 @@ export const allItems: Item[] = [
 
 **Step 3: update the contracts**
 
-Open `tests/contracts/items.ts` and add `description` to the `body` of every request that sends data (the `add` and `edit` cases):
+Open `tests/contracts/items.ts`. You need to add `description` to the `body` of every request that sends data (`create` and `edit` cases). Here is the complete updated file:
 
 ```typescript
-// In the "add > success" case
-request: {
-  body: { title: "new item", description: "" },
-  jwtPayload: { sub: fooUser.id },
-},
+import { allItems } from "../fixtures/items";
+import { barUser, fooUser } from "../fixtures/users";
 
-// In the "edit > success", "edit > forbidden", "edit > not_found" cases
-request: {
-  body: { title: "updated", description: allItems[0].description },
-  jwtPayload: { sub: allItems[0].user_id },
-},
+export default (<Contract>{
+  browse: {
+    method: "get",
+    path: "/api/items",
+    cases: {
+      success: {
+        request: {},
+        response: { status: 200, body: allItems },
+      },
+    },
+  },
+  create: {
+    method: "post",
+    path: "/api/items",
+    cases: {
+      success: {
+        request: {
+          body: { title: "new item", description: "" },
+          jwtPayload: { sub: fooUser.id },
+        },
+        response: { status: 201, body: { insertId: expect.any(Number) } },
+      },
+      bad_request: {
+        request: { body: {}, jwtPayload: { sub: fooUser.id } },
+        response: { status: 400, body: expect.any(Array) },
+      },
+      unauthorized: {
+        request: { body: { title: "new item", description: "" }, jwtPayload: null },
+        response: { status: 401, body: {} },
+      },
+    },
+  },
+  delete: {
+    method: "delete",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: { jwtPayload: { sub: fooUser.id } },
+        response: { status: 204, body: {} },
+      },
+      unauthorized: {
+        request: { jwtPayload: null },
+        response: { status: 401, body: {} },
+      },
+      forbidden: {
+        request: { jwtPayload: { sub: barUser.id } },
+        response: { status: 403, body: {} },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: { jwtPayload: { sub: fooUser.id } },
+        response: { status: 204, body: {} },
+      },
+    },
+  },
+  edit: {
+    method: "put",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: allItems[0].user_id },
+        },
+        response: { status: 204, body: {} },
+      },
+      forbidden: {
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: barUser.id },
+        },
+        response: { status: 403, body: {} },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: {
+          body: { title: "updated", description: allItems[0].description },
+          jwtPayload: { sub: fooUser.id },
+        },
+        response: { status: 404, body: {} },
+      },
+    },
+  },
+  read: {
+    method: "get",
+    path: `/api/items/${allItems[0].id}`,
+    cases: {
+      success: {
+        request: {},
+        response: { status: 200, body: allItems[0] },
+      },
+      not_found: {
+        specialPath: `/api/items/${NaN}`,
+        request: {},
+        response: { status: 404, body: {} },
+      },
+    },
+  },
+});
 ```
 
 **Step 4: run the tests again**

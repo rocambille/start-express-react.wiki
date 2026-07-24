@@ -1,5 +1,10 @@
 **Summary**: Zod is a schema declaration and validation library. StartER uses it to ensure data integrity in both the backend (API) and frontend (Forms).
 
+**What you'll learn:**
+- Use Zod schemas for input validation and output parsing
+- Understand how Zod integrates with Express validators and repositories
+- Create custom validation rules for your own resources
+
 ## React validation
 
 In StartER, forms extract data using the native `FormData` object. Before sending this data or calling the action, use Zod to make sure the data is valid.

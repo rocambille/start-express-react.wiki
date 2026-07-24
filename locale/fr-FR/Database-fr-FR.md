@@ -1,5 +1,10 @@
 **Résumé** : StartER repose sur une base de données [SQLite](https://www.sqlite.org/index.html) native pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
 
+**Ce que vous apprendrez :**
+- Créer et modifier des tables avec `schema.sql`
+- Écrire des données de seed pour le développement et les tests
+- Réinitialiser et reconstruire la base de données avec les commandes CLI
+
 ## Pourquoi SQLite ?
 
 Le choix de SQLite pour StartER repose sur plusieurs critères qui simplifie le développement :

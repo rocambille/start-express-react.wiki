@@ -2,7 +2,7 @@
 
 ---
 
-**The AI-native playground for rapid prototyping**
+**Learn fullstack development. Ship fast.**
 
 ---
 
@@ -18,3 +18,32 @@ StartER is an open-source Express + React framework designed for the era of agen
 - **How-to guides** — authentication, authorization, security, contracts and verification, deployment
 - **Reference** — API, components, types, CLI scripts, and a technical glossary
 - **Digging deeper** — go further on specific architectural choices
+
+## Learning paths
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│  🟢 GETTING STARTED                                                    |
+│                                                                        |
+│  Installation ──▶ First exercises ──▶ Creating your ──▶ Creating your  │
+│                                      first resource      first tests   │
+└────────────────────────────────────────────────────────────────────────┘
+        │                 │                  │                    │
+        ▼                 ▼                  ▼                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│  🟡 UNDERSTANDING                                                      │
+│                                                                        │
+│  Directory structure    Request lifecycle    The Repository pattern    │
+│  How data flows         Types                Using Zod                 │
+└────────────────────────────────────────────────────────────────────────┘
+                    │                              │
+                    ▼                              ▼
+┌─────────────────────────────────┐  ┌────────────────────────────────────┐
+│  🟠 HOW-TO GUIDES               │  │  🟣 DIGGING DEEPER                 │
+│                                 │  │                                    │
+│  Authentication > Security      │  │  One server (SSR internals)        │
+│  Authorization                  │  │  Many-to-many and transactions     │
+│  Contracts and verification     │  │  Database migrations               │
+│  Deployment                     │  │  Date management                   │
+└─────────────────────────────────┘  └────────────────────────────────────┘
+```

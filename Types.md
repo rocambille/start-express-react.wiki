@@ -1,5 +1,10 @@
 **Summary**: Typing consistency is essential to ensure code robustness and reliability. StartER relies on TypeScript to ensure this consistency end-to-end: from client (React) to server (Express). This page introduces two fundamental typing techniques used in the framework.
 
+**What you'll learn:**
+- Declare shared types in the global `types/` directory
+- Understand how `RowId` handles SQLite's bigint behavior
+- Use `declare global` to extend Express request types
+
 ## The role of TypeScript
 
 StartER uses TypeScript to guarantee a strict, shared contract between your database, API, and components.

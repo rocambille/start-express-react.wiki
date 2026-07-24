@@ -1,9 +1,30 @@
+> [!NOTE]
+> **This page is optional.** You do not need to read or understand this page to build features with StartER. It explains how the single-server architecture works internally. If you're just getting started, head to [[First exercises]] instead.
+
 **Summary**: In StartER, the architecture relies on **a single server** by attaching a Vite development server to the Express server. This simplifies development while enabling seamless Server-Side Rendering (SSR).
+
+**What you'll learn:**
+- Know the single-server architecture and why it exists
+- Understand how Vite integrates with Express for SSR
+- Identify the difference between development and production server modes
 
 > [!TIP]
 > If some terms seem complex (SSR, HMR, Middleware...), feel free to consult the [[Technical glossary]].
 
 ## Core concepts
+
+### The 30-second mental model
+
+Think of StartER as a restaurant with two windows:
+
+- **Window 1 (`/api/*`)**: serves raw data (JSON). This is your Express API.
+- **Window 2 (everything else)**: serves cooked meals (HTML pages). This is React rendered on the server.
+
+Both windows are served by the **same kitchen** (one Express server). The chef (Vite, in development) helps prepare the meals but doesn't serve directly: Express handles all the serving.
+
+You only need to work in the kitchen (your modules and components). The serving infrastructure is handled for you.
+
+### How Vite integrates with Express
 
 Vite provides a development server that integrates [advanced features](https://vite.dev/guide/features.html) (e.g., <abbr title="Hot Module Replacement">HMR</abbr> or native JSX support). The tool works perfectly for our React application. But when we want to include an Express application, things can get complicated when managing two independent servers (the Vite development server and the Express server) and making them communicate with each other.
 

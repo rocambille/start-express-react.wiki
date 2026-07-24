@@ -1,5 +1,10 @@
 **Summary**: This page explains the complete data flow cycle in StartER, from fetching data to mutating it and refreshing the UI.
 
+**What you'll learn:**
+- Understand the cache, render, mutate, invalidate cycle
+- Use `useMutate()` with explicit cache path invalidation
+- Understand the DataRefreshContext signal mechanism
+
 ## Overview
 
 StartER uses a lightweight, framework-native approach to data management. There are no external state management libraries (Redux, Zustand, etc.). Instead, data flows through a cycle of **fetch → cache → render → mutate → invalidate → re-fetch**.

@@ -1,5 +1,10 @@
 **Summary**: This page explains the "AI-Native" philosophy of StartER and why its architecture is suited for co-creation with AI agents.
 
+**What you'll learn:**
+- Identify the key architectural principles that make StartER readable for AI agents
+- Understand the "Zero-Magic" philosophy and its practical implications
+- Use contracts as AI-readable specifications
+
 ## Why "Zero Magic" matters for AI
 
 AI agents work by predicting the next tokens based on context. When a framework uses "Magic" (hidden middleware, complex ORMs, dynamic dependency injection, etc.), that logic is invisible to the AI's current context window.

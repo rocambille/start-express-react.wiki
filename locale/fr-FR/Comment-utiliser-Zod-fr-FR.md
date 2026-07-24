@@ -1,5 +1,10 @@
 **Résumé** : Zod est une bibliothèque de validation de schéma et de déclaration de type. StartER l'utilise pour garantir l'intégrité des données à la fois dans le backend (API) et le frontend (Formulaires).
 
+**Ce que vous apprendrez :**
+- Utiliser les schémas Zod pour la validation d'entrée et le parsing de sortie
+- Comprendre comment Zod s'intègre aux validateurs Express et aux repositories
+- Créer des règles de validation personnalisées pour vos propres ressources
+
 ## Validation côté React
 
 Dans StartER, les formulaires récupèrent les données avec l'objet natif `FormData`. Avant d'envoyer ces données ou d'appeler l'action, utilisez Zod pour vous assurer que les données sont valides.

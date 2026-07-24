@@ -1,5 +1,10 @@
 **Résumé** : La cohérence du typage est essentielle pour assurer la robustesse et la fiabilité du code. StartER s'appuie sur TypeScript pour garantir cette cohérence de bout en bout : du client (React) au serveur (Express). Cette page présente deux techniques fondamentales de typage utilisées dans le framework.
 
+**Ce que vous apprendrez :**
+- Déclarer des types partagés dans le répertoire global `types/`
+- Comprendre comment `RowId` gère le comportement bigint de SQLite
+- Utiliser `declare global` pour étendre les types de requête Express
+
 ## Le rôle de TypeScript
 
 StartER utilise TypeScript pour garantir un contrat strict et partagé entre votre base de données, votre API, et vos composants.

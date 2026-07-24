@@ -1,5 +1,10 @@
 **Summary**: StartER implements essential protections to secure your web application against common vulnerabilities (CSRF, XSS, brute force attacks).
 
+**What you'll learn:**
+- How CSRF double-submit cookie protection works
+- Identify the security headers set by Helmet
+- Understand cookie security attributes and their purpose
+
 ## Security concepts
 
 Web security is a vast field, and it's normal to feel overwhelmed at first. StartER's goal is not to cover everything, but to equip you with a solid foundation and help you understand why these protections exist.
@@ -144,6 +149,9 @@ The server:
 2. reads the `__Host-x-csrf-token` cookie,
 3. compares it with the `x-csrf-token` header,
 4. responds with a `401` status code if the header is missing or if there is an inconsistency between the header and the cookie.
+
+> [!NOTE]
+> **Why 401 and not 403?** Using `401` makes CSRF failures indistinguishable from JWT authentication failures. If the server returned `403`, an attacker would know their JWT is valid and only the CSRF token is the problem. A uniform `401` reveals nothing about what specifically failed. This is a deliberate security choice.
 
 The server remains entirely stateless: it simply compares two values ​​transmitted by the client, without maintaining a session or storing a token on the back end.
 

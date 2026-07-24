@@ -1,5 +1,9 @@
 **Summary**: This page explains how to centralize and apply secure access rules (e.g., "owner-only access") using `req.me` and injected entities.
 
+**What you'll learn:**
+- Implement ownership-based access control in actions
+- Use the authentication wall pattern to protect routes
+
 ## The principle of authorization
 
 Authorization happens **after** authentication. Once we know "who" the user is (`req.me`), we must verify if they have the right to perform the requested action on a specific resource (e.g., `req.item`).

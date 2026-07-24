@@ -2,7 +2,7 @@
 
 ---
 
-**L'environnement pour le prototypage rapide à l'ère de l'IA**
+**Apprenez le développement fullstack. Livrez vite.**
 
 ---
 
@@ -18,3 +18,32 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 - **Guides** — authentification, autorisation, sécurité, contrats et vérification, déploiement
 - **Référence** — API, composants, types, scripts CLI et glossaire technique
 - **Aller plus loin** — aller plus loin sur certains choix d'architecture
+
+## Parcours d'apprentissage
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│  🟢 BIEN DÉMARRER                                                      │
+│                                                                        │
+│  Installation ──▶   Premiers   ──▶ Créer sa première ──▶ Créer ses     │
+│                     exercices        ressource         premiers tests  │
+└────────────────────────────────────────────────────────────────────────┘
+        │               │                    │                    │
+        ▼               ▼                    ▼                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│  🟡 COMPRENDRE                                                         │
+│                                                                        │
+│  Structure des répertoires  Cycle requête-réponse   Pattern Repository │
+│  Circulation des données    Types                   Zod                │
+└────────────────────────────────────────────────────────────────────────┘
+                    │                              │
+                    ▼                              ▼
+┌─────────────────────────────────┐  ┌────────────────────────────────────┐
+│  🟠 GUIDES                      │  │  🟣 ALLER PLUS LOIN                │
+│                                 │  │                                    │
+│  Authentification > Sécurité    │  │  Un serveur unique (SSR)           │
+│  Autorisation                   │  │  Many-to-many et transactions      │
+│  Contrats et vérification       │  │  Migrations de base de données     │
+│  Déploiement                    │  │  Gestion des dates                 │
+└─────────────────────────────────┘  └────────────────────────────────────┘
+```

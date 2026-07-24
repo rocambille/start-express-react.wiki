@@ -1,5 +1,10 @@
 **Résumé** : StartER est un framework d'applications web à but pédagogique sur une base React / Express. Que vous soyez novice ou développeur expérimenté, ce guide vous accompagnera pour installer et configurer votre première application StartER en quelques minutes.
 
+**Ce que vous apprendrez :**
+- Créer une application StartER à partir du template GitHub
+- Configurer les variables d'environnement pour le développement
+- Lancer le serveur de développement et vérifier l'installation
+
 ## Présentation
 
 Un framework web fournit une structure et un point de départ pour la création d'une application, permettant de se concentrer sur la réalisation d'un projet.

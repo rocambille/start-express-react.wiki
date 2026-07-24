@@ -1,5 +1,10 @@
 **Résumé** : Découvrez comment gérer des relations de base de données complexes (many-to-many) et garantir l'intégrité des données à l'aide de transactions SQL, sans vous appuyer sur un ORM.
 
+**Ce que vous apprendrez :**
+- Modéliser des relations many-to-many avec une table de jonction
+- Utiliser les transactions SQLite pour les opérations multi-étapes
+- Implémenter un système de tags ou catégories pour une ressource
+
 ## Les relations many-to-many
 
 Dans StartER, la ressource par défaut `item` est simple : un utilisateur possède plusieurs items (une relation 1-à-N). Mais les applications réelles nécessitent souvent des relations **many-to-many (M:N)** (plusieurs-à-plusieurs).

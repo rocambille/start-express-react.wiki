@@ -1,5 +1,11 @@
 **Summary**: This tutorial guides you through creating a complete resource (an "item") from receiving the request on the backend to creating the user interface on the frontend.
 
+**What you'll learn:**
+- Design a database table for a new resource
+- Build a complete Express module (routes, actions, repository, validator)
+- Create React CRUD components connected to your API
+- Use `make:clone` to scaffold a new module
+
 ## The resource concept
 
 In modern web development, a **resource** represents a business entity (a user, an article, a product, or any *item*). Managing this resource involves creating access points on the server (via an API) and corresponding client-side views (via React components) to allow creation, read, update, and deletion operations (CRUD).

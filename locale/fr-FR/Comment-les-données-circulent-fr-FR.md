@@ -1,5 +1,10 @@
 **Résumé** : Cette page explique le cycle complet de circulation des données dans StartER, de la récupération des données à leur modification et au rafraîchissement de l'interface.
 
+**Ce que vous apprendrez :**
+- Comprendre le cycle cache, rendu, mutation, invalidation
+- Utiliser `useMutate()` avec l'invalidation explicite des chemins de cache
+- Comprendre le mécanisme de signal DataRefreshContext
+
 ## Vue d'ensemble
 
 StartER utilise une approche légère et native pour la gestion des données. Il n'y a aucune bibliothèque externe de gestion d'état (Redux, Zustand, etc.). Les données circulent à travers un cycle de **fetch → cache → rendu → mutation → invalidation → re-fetch**.

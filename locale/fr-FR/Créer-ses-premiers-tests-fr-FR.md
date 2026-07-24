@@ -1,5 +1,11 @@
 **Résumé** : Apprenez à tester votre application, en commençant par les requêtes les plus simples, en gérant les jetons de sécurité, et enfin en comprenant pourquoi StartER utilise un système de "contrats" avancé.
 
+**Ce que vous apprendrez :**
+- Écrire un test GET avec supertest
+- Gérer les jetons CSRF dans les tests POST/PUT/DELETE
+- Tester des composants React avec Testing Library
+- Comprendre pourquoi le système de contrats existe
+
 ## Le continuum de tests
 
 StartER utilise une architecture de **tests pilotés par contrat** (située dans le dossier `tests/contracts/`) pour vérifier automatiquement la base de code. Bien que ce système soit efficace, il est abstrait et n'est pas recommandé pour les débutants.

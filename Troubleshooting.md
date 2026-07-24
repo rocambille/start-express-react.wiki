@@ -1,5 +1,10 @@
 **Summary**: This page lists the most common mistakes encountered when working with StartER, with their symptoms and solutions.
 
+**What you'll learn:**
+- Diagnose the most common StartER errors
+- Fix CSRF, routing, and schema mismatch issues
+- Identify where to look when something goes wrong
+
 ## Route not found (404 on a new endpoint)
 
 **Symptom**: you created a new module with `make:clone`, but requests to your new endpoint return `404`.

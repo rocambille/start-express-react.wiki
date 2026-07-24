@@ -1,5 +1,10 @@
 **Résumé** : Pour accéder à la base de données, StartER adopte le *pattern Repository*. Ce modèle encapsule les requêtes SQL dans des classes dédiées et fournit une interface claire pour effectuer les opérations CRUD.
 
+**Ce que vous apprendrez :**
+- Comprendre pourquoi le SQL est isolé dans les fichiers repository
+- Implémenter des méthodes CRUD avec le parsing de sortie Zod
+- Utiliser la suppression logique et la pagination par offset
+
 ## Pourquoi le pattern Repository ?
 
 Le pattern Repository impose une stricte **séparation des responsabilités** (Separation of Concerns) en gardant la *logique d'accès aux données* isolée de la *logique métier*.

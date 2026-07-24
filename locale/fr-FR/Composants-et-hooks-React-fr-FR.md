@@ -1,5 +1,10 @@
 **Résumé** : Cette page documente le fonctionnement de la réactivité des données dans StartER, s'appuyant sur le système de cache de React et le hook `useMutate`.
 
+**Ce que vous apprendrez :**
+- Identifier les composants React clés fournis par StartER
+- Utiliser les providers AuthContext et DataRefreshContext
+- Comprendre comment les formulaires et les mutations fonctionnent dans StartER
+
 ## Routage et UI
 
 Le routage est assuré par **React Router**. Chaque page est un composant React associé à un chemin dans `src/react/routes.tsx`. StartER utilise une approche moderne basée sur les **Promesses** et la mise en cache pour gérer le chargement des données.

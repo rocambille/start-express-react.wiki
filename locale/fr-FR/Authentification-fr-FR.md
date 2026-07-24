@@ -1,5 +1,10 @@
 **Résumé** : StartER propose une implémentation complète et sécurisée d'authentification sans mot de passe (**Magic Link**), basée sur des jetons opaques stockés en base de données et un **JWT** de session stocké dans un **cookie sécurisé**.
 
+**Ce que vous apprendrez :**
+- Comprendre le flux d'authentification par lien magique
+- Identifier comment les JWT sont stockés et vérifiés via des cookies sécurisés
+- Utiliser `req.me` pour accéder à l'utilisateur courant dans vos propres modules
+
 ## Le fonctionnement de l'authentification
 
 Le processus dans StartER repose sur un lien de connexion envoyé par email :

@@ -1,5 +1,10 @@
 **Summary**: The request-response cycle is at the heart of any web application. In StartER, it is supported by a unified architecture combining Express (API) and React (interface), all managed by [[one server]].
 
+**What you'll learn:**
+- Trace a request from browser to database and back
+- Identify where middleware runs in the pipeline
+- Know the difference between API requests and SSR page requests
+
 ## Overview
 
 When a user interacts with StartER, each action follows a precise sequence: from the browser request to the response returned by the server.

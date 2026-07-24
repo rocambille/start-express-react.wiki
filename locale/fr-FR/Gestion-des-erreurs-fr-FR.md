@@ -1,5 +1,10 @@
 **Résumé** : Les erreurs sont inévitables. Cette page explique comment StartER les gère, et comment ajouter une gestion d'erreurs correcte à vos propres modules.
 
+**Ce que vous apprendrez :**
+- Identifier quelles erreurs sont gérées par les middleware vs. votre code
+- Créer des erreurs avec des codes HTTP personnalisés
+- Comprendre comment les error boundaries React fonctionnent dans StartER
+
 ## Le flux des erreurs dans StartER
 
 Quand quelque chose échoue pendant une requête, StartER suit une chaîne claire :
