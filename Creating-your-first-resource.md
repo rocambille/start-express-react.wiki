@@ -354,10 +354,10 @@ Objectives:
 import { use } from "react";
 import { Link } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <>
@@ -389,13 +389,13 @@ Objectives:
 import { use } from "react";
 import { Link, useParams } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
   const { id } = useParams();
 
-  const item = use(cache<Item>(`/api/items/${id}`));
+  const item = use(getOrFetch<Item>(`/api/items/${id}`));
 
   return (
     <>
@@ -489,13 +489,13 @@ export default ItemCreate;
 Objectives for the *Edit* page:
 
 * Display the form.
-* Pass the existing item provided by the API (`cache("/api/items/:id")`).
+* Pass the existing item provided by the API (`getOrFetch("/api/items/:id")`).
 
 ```tsx
 import { use } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 import { useMutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
@@ -513,7 +513,7 @@ function ItemEdit() {
     navigate(`/items/${id}`);
   };
 
-  const item = use(cache<Item>(`/api/items/${id}`));
+  const item = use(getOrFetch<Item>(`/api/items/${id}`));
 
   return (
     <ItemForm defaultValue={item} action={editItem}>

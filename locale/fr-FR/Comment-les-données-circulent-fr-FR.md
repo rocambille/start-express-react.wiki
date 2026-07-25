@@ -23,12 +23,12 @@ Les trois fichiers clés sont :
 ┌──────────────────────────────────────────────────────────────────┐
 │                        Composant React                           │
 │                                                                  │
-│   const items = use(cache<Item[]>("/api/items"));                │
+│   const items = use(getOrFetch<Item[]>("/api/items"));           │
 │                         │                                        │
 │                         ▼                                        │
-│              ┌─────────────────────┐                             │
-│              │  cache("/api/...")  │──── Cache HIT ──→ return    │
-│              └─────────────────────┘                             │
+│              ┌────────────────────────┐                          │
+│              │ getOrFetch("/api/...") │──── Cache HIT ──→ return │
+│              └────────────────────────┘                          │
 │                         │ Cache MISS                             │
 │                         ▼                                        │
 │              ┌─────────────────────┐                             │
@@ -54,27 +54,27 @@ Les trois fichiers clés sont :
 │   1. apiMutate() ──→ fetch(url, { method, body })                │
 │      └── Inclut le jeton CSRF (cookie + header)                  │
 │                                                                  │
-│   2. invalidateCache(["/api/items"]) ──→ supprime les entrées    │
+│   2. forget(["/api/items"]) ──→ supprime les entrées             │
 │                                                                  │
 │   3. refresh() ──→ incrémente le tick de DataRefreshContext      │
 │      └── Les composants utilisant les chemins invalidés          │
 │         se re-suspendent                                         │
-│         └── React appelle use(cache(...)) à nouveau              │
+│         └── React appelle use(getOrFetch(...)) à nouveau         │
 │            └── Cache MISS → nouveau fetch → re-rendu             │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
 ## Lecture des données en détail
 
-### `cache(path)`
+### `getOrFetch(path)`
 
-Le helper `cache` (`src/react/helpers/cache.ts`) stocke les réponses API sous forme de Promesses dans une `Map` en mémoire. Lorsqu'un composant appelle `cache("/api/items")` :
+Le helper `getOrFetch` dans `src/react/helpers/cache.ts` stocke les réponses API sous forme de Promesses dans une `Map` en mémoire. Lorsqu'un composant appelle `getOrFetch("/api/items")` :
 
 1. **Cache hit** : retourne immédiatement la Promesse stockée (aucun appel réseau).
 2. **Cache miss** : crée une Promesse `fetch()`, la stocke dans la Map, et la retourne.
 
 ```typescript
-export const cache = <T extends Json>(url: string): Promise<T> => {
+export const getOrFetch = <T extends Json>(url: string): Promise<T> => {
   if (!cacheData.has(url)) {
     cacheData.set(
       url,
@@ -96,17 +96,17 @@ export const cache = <T extends Json>(url: string): Promise<T> => {
 
 ### `use(promise)`
 
-Le hook `use()` de React 19 suspend le composant jusqu'à ce que la Promesse soit résolue. Combiné avec `cache()`, cela signifie :
+Le hook `use()` de React 19 suspend le composant jusqu'à ce que la Promesse soit résolue. Combiné avec `getOrFetch()`, cela signifie :
 
 - **Premier rendu** : le composant se suspend → le fetch se déclenche → les données arrivent → le composant se rend.
 - **Rendus suivants** : cache hit → pas de suspension → rendu instantané.
 
 ```tsx
 import { use } from "react";
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -123,7 +123,7 @@ function ItemList() {
 Le hook `useMutate` (`src/react/helpers/mutate.ts`) orchestre trois étapes en séquence :
 
 1. **Appel API** via `apiMutate()` : envoie la requête de mutation (POST, PUT ou DELETE) avec attachement automatique du jeton CSRF.
-2. **Invalidation du cache** via `invalidateCache()` : supprime les chemins spécifiés de la Map en mémoire pour que la prochaine lecture déclenche un nouveau fetch.
+2. **Invalidation du cache** via `forget()` : supprime les chemins spécifiés de la Map en mémoire pour que la prochaine lecture déclenche un nouveau fetch.
 3. **Signal de rafraîchissement** via `refresh()` : incrémente un compteur global (`DataRefreshContext`) qui force tous les composants concernés à se re-suspendre et re-fetcher.
 
 ```tsx
@@ -134,12 +134,12 @@ export function useMutate() {
     url: string,
     method: "post" | "put" | "delete",
     body?: unknown,
-    invalidatePaths: string[] = [],
+    pathsToForget: string[] = [],
   ) => {
     const response = await apiMutate(url, method, body);
 
-    for (const path of invalidatePaths) {
-      invalidateCache(path);
+    for (const path of pathsToForget) {
+      forget(path);
     }
     refresh();
 
@@ -165,7 +165,7 @@ Après l'exécution de `mutate()` :
 1. La requête POST a été envoyée et a réussi.
 2. La Promesse en cache pour `"/api/items"` a été supprimée.
 3. `DataRefreshContext.tick` a été incrémenté.
-4. Tout composant appelant `use(cache<Item[]>("/api/items"))` se re-suspendra, déclenchant un nouveau GET et un re-rendu avec la liste mise à jour.
+4. Tout composant appelant `use(getOrFetch<Item[]>("/api/items"))` se re-suspendra, déclenchant un nouveau GET et un re-rendu avec la liste mise à jour.
 
 ### `DataRefreshContext`
 
@@ -173,18 +173,18 @@ Pour que ce système fonctionne, l'application doit être enveloppée dans un `<
 
 Il fournit un mécanisme de « signaling global » : dès qu'une mutation réussit, tous les composants utilisant des données en cache (et invalidées) se mettront à jour automatiquement pour afficher les données les plus récentes.
 
-### `invalidateCache(basePath)`
+### `forget(basePath)`
 
-La fonction `invalidateCache` supporte deux modes :
+La fonction `forget` supporte deux modes :
 
-* **Préfixe de chemin** : `invalidateCache("/api/items")` supprime toutes les entrées dont la clé commence par `"/api/items"` (incluant `"/api/items/1"`, `"/api/items/2"`, etc.).
-* **Wildcard** : `invalidateCache("*")` vide l'intégralité du cache.
+* **Préfixe de chemin** : `forget("/api/items")` supprime toutes les entrées dont la clé commence par `"/api/items"` (incluant `"/api/items/1"`, `"/api/items/2"`, etc.).
+* **Wildcard** : `forget("*")` vide l'intégralité du cache.
 
 ## Bonnes pratiques
 
-* **Toujours spécifier les chemins d'invalidation** : oublier d'invalider signifie que l'utilisateur verra des données obsolètes après une mutation.
-* **Utiliser `invalidateCache("*")` avec parcimonie** : cela vide l'intégralité du cache et force tous les composants à re-fetcher.
-* **Garder les composants atomiques** : chaque composant devrait posséder son propre appel `use(cache(...))` plutôt que de propager les données via des chaînes de props profondes.
+* **Toujours spécifier les chemins à oublier** : sans le mécanisme d'oubli des données après une mutation, l'utilisateur verra des données obsolètes.
+* **Utiliser `forget("*")` avec parcimonie** : cela vide l'intégralité du cache et force tous les composants à re-fetcher.
+* **Garder les composants atomiques** : chaque composant devrait posséder son propre appel `use(getOrFetch(...))` plutôt que de propager les données via des chaînes de props profondes.
 * **Invalidation explicite plutôt qu'implicite** : il est préférable de lister chaque chemin impacté (par exemple, `["/api/items", "/api/items/1"]`) plutôt que de recourir à l'invalidation par wildcard.
 
 ## Voir aussi

@@ -1,13 +1,13 @@
 **Summary**: This page explains the complete data flow cycle in StartER, from fetching data to mutating it and refreshing the UI.
 
 **What you'll learn:**
-- Understand the cache, render, mutate, invalidate cycle
-- Use `useMutate()` with explicit cache path invalidation
+- Understand the cache, render, mutate, forget cycle
+- Use `useMutate()` with explicit cache path forgetting
 - Understand the DataRefreshContext signal mechanism
 
 ## Overview
 
-StartER uses a lightweight, framework-native approach to data management. There are no external state management libraries (Redux, Zustand, etc.). Instead, data flows through a cycle of **fetch → cache → render → mutate → invalidate → re-fetch**.
+StartER uses a lightweight, framework-native approach to data management. There are no external state management libraries (Redux, Zustand, etc.). Instead, data flows through a cycle of **fetch → cache → render → mutate → forget → re-fetch**.
 
 The three key files are:
 
@@ -23,12 +23,12 @@ The three key files are:
 ┌──────────────────────────────────────────────────────────────────┐
 │                        React Component                           │
 │                                                                  │
-│   const items = use(cache<Item[]>("/api/items"));                │
+│   const items = use(getOrFetch<Item[]>("/api/items"));           │
 │                         │                                        │
 │                         ▼                                        │
-│              ┌─────────────────────┐                             │
-│              │  cache("/api/...")  │──── Cache HIT ──→ return    │
-│              └─────────────────────┘                             │
+│              ┌────────────────────────┐                          │
+│              │ getOrFetch("/api/...") │──── Cache HIT ──→ return │
+│              └────────────────────────┘                          │
 │                         │ Cache MISS                             │
 │                         ▼                                        │
 │              ┌─────────────────────┐                             │
@@ -53,26 +53,26 @@ The three key files are:
 │   1. apiMutate() ──→ fetch(url, { method, body })                │
 │      └── Includes CSRF token (cookie + header)                   │
 │                                                                  │
-│   2. invalidateCache(["/api/items"]) ──→ removes stale entries   │
+│   2. forget(["/api/items"]) ──→ removes stale entries            │
 │                                                                  │
 │   3. refresh() ──→ increments DataRefreshContext tick            │
-│      └── All components using invalidated paths re-suspend       │
-│         └── React calls use(cache(...)) again                    │
+│      └── All components using forgotten paths re-suspend         │
+│         └── React calls use(getOrFetch(...)) again               │
 │            └── Cache MISS → fresh fetch → re-render              │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
 ## Reading data in detail
 
-### `cache(path)`
+### `getOrFetch(path)`
 
-The `cache` helper (`src/react/helpers/cache.ts`) stores API responses as Promises in an in-memory `Map`. When a component calls `cache("/api/items")`:
+The `getOrFetch` helper in `src/react/helpers/cache.ts` stores API responses as Promises in an in-memory `Map`. When a component calls `getOrFetch("/api/items")`:
 
 1. **Cache hit**: returns the stored Promise immediately (no network call).
 2. **Cache miss**: creates a `fetch()` Promise, stores it in the Map, and returns it.
 
 ```typescript
-export const cache = <T extends Json>(url: string): Promise<T> => {
+export const getOrFetch = <T extends Json>(url: string): Promise<T> => {
   if (!cacheData.has(url)) {
     cacheData.set(
       url,
@@ -94,17 +94,17 @@ export const cache = <T extends Json>(url: string): Promise<T> => {
 
 ### `use(promise)`
 
-React 19's `use()` hook suspends the component until the Promise resolves. Combined with `cache()`, this means:
+React 19's `use()` hook suspends the component until the Promise resolves. Combined with `getOrFetch()`, this means:
 
 - **First render**: component suspends → fetch fires → data arrives → component renders.
 - **Subsequent renders**: cache hit → no suspension → instant render.
 
 ```tsx
 import { use } from "react";
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -121,7 +121,7 @@ function ItemList() {
 The `useMutate` hook (`src/react/helpers/mutate.ts`) orchestrates three steps in sequence:
 
 1. **API call** via `apiMutate()`: sends the mutation request (POST, PUT, or DELETE) with automatic CSRF token attachment.
-2. **Cache invalidation** via `invalidateCache()`: removes specified paths from the in-memory Map so the next read triggers a fresh fetch.
+2. **Cache invalidation** via `forget()`: removes specified paths from the in-memory Map so the next read triggers a fresh fetch.
 3. **Refresh signal** via `refresh()`: increments a global counter (`DataRefreshContext`) that forces all affected components to re-suspend and re-fetch.
 
 ```tsx
@@ -132,12 +132,12 @@ export function useMutate() {
     url: string,
     method: "post" | "put" | "delete",
     body?: unknown,
-    invalidatePaths: string[] = [],
+    pathsToForget: string[] = [],
   ) => {
     const response = await apiMutate(url, method, body);
 
-    for (const path of invalidatePaths) {
-      invalidateCache(path);
+    for (const path of pathsToForget) {
+      forget(path);
     }
     refresh();
 
@@ -163,26 +163,26 @@ After `mutate()` completes:
 1. The POST request was sent and succeeded.
 2. The cached Promise for `"/api/items"` was deleted.
 3. `DataRefreshContext.tick` was incremented.
-4. Any component calling `use(cache<Item[]>("/api/items"))` will re-suspend, triggering a fresh GET request and re-rendering with the updated list.
+4. Any component calling `use(getOrFetch<Item[]>("/api/items"))` will re-suspend, triggering a fresh GET request and re-rendering with the updated list.
 
 ### `DataRefreshContext`
 
 For this system to work, the application must be wrapped in a `<DataRefreshProvider>`. This is already configured in `src/react/routes.tsx`.
 
-It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and invalidated) data will automatically update to display the most recent data.
+It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and forgotten) data will automatically update to display the most recent data.
 
-### `invalidateCache(basePath)`
+### `forget(basePath)`
 
-The `invalidateCache` function supports two modes:
+The `forget` function supports two modes:
 
-* **Path prefix**: `invalidateCache("/api/items")` removes all entries whose key starts with `"/api/items"` (including `"/api/items/1"`, `"/api/items/2"`, etc.).
-* **Wildcard**: `invalidateCache("*")` clears the entire cache.
+* **Path prefix**: `forget("/api/items")` removes all entries whose key starts with `"/api/items"` (including `"/api/items/1"`, `"/api/items/2"`, etc.).
+* **Wildcard**: `forget("*")` clears the entire cache.
 
 ## Best practices
 
-* **Always specify invalidation paths**: forgetting to invalidate means the user sees stale data after a mutation.
-* **Use `invalidateCache("*")` sparingly**: it clears the entire cache, forcing all components to re-fetch everything.
-* **Keep components atomic**: each component should own its `use(cache(...))` call rather than passing data through deep prop chains.
+* **Always specify paths to forget**: forgetting to forget means the user sees stale data after a mutation.
+* **Use `forget("*")` sparingly**: it clears the entire cache, forcing all components to re-fetch everything.
+* **Keep components atomic**: each component should own its `use(getOrFetch(...))` call rather than passing data through deep prop chains.
 * **Explicit invalidation over implicit**: it's better to list every affected path (e.g., `["/api/items", "/api/items/1"]`) than to rely on wildcard invalidation.
 
 ## See also

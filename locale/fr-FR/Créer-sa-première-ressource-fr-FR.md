@@ -354,10 +354,10 @@ Objectifs :
 import { use } from "react";
 import { Link } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <>
@@ -389,13 +389,13 @@ Objectifs :
 import { use } from "react";
 import { Link, useParams } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
   const { id } = useParams();
 
-  const item = use(cache<Item>(`/api/items/${id}`));
+  const item = use(getOrFetch<Item>(`/api/items/${id}`));
 
   return (
     <>
@@ -489,13 +489,13 @@ export default ItemCreate;
 Objectifs pour la page *Edit* :
 
 * afficher le formulaire.
-* passer l'item existant fourni par l'API (`cache("/api/items/:id")`).
+* passer l'item existant fourni par l'API (`getOrFetch("/api/items/:id")`).
 
 ```tsx
 import { use } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 import { useMutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
@@ -513,7 +513,7 @@ function ItemEdit() {
     navigate(`/items/${id}`);
   };
 
-  const item = use(cache<Item>(`/api/items/${id}`));
+  const item = use(getOrFetch<Item>(`/api/items/${id}`));
 
   return (
     <ItemForm defaultValue={item} action={editItem}>

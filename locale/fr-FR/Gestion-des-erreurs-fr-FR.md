@@ -182,7 +182,7 @@ Dans `Layout.tsx`, le `<Outlet />` est enveloppé dans un élément `<Suspense>`
 </main>
 ```
 
-Quand un composant appelle `use(cache("/api/something"))`, React suspend l'affichage du composant. L'élément `<Suspense>` intercepte cet état de suspension et affiche le fallback pendant le chargement des données. L'en-tête et la navigation restent visibles pendant ce temps.
+Quand un composant appelle `use(getOrFetch("/api/something"))`, React suspend l'affichage du composant. L'élément `<Suspense>` intercepte cet état de suspension et affiche le fallback pendant le chargement des données. L'en-tête et la navigation restent visibles pendant ce temps.
 
 > [!NOTE]
 > C'est une enveloppe unique au niveau du `<Outlet>`. Les composants individuels n'ont pas besoin de leur propre `<Suspense>`. Ajouter des éléments `<Suspense>` plus granulaires est possible mais pas nécessaire pour un projet starter.
@@ -205,7 +205,7 @@ children: [
 ]
 ```
 
-Quand un composant lève une erreur (par ex. `cache("/api/something")` échoue à cause d'une erreur réseau), cette error boundary l'intercepte et affiche `ErrorPage` **à l'intérieur** du Layout. La navigation reste visible et l'utilisateur peut revenir en arrière : pas de crash de page complet.
+Quand un composant lève une erreur (par ex. `getOrFetch("/api/something")` échoue à cause d'une erreur réseau), cette error boundary l'intercepte et affiche `ErrorPage` **à l'intérieur** du Layout. La navigation reste visible et l'utilisateur peut revenir en arrière : pas de crash de page complet.
 
 > [!NOTE]
 > La route racine a aussi son propre `errorElement` comme filet de sécurité ultime. Il intercepte les erreurs qui surviennent *avant* le rendu du Layout (par ex. échecs du loader). La route sans chemin gère les erreurs *à l'intérieur* du Layout.

@@ -13,19 +13,19 @@ Routing is handled by **React Router**. Each page is a React component associate
 
 StartER separates data retrieval (Reading) from data modification (Writing).
 
-### Reading: `use()` and `cache()`
+### Reading: `use()` and `getOrFetch()`
 
-To fetch data, we advise to use React's `use` function with the `cache` utility function of StartER. These functions ensure that the same request is not sent repeatedly during re-renders.
+To fetch data, we advise to use React's `use` function with the `getOrFetch` utility function of StartER. These functions ensure that the same request is not sent repeatedly during re-renders.
 
 Example in `ItemList.tsx`:
 
 ```tsx
 import { use } from "react";
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
   // Suspends the component until data arrives
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -41,7 +41,7 @@ The challenge for "data-driven" React applications is updating the interface aft
 
 #### The mutation lifecycle:
 1. **Mutation**: API call (POST/PUT/DELETE) via the `apiMutate()` function.
-2. **Invalidation**: removal of stale data from the cache via `invalidateCache()`. You can also clear the entire cache by using `invalidateCache("*")`.
+2. **Invalidation**: removal of stale data from the cache via `forget()`. You can also clear the entire cache by using `forget("*")`.
 3. **Refresh**: triggering a global refresh via a "tick" (counter) that forces React to re-suspend components and thus re-fetch fresh data.
 
 The `useMutate` hook encapsulates these three steps:
@@ -55,7 +55,7 @@ const addItem = async (partialItem) => {
     "/api/items",     // URL
     "post",           // Method
     partialItem,      // Request body
-    ["/api/items"]    // Paths to invalidate in cache
+    ["/api/items"]    // Paths to forget in cache
   );
 
   // Redirect or success message
@@ -66,11 +66,11 @@ const addItem = async (partialItem) => {
 
 For this system to work, the application must be wrapped in a `<DataRefreshProvider>`. This is already configured in `src/react/routes.tsx`.
 
-It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and invalidated) data will automatically update to display the most recent data.
+It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and forgotten) data will automatically update to display the most recent data.
 
 ## Best practices
 
-* **Atomic components**: keep your UI components "pure". They should rely on `use(cache(...))` for reading and `useMutate()` for writing.
+* **Atomic components**: keep your UI components "pure". They should rely on `use(getOrFetch(...))` for reading and `useMutate()` for writing.
 * **Explicit invalidation**: don't forget to pass the list of affected paths to `useMutate` so the user doesn't see stale data.
 
 ## See also

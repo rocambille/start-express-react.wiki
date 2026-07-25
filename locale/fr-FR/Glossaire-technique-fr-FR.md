@@ -20,7 +20,7 @@ Dès qu'un terme vous semble obscur au cours d'un tutoriel, n'hésitez pas à ve
 | Terme | Définition | Introduit dans |
 |-------|-----------|----------------|
 | **Suspense** | Pattern React moderne permettant aux composants d'indiquer un état d'attente. | [[Composants et hooks React|composants-et-hooks-react-fr-FR]] |
-| **use() / cache()** | Primitives permettant de lire des promesses dans les composants en évitant les doublons d'appels API. | [[Composants et hooks React|composants-et-hooks-react-fr-FR]] |
+| **use() / getOrFetch()** | Primitives permettant de lire des promesses dans les composants en évitant les doublons d'appels API. | [[Composants et hooks React|composants-et-hooks-react-fr-FR]] |
 | **useMutate** | Hook standard pour coordonner une modification (POST/PUT/DELETE) avec une MAJ de l'UI. | [[Composants et hooks React|composants-et-hooks-react-fr-FR]] |
 | **RefreshContext** | Mécanisme reactif global déclenchant un rafraîchissement des données de la page. | [[Composants et hooks React|composants-et-hooks-react-fr-FR]] |
 

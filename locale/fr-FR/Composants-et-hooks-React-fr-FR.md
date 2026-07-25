@@ -13,19 +13,19 @@ Le routage est assuré par **React Router**. Chaque page est un composant React 
 
 StartER sépare la récupération des données (Lecture) de leur modification (Écriture).
 
-### Lecture : `use()` et `cache()`
+### Lecture : `use()` et `getOrFetch()`
 
-Pour charger des données, nous conseillons d'utiliser la fonction `use` de React couplé à la fonction utilitaire `cache` de StartER. Ces fonctions garantissent que la même requête n'est pas envoyée en boucle lors des re-rendus.
+Pour charger des données, nous conseillons d'utiliser la fonction `use` de React couplé à la fonction utilitaire `getOrFetch` de StartER. Ces fonctions garantissent que la même requête n'est pas envoyée en boucle lors des re-rendus.
 
 Exemple dans `ItemList.tsx` :
 
 ```tsx
 import { use } from "react";
-import { cache } from "../../helpers/cache";
+import { getOrFetch } from "../../helpers/cache";
 
 function ItemList() {
   // Suspend le composant tant que les données ne sont pas arrivées
-  const items = use(cache<Item[]>("/api/items"));
+  const items = use(getOrFetch<Item[]>("/api/items"));
 
   return (
     <ul>
@@ -41,7 +41,7 @@ Le challenge des applications React "data-driven" est de mettre à jour l'interf
 
 #### Le cycle de vie d'une mutation :
 1. **Mutation** : appel API (POST/PUT/DELETE) via la fonction `apiMutate()`.
-2. **Invalidation** : suppression des données périmées du cache via `invalidateCache()`. Il est également possible de vider intégralement le cache en utilisant `invalidateCache("*")`.
+2. **Invalidation** : suppression des données périmées du cache via `forget()`. Il est également possible de vider intégralement le cache en utilisant `forget("*")`.
 3. **Refresh** : déclenchement d'un rafraîchissement global via un "tick" (compteur) qui force React à re-suspendre les composants et donc à re-fetcher la donnée fraîche.
 
 Le hook `useMutate` encapsule ces trois étapes :
@@ -55,7 +55,7 @@ const addItem = async (partialItem) => {
     "/api/items",     // URL
     "post",           // Méthode
     partialItem,      // Corps de la requête
-    ["/api/items"]    // Chemins à invalider dans le cache
+    ["/api/items"]    // Chemins à oublier dans le cache
   );
 
   // Redirection ou message de succès
@@ -70,7 +70,7 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 
 ## Bonnes pratiques
 
-* **Composants atomiques** : gardez vos composants UI "purs". Ils devraient se contenter de `use(cache(...))` pour lire et `useMutate()` pour écrire.
+* **Composants atomiques** : gardez vos composants UI "purs". Ils devraient se contenter de `use(getOrFetch(...))` pour lire et `useMutate()` pour écrire.
 * **Invalidation explicite** : n'oubliez pas de passer la liste des chemins impactés à `useMutate` pour que l'utilisateur ne voie pas de données obsolètes.
 
 ## Voir aussi

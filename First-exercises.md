@@ -189,10 +189,10 @@ Modify the `About.tsx` component to add a call to the `/api/hello` endpoint:
 ```tsx
 import { use } from "react";
 
-import { cache } from "../helpers/cache";
+import { getOrFetch } from "../helpers/cache";
 
 function About() {
-  const { message } = use(cache<{ message: string }>("/api/hello"));
+  const { message } = use(getOrFetch<{ message: string }>("/api/hello"));
 
   return (
     <>
@@ -207,7 +207,7 @@ export default About;
 ```
 
 > [!NOTE]
-> **How `cache()` works**: `cache()` is a small helper that fetches an API URL and stores the result in memory. If the same URL is requested again, it returns the stored result instead of making another network call. React's `use()` hook reads the result and suspends the component until the data arrives. You'll find a full explanation in [[How data flows]].
+> **How `getOrFetch()` works**: `getOrFetch()` is a small helper that fetches an API URL and stores the result in memory. If the same URL is requested again, it returns the stored result instead of making another network call. React's `use()` hook reads the result and suspends the component until the data arrives. You'll find a full explanation in [[How data flows]].
 
 **Step 2: test the integration**
 

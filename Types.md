@@ -39,7 +39,7 @@ Types defined here are automatically available throughout the code, without impo
 In React components, these types are used directly. For example, in `src/react/components/item/ItemList.tsx`:
 
 ```typescript
-const items = use(cache<Item[]>("/api/items"));
+const items = use(getOrFetch<Item[]>("/api/items"));
 ```
 
 Here, `Item[]` indicates that the `items` variable contains an array of objects conforming to the `Item` type.

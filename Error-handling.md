@@ -182,7 +182,7 @@ In `Layout.tsx`, the `<Outlet />` is wrapped in a `<Suspense>` boundary:
 </main>
 ```
 
-When a component calls `use(cache("/api/something"))`, React suspends the component. The `<Suspense>` boundary catches this suspension and displays the fallback while data is being fetched. The header and navigation remain visible during this time.
+When a component calls `use(getOrFetch("/api/something"))`, React suspends the component. The `<Suspense>` boundary catches this suspension and displays the fallback while data is being fetched. The header and navigation remain visible during this time.
 
 > [!NOTE]
 > This is a single boundary at the `<Outlet>` level. Individual components do not need their own `<Suspense>`. Adding more granular boundaries is possible but not required for a starter project.
@@ -205,7 +205,7 @@ children: [
 ]
 ```
 
-When a component throws (e.g., `cache("/api/something")` fails due to a network error), this error boundary catches it and renders `ErrorPage` **inside** the Layout. The navigation stays visible and the user can navigate back: no full page crash.
+When a component throws (e.g., `getOrFetch("/api/something")` fails due to a network error), this error boundary catches it and renders `ErrorPage` **inside** the Layout. The navigation stays visible and the user can navigate back: no full page crash.
 
 > [!NOTE]
 > The root route also has its own `errorElement` as a last-resort fallback. It catches errors that occur *before* the Layout renders (e.g., loader failures). The pathless wrapper handles errors *inside* the Layout.
