@@ -87,7 +87,9 @@ Modifiez le fichier `src/express/routes.ts` en ajoutant votre nouveau module à 
 
 /* ************************************************************************ */
 
-await importAndUse("./modules/hello/helloRoutes");
+import helloRoutes from "./modules/hello/helloRoutes";
+
+router.use(helloRoutes);
 
 /* ************************************************************************ */
 

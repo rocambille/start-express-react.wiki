@@ -142,17 +142,6 @@ router.use(itemRoutes);
 // ...
 ```
 
-> [!TIP]  
-> Le fichier `src/express/routes.ts` propose une fonction utilitaire `importAndUse` pour importer et utiliser des routes en un appel.
-> ```typescript
-> const importAndUse = async (path: string) =>
->   router.use((await import(path)).default);
-> 
-> // ...
-> 
-> await importAndUse("./modules/item/itemRoutes");
-> ```
-
 À ce stade, le module `item` va se construire de manière "libre" en ajoutant tout ce qui est nécessaire aux routes des items. Au bout de quelques fichiers, cela pourrait donner un dossier `item` comme celui-ci :
 
 ```text
@@ -191,7 +180,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 > [!IMPORTANT]
 > **N'oubliez pas d'enregistrer vos routes !**
-> La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez importer et utiliser vos nouvelles routes dans le fichier `src/express/routes.ts` (ex: `await importAndUse("./modules/post/postRoutes");`).
+> La commande a créé les fichiers, mais votre application ne les connaît pas encore. Vous devez importer et utiliser vos nouvelles routes dans le fichier `src/express/routes.ts`.
 
 > [!TIP]
 > 🤖 **Raccourci IA** : `make:clone` est le meilleur moyen de donner le bon contexte à un agent IA. Prompt : "Clone le module `item` vers `post` via la CLI, puis implémente les requêtes SQL dans `postRepository.ts` pour correspondre au nouveau schéma."

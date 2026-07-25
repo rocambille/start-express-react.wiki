@@ -127,19 +127,6 @@ router.use(userRoutes);
 /* ************************************************************************ */
 ```
 
-> [!NOTE]
-> Le fichier `src/express/routes.ts` fournit la fonction `importAndUse` qui combine `import()` dynamique et `router.use()`. Cela permet de garder le fichier de routes léger et de faciliter l'ajout ou le retrait de modules.
->
-> ```typescript
-> // Utilitaire pour importer dynamiquement un module et l'enregistrer sur le router
-> const importAndUse = async (path: string) =>
->   router.use((await import(path)).default);
->
-> await importAndUse("./modules/auth/authRoutes");
-> await importAndUse("./modules/item/itemRoutes");
-> await importAndUse("./modules/user/userRoutes");
-> ```
-
 Chaque module définit ses propres routes. Par exemple, pour le module `src/express/modules/item` dans `itemRoutes.ts` :
 
 ```typescript

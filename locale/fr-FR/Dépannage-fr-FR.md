@@ -15,7 +15,9 @@
 
 ```typescript
 // src/express/routes.ts
-await importAndUse("./modules/post/postRoutes");
+import postRoutes from "./modules/post/postRoutes";
+
+router.use(postRoutes);
 
 // src/react/routes.tsx
 import { postRoutes } from "./components/post";
