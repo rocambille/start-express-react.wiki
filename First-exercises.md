@@ -33,7 +33,11 @@ describe("Hello API", () => {
 });
 ```
 
-Run `npm run test` in your terminal. The test will fail because the route doesn't exist yet. This is the first step of Test-Driven Development (TDD).
+Run `npm run test` in your terminal: the test will fail because the route doesn't exist yet.
+
+<img width="868" height="464" alt="" src="https://github.com/user-attachments/assets/6daf48bc-4c96-4498-9297-0b7e1cd14f31" />
+
+This is the first step of Test-Driven Development (TDD).
 
 **Step 2: create a routes file**
 
