@@ -5,9 +5,9 @@
 - Use the AuthContext and DataRefreshContext providers
 - Understand how forms and mutations work in StartER
 
-## Routing and UI
+## Routing, UI, and Styling
 
-Routing is handled by **React Router**. Each page is a React component associated with a path in `src/react/routes.tsx`. StartER uses a modern approach based on **Promises** and caching to manage data loading.
+Routing is handled by **React Router**. Each page is a React component associated with a path in `src/react/routes.tsx`. For styling, StartER uses an unopinionated 3-tier strategy with Pico CSS (see [[Styling]] for complete details). StartER uses a modern approach based on **Promises** and caching to manage data loading.
 
 ## Data management
 

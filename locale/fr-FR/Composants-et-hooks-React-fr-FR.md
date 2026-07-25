@@ -5,9 +5,9 @@
 - Utiliser les providers AuthContext et DataRefreshContext
 - Comprendre comment les formulaires et les mutations fonctionnent dans StartER
 
-## Routage et UI
+## Routage, UI et mise en forme
 
-Le routage est assuré par **React Router**. Chaque page est un composant React associé à un chemin dans `src/react/routes.tsx`. StartER utilise une approche moderne basée sur les **Promesses** et la mise en cache pour gérer le chargement des données.
+Le routage est géré par **React Router**. Chaque page est un composant React associé à un chemin dans `src/react/routes.tsx`. Pour la mise en forme, StartER s'appuie sur une stratégie en 3 niveaux avec Pico CSS (voir [[Mise en forme et CSS|mise-en-forme-et-css-fr-FR]] pour tous les détails). StartER utilise une approche moderne basée sur les **Promesses** et le cache pour gérer le chargement des données.
 
 ## Gestion des données
 

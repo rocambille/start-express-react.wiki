@@ -198,6 +198,8 @@ Le fichier `index.html` fait référence à `entry-client` et inclut un marqueur
 
 Référez-vous à la [documentation de Pico CSS](https://picocss.com/docs/css-variables) pour la liste des variables disponibles.
 
+Vous pouvez aussi voir la page [[Mise en forme et CSS|mise-en-forme-et-css-fr-fr]] pour plus de détails sur les manières de gérer le style dans votre application.
+
 #### Le fichier `server.ts`
 
 Le fichier `server.ts` est le point d'entrée du framework. Son code fait la liaison entre un serveur Express et un serveur Vite pour créer [[un serveur unique|un-serveur-unique-fr-FR]].

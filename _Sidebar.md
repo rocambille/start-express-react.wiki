@@ -46,6 +46,8 @@
 
 &emsp;[[Using Zod]]
 
+&emsp;[[Styling]]
+
 &emsp;[[Deployment]]
 
 **Reference**
