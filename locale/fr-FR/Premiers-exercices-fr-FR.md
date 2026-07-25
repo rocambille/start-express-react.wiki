@@ -40,13 +40,19 @@ describe("Hello API", () => {
 });
 ```
 
+**Le test va échouer** car la route n'existe pas encore
+
 Ouvrez un terminal dans le dossier racine de l'application et exécutez la commande suivante :
 
 ```bash
 npm run test
 ```
 
-Le test échouera car la route n'existe pas encore. C'est la première étape du Développement Piloté par les Tests (Test-Driven Development ou TDD).
+L'échec en image :
+
+<img width="868" height="464" alt="Test Files 1 failed" src="https://github.com/user-attachments/assets/6daf48bc-4c96-4498-9297-0b7e1cd14f31" />
+
+C'est la première étape du Développement Piloté par les Tests (Test-Driven Development ou TDD).
 
 **Étape 2 : créer un fichier de routes**
 

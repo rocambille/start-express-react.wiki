@@ -40,13 +40,19 @@ describe("Hello API", () => {
 });
 ```
 
+The test will **fail** because the route doesn't exist yet.
+
 Open a terminal in the root folder of the application and run the following command:
 
 ```bash
 npm run test
 ```
 
-The test will fail because the route doesn't exist yet. This is the first step of Test-Driven Development (TDD).
+See the failure:
+
+<img width="868" height="464" alt="Test Files 1 failed" src="https://github.com/user-attachments/assets/6daf48bc-4c96-4498-9297-0b7e1cd14f31" />
+
+This is the first step of Test-Driven Development (TDD).
 
 **Step 2: create a routes file**
 
