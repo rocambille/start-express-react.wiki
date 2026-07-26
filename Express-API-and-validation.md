@@ -52,38 +52,38 @@ import { createValidator } from "../../helpers/validation";
 
 const itemDTOSchema = z.object({
   title: z.string().max(255),
-  user_id: z.number(),
 });
 
-export default createValidator(itemDTOSchema, (req) => ({
-  ...req.body,
-  // Injection of trusted server-side data (authenticated user ID)
-  user_id: req.me.id,
-}));
+export default createValidator(itemDTOSchema, {
+  inject: (req) => ({
+    user_id: req.me.id, // Trusted server-side injection
+  }),
+});
 ```
 
 #### Why use this factory?
 * **Sanitization**: `req.body` is replaced by the result of `schema.parse()`. Only fields defined in the schema are kept.
 * **Formatting**: Zod can transform types (e.g., string to number).
 * **Fail fast**: if data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
-* **Trusted data**: the optional second argument allows "merging" client data with server data (like `req.me.id`).
+* **Trusted data**: the optional `inject` option allows "merging" validated client input with trusted server-side context (like `req.me.id`).
 
 > [!NOTE]
-> **Understanding the extraction flow**: the second argument of `createValidator` is an **extraction function** that runs *before* Zod validation. The flow is:
+> **Understanding the injection flow**: the optional `inject` option provides an **injection function** that runs *after* Zod validation. The flow is:
 >
-> 1. `extract(req)` merges `req.body` with trusted server-side data (e.g., `user_id: req.me.id`)
-> 2. `schema.safeParse(extractedData)` validates the *merged* result
+> 1. `schema.safeParse(req.body)` validates the client input (e.g., `{ title: string }`)
+> 2. the parsed result is merged with the output of `inject(req)` (e.g., `{ user_id: req.me.id }`)
+> 3. `req.body` is replaced with the merged result `{ title: "My item", user_id: 42 }`
 >
-> This means the Zod schema validates `user_id` even though it was overwritten by the server. This is intentional: the schema validates the *complete data shape* that will be passed to the repository, not just the client input. If you removed `user_id` from the schema, Zod would strip it during sanitization and the repository would receive an incomplete object.
+> This means the Zod schema defines *only* what the client sends. Trusted server fields like `user_id` are injected safely without polluting the client schema contract.
 >
 > ```text
-> Client sends:    { title: "My item", user_id: 999 }
->                         ↓
-> extract(req):    { title: "My item", user_id: req.me.id }  ← overwrite
->                         ↓
-> safeParse():     validates { title: string, user_id: number } ← full shape
->                         ↓
-> req.body =       { title: "My item", user_id: 42 }  ← sanitized & trusted
+> Client sends:           { title: "My item" } ← client input
+>                                 ↓
+> schema.safeParse():     validates { title: string } ← parsed client input
+>                                 ↓
+> merge with inject(req): { title: "My item", user_id: req.me.id } ← server-side injection
+>                                 ↓
+> req.body becomes:       { title: "My item", user_id: 42 } ← sanitized & trusted
 > ```
 
 ## Usage in routes

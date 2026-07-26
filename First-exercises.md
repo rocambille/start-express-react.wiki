@@ -300,7 +300,6 @@ Open `src/express/modules/item/itemValidator.ts` and add `description` to the DT
 const itemDTOSchema = z.object({
   title: z.string().max(255),
   description: z.string().max(1000).optional().default(""),
-  user_id: z.number(),
 });
 ```
 

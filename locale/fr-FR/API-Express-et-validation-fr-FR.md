@@ -52,38 +52,38 @@ import { createValidator } from "../../helpers/validation";
 
 const itemDTOSchema = z.object({
   title: z.string().max(255),
-  user_id: z.number(),
 });
 
-export default createValidator(itemDTOSchema, (req) => ({
-  ...req.body,
-  // Injection de données serveur de confiance (ID de l'utilisateur connecté)
-  user_id: req.me.id,
-}));
+export default createValidator(itemDTOSchema, {
+  inject: (req) => ({
+    user_id: req.me.id, // Injection de données serveur de confiance
+  }),
+});
 ```
 
 #### Pourquoi utiliser cette factory ?
 * **Assainissement** : `req.body` est remplacé par le résultat de `schema.parse()`. Seuls les champs définis dans le schéma sont conservés.
 * **Formatage** : Zod peut transformer les types (ex : string en number).
 * **Fail fast** : si les données sont invalides, le serveur renvoie immédiatement un `400 Bad Request` avec le détail des erreurs Zod.
-* **Données de confiance** : le second argument optionnel permet de "fusionner" les données du client avec des données serveur (comme `req.me.id`).
+* **Données de confiance** : l'option `inject` permet de "fusionner" les entrées client validées avec le contexte serveur de confiance (comme `req.me.id`).
 
 > [!NOTE]
-> **Comprendre le flux d'extraction** : le second argument de `createValidator` est une **fonction d'extraction** qui s'exécute *avant* la validation Zod. Le flux est :
+> **Comprendre le flux d'injection** : l'option optionnelle `inject` fournit une **fonction d'injection** qui s'exécute *après* la validation Zod. Le flux est :
 >
-> 1. `extract(req)` fusionne `req.body` avec des données serveur de confiance (ex : `user_id: req.me.id`)
-> 2. `schema.safeParse(extractedData)` valide le résultat *fusionné*
+> 1. `schema.safeParse(req.body)` valide les données envoyées par le client (ex : `{ title: string }`)
+> 2. le résultat validé est fusionné avec le résultat de `inject(req)` (ex : `{ user_id: req.me.id }`)
+> 3. `req.body` est remplacé par le résultat de la fusion `{ title: "Mon item", user_id: 42 }`
 >
-> Le schéma Zod valide donc `user_id` même s'il a été écrasé par le serveur. C'est intentionnel : le schéma valide la *forme complète des données* qui seront transmises au repository, pas uniquement les entrées du client. Si vous retiriez `user_id` du schéma, Zod le supprimerait lors de l'assainissement et le repository recevrait un objet incomplet.
+> Le schéma Zod définit ainsi *uniquement* ce que le client transmet. Les champs serveur de confiance comme `user_id` sont injectés en toute sécurité sans polluer le schéma contrat du client.
 >
 > ```text
-> Le client envoie :  { title: "Mon item", user_id: 999 }
->                           ↓
-> extract(req) :      { title: "Mon item", user_id: req.me.id }  ← écrasement
->                           ↓
-> safeParse() :       valide { title: string, user_id: number }  ← forme complète
->                           ↓
-> req.body =          { title: "Mon item", user_id: 42 }  ← assaini et de confiance
+> Le client envoie :      { title: "Mon item" } ← entrées client
+>                                 ↓
+> schema.safeParse():     valide { title: string } ← entrées client validées
+>                                 ↓
+> merge avec inject(req): { title: "Mon item", user_id: req.me.id } ← injection serveur
+>                                 ↓
+> req.body devient :      { title: "Mon item", user_id: 42 } ← assaini & de confiance
 > ```
 
 ## Utilisation dans les routes
