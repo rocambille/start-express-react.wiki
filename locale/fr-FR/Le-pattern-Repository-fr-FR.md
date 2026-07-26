@@ -28,14 +28,14 @@ import database from "../../../database";
 
 class ItemRepository {
   // Le C de CRUD - Opération Create
-  create(item: Omit<Item, "id">): number | bigint {
+  create(item: Omit<Item, "id">): RowId {
     const query = database.prepare(
       "insert into item (title, user_id) values (?, ?)",
     );
 
     const result = query.run(item.title, item.user_id);
 
-    return result.lastInsertRowid;
+    return Number(result.lastInsertRowid);
   }
 
   // Le R de CRUD - Opération Read

@@ -288,7 +288,7 @@ Open `src/express/modules/item/itemRepository.ts`. You need to update three thin
         .prepare("insert into item (title, description, user_id) values (?, ?, ?)")
         .run(item.title, item.description, item.user_id);
 
-      return result.lastInsertRowid;
+      return Number(result.lastInsertRowid);
     }
     ```
 
