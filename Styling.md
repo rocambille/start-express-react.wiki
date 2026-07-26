@@ -82,6 +82,43 @@ Pico CSS uses native CSS variables on the `:root` selector:
 > [!TIP]
 > Consult the [Pico CSS Color Palette Documentation](https://picocss.com/docs/colors) for the full list of customizable CSS variables.
 
+### Dark Mode & Theme Switching
+
+Pico CSS supports dark mode out of the box with zero extra configuration.
+
+#### 1. Automatic OS Preference
+By default, Pico automatically detects and matches the user's operating system dark/light mode preference (`prefers-color-scheme`).
+
+#### 2. Forcing Light or Dark Theme
+To force a specific theme globally, set the `data-theme` attribute on the `<html>` element in `index.html`:
+
+```html
+<!-- Force dark mode -->
+<html data-theme="dark">
+
+<!-- Force light mode -->
+<html data-theme="light">
+```
+
+#### 3. React Theme Switcher Component
+To allow users to switch themes dynamically in React:
+
+```tsx
+export function ThemeToggle() {
+  const toggle = () => {
+    const html = document.documentElement;
+    const current = html.getAttribute("data-theme");
+    html.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+  };
+
+  return (
+    <button type="button" onClick={toggle} className="secondary outline">
+      Toggle Theme
+    </button>
+  );
+}
+```
+
 ## Tier 3: Component-Scoped CSS with Vite
 
 When a specific React component requires custom styling beyond what Pico provides, create a `.css` file next to your component. Vite natively supports importing CSS files inside React components without any extra configuration.

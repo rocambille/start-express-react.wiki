@@ -82,6 +82,43 @@ Pico CSS s'appuie sur des variables CSS natives définies sur le sélecteur `:ro
 > [!TIP]
 > Consultez la [documentation de la palette de couleurs de Pico CSS](https://picocss.com/docs/colors) pour la liste complète des variables personnalisables.
 
+### Mode sombre et changement de thème
+
+Pico CSS gère le mode sombre nativement, sans aucune configuration supplémentaire.
+
+#### 1. Préférence automatique du système
+Par défaut, Pico détecte et s'adapte automatiquement à la préférence de mode sombre/clair du système d'exploitation de l'utilisateur (`prefers-color-scheme`).
+
+#### 2. Forcer le thème clair ou sombre
+Pour forcer un thème spécifique globalement, définissez l'attribut `data-theme` sur l'élément `<html>` dans `index.html` :
+
+```html
+<!-- Forcer le mode sombre -->
+<html data-theme="dark">
+
+<!-- Forcer le mode clair -->
+<html data-theme="light">
+```
+
+#### 3. Composant React de bascule de thème
+Pour permettre aux utilisateurs de basculer dynamiquement de thème dans React :
+
+```tsx
+export function ThemeToggle() {
+  const toggle = () => {
+    const html = document.documentElement;
+    const current = html.getAttribute("data-theme");
+    html.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+  };
+
+  return (
+    <button type="button" onClick={toggle} className="secondary outline">
+      Changer de thème
+    </button>
+  );
+}
+```
+
 ## Niveau 3 : CSS par composant avec Vite
 
 Lorsqu'un composant React nécessite un style spécifique non couvert par Pico, créez un fichier `.css` à côté de votre composant. Vite gère nativement l'importation de fichiers CSS au sein des composants React, sans configuration supplémentaire.
