@@ -111,6 +111,30 @@ const edit: RequestHandler = (req, res) => {
 };
 ```
 
+## API Reference Table
+
+StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The table below outlines all available HTTP endpoints, methods, authentication requirements, CSRF header requirements, request payloads, and expected status codes.
+
+| Module | Method | Endpoint | Auth | CSRF | Request Payload (JSON) | Success Status | Response Body |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **health** | `GET` | `/api/health` | No | No | *None* | `200 OK` | `{ hello: "world" }` |
+| | `POST` | `/api/health` | No | Yes | `{ ...customJson }` | `200 OK` | Echoed input JSON |
+| | `DELETE` | `/api/health` | No | Yes | *None* | `204 No Content` | *Empty* |
+| **auth** | `POST` | `/api/auth/magic_link` | No | Yes | `{ email: string }` | `204 No Content` | *Empty* + Email sent |
+| | `POST` | `/api/auth/verify` | No | Yes | `{ token: string }` | `201 Created` | `User` object + Cookie |
+| | `POST` | `/api/auth/logout` | Yes | Yes | *None* | `204 No Content` | *Empty* + Cookie deleted |
+| **user** | `GET` | `/api/users/me` | Yes | No | *None* | `200 OK` | `User` object |
+| | `PUT` | `/api/users/me` | Yes | Yes | `{ email: string, name: string }` | `204 No Content` | *Empty* |
+| | `DELETE` | `/api/users/me` | Yes | Yes | *None* | `204 No Content` | *Empty* |
+| **item** | `GET` | `/api/items` | Yes | No | *None* | `200 OK` | `Item[]` array |
+| | `POST` | `/api/items` | Yes | Yes | `{ title: string }` | `201 Created` | `{ insertId: number }` |
+| | `GET` | `/api/items/:itemId` | Yes | No | *None* | `200 OK` | `Item` object |
+| | `PUT` | `/api/items/:itemId` | Yes | Yes | `{ title: string }` | `204 No Content` | *Empty* |
+| | `DELETE` | `/api/items/:itemId` | Yes | Yes | *None* | `204 No Content` | *Empty* |
+
+> [!TIP]
+> **Executable API Contracts**: This table is continuously verified by automated contract tests defined in [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). Running `npm run test` executes these contract tests to guarantee that documentation and implementation remain 100% in sync.
+
 ## Best practices
 
 * **Systematically validate**: never trust data sent by the client.

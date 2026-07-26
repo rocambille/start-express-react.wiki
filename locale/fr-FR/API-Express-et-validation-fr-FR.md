@@ -111,6 +111,30 @@ const edit: RequestHandler = (req, res) => {
 };
 ```
 
+## Tableau de référence de l'API
+
+StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau ci-dessous liste l'ensemble des points d'entrée HTTP, méthodes, exigences d'authentification, en-têtes CSRF, données attendues et codes de statut.
+
+| Module | Méthode | Route HTTP | Auth | CSRF | Payload Requête (JSON) | Statut Succès | Corps Réponse |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **health** | `GET` | `/api/health` | Non | Non | *Aucun* | `200 OK` | `{ hello: "world" }` |
+| | `POST` | `/api/health` | Non | Oui | `{ ...customJson }` | `200 OK` | Miroir du JSON d'entrée |
+| | `DELETE` | `/api/health` | Non | Oui | *Aucun* | `204 No Content` | *Vide* |
+| **auth** | `POST` | `/api/auth/magic_link` | Non | Oui | `{ email: string }` | `204 No Content` | *Vide* + Envoi email |
+| | `POST` | `/api/auth/verify` | Non | Oui | `{ token: string }` | `201 Created` | Objet `User` + Cookie |
+| | `POST` | `/api/auth/logout` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* + Cookie effacé |
+| **user** | `GET` | `/api/users/me` | Oui | Non | *Aucun* | `200 OK` | Objet `User` |
+| | `PUT` | `/api/users/me` | Oui | Oui | `{ email: string, name: string }` | `204 No Content` | *Vide* |
+| | `DELETE` | `/api/users/me` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
+| **item** | `GET` | `/api/items` | Oui | Non | *Aucun* | `200 OK` | Tableau `Item[]` |
+| | `POST` | `/api/items` | Oui | Oui | `{ title: string }` | `201 Created` | `{ insertId: number }` |
+| | `GET` | `/api/items/:itemId` | Oui | Non | *Aucun* | `200 OK` | Objet `Item` |
+| | `PUT` | `/api/items/:itemId` | Oui | Oui | `{ title: string }` | `204 No Content` | *Vide* |
+| | `DELETE` | `/api/items/:itemId` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
+
+> [!TIP]
+> **Contrats d'API exécutables** : Ce tableau est continuellement vérifié par des tests de contrat automatisés définis dans [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). L'exécution de `npm run test` valide ces contrats pour garantir une synchronisation parfaite entre la documentation et le code.
+
 ## Bonnes pratiques
 
 * **Validez systématiquement** : ne faites jamais confiance aux données envoyées par le client.
