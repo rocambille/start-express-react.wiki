@@ -1,11 +1,57 @@
-**Summary**: This page lists the most common mistakes encountered when working with StartER, with their symptoms and solutions.
+**Summary**: This page helps you answer the most frequently asked questions both about StartER's architecture and about common errors.
 
 **What you'll learn:**
-- Diagnose the most common StartER errors
-- Fix CSRF, routing, and schema mismatch issues
-- Identify where to look when something goes wrong
+- Understand the design rationale behind key StartER architectural patterns
+- Diagnose and resolve common runtime, routing, and schema errors
+- Troubleshoot SSR, CSRF, and authentication issues quickly
 
-## Route not found (404 on a new endpoint)
+## Common architectural misconceptions
+
+Before debugging operational errors, understanding *why* StartER is designed this way helps prevent common architectural pitfalls.
+
+### Misconception 1: "Why shouldn't I write SQL queries and `res.json()` directly inside my route handlers?"
+
+In basic Express tutorials, it is common to write database queries and `res.json()` directly inside route callbacks. StartER intentionally separates concerns into three distinct layers:
+
+- **Repositories** (`itemRepository.ts`): Pure database access & runtime Zod schema verification (`z.ZodType<Item>`). Repositories know nothing about HTTP requests or routes and can be unit tested in isolation.
+- **Validators** (`itemValidator.ts`): Sanitize and validate untrusted client inputs before they reach controller logic.
+- **Actions** (`itemActions.ts`): Lean controller functions (~5 lines of code) focused strictly on HTTP response status codes and headers.
+
+### Misconception 2: "Why doesn't `make:clone` automatically register routes or merge cloned modules into generic helpers?"
+
+StartER adheres strictly to a **Zero-Magic** design philosophy:
+
+1. **Explicit Route Registration**: Automatic AST/regex route patching scripts are fragile and hide application control flow. Requiring explicit imports in `src/express/routes.ts` and `src/react/routes.tsx` ensures you always know how routes are wired.
+2. **Code vs. Intention**: `make:clone` duplicates code, **not intention**. Each cloned domain module (`item`, `task`, `user`) has its own distinct business lifecycle and evolving domain rules. Forcing premature DRY abstraction onto separate domain modules creates tight coupling—modifying a shared generic helper for one module risks breaking other modules.
+
+### Misconception 3: "Why isn't `user_id` included in the Zod client validation schema?"
+
+Allowing clients to submit `user_id` in request payloads invites privilege escalation attacks (e.g. malicious callers forging `{ "user_id": 999 }`).
+
+StartER uses a **3-step validation pipeline**:
+1. `schema.safeParse(req.body)` validates *only* untrusted fields submitted by the client (e.g. `{ title: "My item" }`).
+2. `inject(req)` injects trusted server-side context (e.g. `{ user_id: req.me.id }`).
+3. `req.body` is replaced with the sanitized, merged result.
+
+The client Zod schema defines only what the client is permitted to send.
+
+### Misconception 4: "Why use synchronous `node:sqlite` instead of async promises or an ORM like Prisma/TypeORM?"
+
+StartER uses Node.js 22+ native `node:sqlite` in synchronous mode for pedagogical clarity and performance:
+
+- Eliminates 90% of `async/await` overhead, unhandled promise rejections, and ORM query magic.
+- Data access methods read like pure, synchronous TypeScript functions.
+- Prevents `BigInt` serialization crashes by coercing SQLite IDs to standard numbers (`type RowId = number`).
+
+### Misconception 5: "Why does CSRF protection return `401 Unauthorized` instead of `403 Forbidden`?"
+
+When a CSRF header is missing or mismatched, StartER's `csrf` middleware returns `401 Unauthorized` rather than `403 Forbidden`.
+
+This is a **deliberate security choice**: returning `401` makes CSRF failures indistinguishable from session JWT failures, preventing attackers from probing whether a session cookie is valid.
+
+## Frequent errors & symptoms
+
+### Route not found (404 on a new endpoint)
 
 **Symptom**: you created a new module with `make:clone`, but requests to your new endpoint return `404`.
 
@@ -27,7 +73,7 @@ import { postRoutes } from "./components/post";
 > [!IMPORTANT]
 > `make:clone` creates the files but does **not** register them automatically. You must add the import yourself.
 
-## 401 Unauthorized on POST / PUT / DELETE requests
+### 401 Unauthorized on POST / PUT / DELETE requests
 
 **Symptom**: your `GET` requests work, but any mutation (POST, PUT, PATCH, DELETE) returns `401`.
 
@@ -42,7 +88,7 @@ import { postRoutes } from "./components/post";
 
 The values must match. Their content doesn't matter for testing.
 
-## `req.item` is undefined (param converter not registered)
+### `req.item` is undefined (param converter not registered)
 
 **Symptom**: your action crashes with `Cannot read properties of undefined` when accessing `req.item` (or `req.post`, etc.).
 
@@ -59,7 +105,7 @@ router.param("postId", postParamConverter.convert);
 
 Without this line, Express doesn't know how to convert the `:postId` URL parameter into a loaded entity.
 
-## Schema mismatch after adding a column
+### Schema mismatch after adding a column
 
 **Symptom**: after adding a column to `schema.sql`, your API returns data without the new field, or TypeScript shows type errors.
 
@@ -71,7 +117,7 @@ Without this line, Express doesn't know how to convert the `:postId` URL paramet
 
 **Solution**: follow the full checklist (see [[First exercises]], Exercise 4). After modifying the type in `index.d.ts`, let TypeScript guide you: the compiler will flag every file that needs updating.
 
-## Tests fail after modifying a resource
+### Tests fail after modifying a resource
 
 **Symptom**: `npm run test` fails after adding or modifying a field on a resource.
 
@@ -83,7 +129,7 @@ Without this line, Express doesn't know how to convert the `:postId` URL paramet
 
 See [[First exercises]], Exercise 5 for a step-by-step walkthrough.
 
-## `npm run database:reset` doesn't seem to work
+### `npm run database:reset` doesn't seem to work
 
 **Symptom**: your schema changes don't take effect after running `database:reset`.
 
@@ -92,7 +138,7 @@ See [[First exercises]], Exercise 5 for a step-by-step walkthrough.
 2. **Server still running**: some operating systems lock the database file. Stop the dev server, run `database:reset`, then restart.
 3. **Wrong database path**: ensure you're running the command from the project root.
 
-## JWT / Authentication errors in development
+### JWT / Authentication errors in development
 
 **Symptom**: after restarting the server, you get `401` on previously authenticated requests.
 
@@ -106,7 +152,7 @@ APP_SECRET=your-development-secret-here
 
 This ensures JWTs signed before a restart remain valid. Restart the server for the change to take effect.
 
-## `SMTP_URL` error on startup in production
+### `SMTP_URL` error on startup in production
 
 **Symptom**: the server refuses to start and logs an error about `SMTP_URL`.
 
@@ -120,7 +166,7 @@ SMTP_URL=smtp://user:password@smtp.example.com:587
 
 In development, if `SMTP_URL` is not set, the magic link is printed to the console instead.
 
-## `ReferenceError: window is not defined` (or `document` / `localStorage`)
+### `ReferenceError: window is not defined` (or `document` / `localStorage`)
 
 **Symptom**: the server crashes on initial request with `ReferenceError: window is not defined` during SSR.
 
@@ -140,7 +186,7 @@ if (typeof window !== "undefined") {
 }
 ```
 
-## React Hydration Mismatch (`Text content does not match server-rendered HTML`)
+### React Hydration Mismatch (`Text content does not match server-rendered HTML`)
 
 **Symptom**: browser console warning stating server-rendered HTML does not match client DOM.
 
@@ -148,7 +194,7 @@ if (typeof window !== "undefined") {
 
 **Solution**: use stable initial props or format dates using StartER's `datetime.ts` helper with `VITE_TIMEZONE`.
 
-## SSR Network Fetch Errors (`Absolute URL required`)
+### SSR Network Fetch Errors (`Absolute URL required`)
 
 **Symptom**: server-side loader fails with `TypeError: Only absolute URLs are supported`.
 
