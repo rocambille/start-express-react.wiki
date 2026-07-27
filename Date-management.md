@@ -25,7 +25,7 @@ StartER recommends using a "UTC for storage, fixed timezone for UI" strategy.
 
 StartER provides a robust, zero-dependency helper in `src/react/helpers/datetime.ts`. It leverages the native `Intl` API to handle shifts and daylight savings.
 
-The default timezone is defined by the `VITE_TIMEZONE` environment variable (defaults to `Europe/Paris`).
+The default timezone is defined by the `VITE_TIMEZONE` environment variable (defaults to `Europe/Paris`), which is validated at startup via Zod and `Intl.DateTimeFormat` refinement in [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
 
 ### From API to form inputs
 When you receive a UTC date from your API and want to display it in a form:

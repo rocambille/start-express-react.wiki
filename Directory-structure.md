@@ -25,6 +25,7 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 │   └── sqlite
 │       └── database.sqlite
 └── src
+    ├── env.ts
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
@@ -106,6 +107,25 @@ You can edit the `tsx` command options in the scripts in the `package.json` file
 ```
 
 For example, you can pass multiple `--env-file` arguments to build a more complex configuration with multiple `.env` files (`.env.local`, `.env.prod`, etc.). Refer to the [`--env-file` documentation](https://nodejs.org/api/cli.html#--env-fileconfig) for more details.
+
+StartER centralizes environment variable validation into a single file: [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+
+It performs a **single-pass Zod parse** merging server (`process.env`) and client (`import.meta.env`) environment variables at application startup:
+
+```typescript
+// src/env.ts
+export const envSchema = z.object({
+  APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
+  APP_BASE_URL: z.string().url().default("http://localhost:5173"),
+  APP_SECRET: z.string().min(1, "APP_SECRET is required"),
+  SMTP_URL: z.string().url().optional(),
+  VITE_TIMEZONE: z.string().refine(isValidTimezone, {
+    message: "Invalid IANA timezone string",
+  }).default("Europe/Paris"),
+});
+
+export const env = envSchema.parse(rawEnv);
+```
 
 #### Docker files
 

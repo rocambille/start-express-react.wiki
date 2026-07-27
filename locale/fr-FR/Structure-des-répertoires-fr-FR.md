@@ -24,8 +24,9 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 │   └── sqlite
 │       └── database.sqlite
 └── src
-    ├── entry-client.tsx
-    ├── entry-server.tsx
+    ├── env.ts
+    ├── entry-client.tsx
+    ├── entry-server.tsx
     ├── database
     │   ├── schema.sql
     │   ├── migrations
@@ -105,6 +106,25 @@ Vous pouvez éditer les options de la commande `tsx` dans les scripts du fichier
 ```
 
 Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire une configuration plus complexe avec des fichiers `.env` multiples (`.env.local`, `.env.prod`...). Référez-vous à la [documentation de `--env-file`](https://nodejs.org/api/cli.html#--env-fileconfig) pour plus de détails.
+
+StartER centralise la validation des variables d'environnement dans un fichier unique : [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+
+Il effectue un **parse Zod en une seule passe** fusionnant les variables serveur (`process.env`) et client (`import.meta.env`) au démarrage de l'application :
+
+```typescript
+// src/env.ts
+export const envSchema = z.object({
+  APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
+  APP_BASE_URL: z.string().url().default("http://localhost:5173"),
+  APP_SECRET: z.string().min(1, "APP_SECRET est requis"),
+  SMTP_URL: z.string().url().optional(),
+  VITE_TIMEZONE: z.string().refine(isValidTimezone, {
+    message: "Chaîne de fuseau horaire IANA invalide",
+  }).default("Europe/Paris"),
+});
+
+export const env = envSchema.parse(rawEnv);
+```
 
 #### Les fichiers Docker
 
