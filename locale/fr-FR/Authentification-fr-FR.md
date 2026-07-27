@@ -109,6 +109,32 @@ if (transporter) {
 }
 ```
 
+##### Configuration du serveur SMTP pour la production
+
+StartER utilise [Nodemailer](https://nodemailer.com/) sous le capot. En production, configurez la variable `SMTP_URL` dans votre fichier `.env` au format d'URL standard (`smtp://[utilisateur:mot_de_passe@]hote:port` ou `smtps://...`).
+
+Voici des exemples de configuration prêtes à l'emploi pour les fournisseurs d'emails populaires :
+
+```bash
+# 1. Docker local / Mailpit
+SMTP_URL=smtp://localhost:1025
+
+# 2. Resend (https://resend.com)
+SMTP_URL=smtp://resend:re_123456789@smtp.resend.com:587
+
+# 3. SendGrid
+SMTP_URL=smtp://apikey:SG.votre_cle_api@smtp.sendgrid.net:587
+
+# 4. Mailgun
+SMTP_URL=smtp://postmaster%40vouredomaine.com:votre_mot_de_passe@smtp.mailgun.org:587
+
+# 5. SMTP sécurisé personnalisé (TLS / Port 465)
+SMTP_URL=smtps://utilisateur%40example.com:mot_de_passe_app@smtp.gmail.com:465
+```
+
+> [!IMPORTANT]
+> **Contrôle d'échec rapide (fail-fast)** : Lorsque `NODE_ENV=production`, `src/env.ts` rend `SMTP_URL` obligatoire via le schéma Zod. Si `SMTP_URL` est omise ou invalide en production, le serveur refuse immédiatement de démarrer au lancement pour éviter tout échec silencieux lors de l'envoi des liens magiques.
+
 #### Vérification et session (`verifyMagicLink`)
 
 Lorsque l'utilisateur clique sur le lien :
