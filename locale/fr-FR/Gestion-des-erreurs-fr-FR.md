@@ -51,6 +51,19 @@ L'idée clé : **la plupart des erreurs sont déjà gérées avant que votre act
 
 Votre action n'a besoin de gérer que les erreurs **spécifiques à sa logique métier**.
 
+### Tableau de référence des codes de statut HTTP
+
+StartER utilise `res.sendStatus()` pour la gestion légère des statuts (qui envoie les messages texte bruts standard d'Express) et Zod pour les erreurs de validation structurées `400 Bad Request` :
+
+| Code de statut | Nom du statut | Méthode Express | Déclencheur / Middleware | Format du corps de réponse |
+| :---: | :--- | :--- | :--- | :--- |
+| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (échec de validation Zod) | `{ issues: ZodIssue[] }` (objet JSON) |
+| **`401`** | Unauthorized | `res.sendStatus(401)` | Middleware `verifyAccessToken` ou `csrf` | `"Unauthorized"` (texte brut) |
+| **`404`** | Not Found | `res.sendStatus(404)` *(ou `204` sur DELETE)* | `createParamConverter` ou route API inconnue | `"Not Found"` (texte brut) *(ou corps vide pour 204)* |
+| **`409`** *(Optionnel)* | Conflict | `res.sendStatus(409)` | Action personnalisée (ex: gestion de doublon d'email) | `"Conflict"` (texte brut) |
+| **`422`** *(Optionnel)* | Unprocessable Entity | `res.status(422).json(...)` | Règle métier optionnelle dans votre module | JSON ou texte brut personnalisé |
+| **`500`** | Internal Server Error | Middleware `sendErrors` | Gestionnaire d'erreurs global dans `server.ts` | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+
 ## Les gestionnaires d'erreurs globaux
 
 En bas de `server.ts`, deux middlewares de gestion d'erreurs interceptent tout ce qui passe à travers :

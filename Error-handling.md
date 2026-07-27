@@ -51,6 +51,19 @@ The key insight: **most errors are already handled before your action runs**. Th
 
 Your action only needs to handle errors **specific to its business logic**.
 
+### HTTP status codes reference table
+
+StartER uses `res.sendStatus()` for lightweight status handling (which sends standard Express plain-text status messages) and Zod for structured `400 Bad Request` validation errors:
+
+| Status Code | Status Name | Express Method | Trigger / Raised By | Response Body Format |
+| :---: | :--- | :--- | :--- | :--- |
+| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (Zod validation failure) | `{ issues: ZodIssue[] }` (JSON object) |
+| **`401`** | Unauthorized | `res.sendStatus(401)` | `verifyAccessToken` or `csrf` middleware | `"Unauthorized"` (plain text) |
+| **`404`** | Not Found | `res.sendStatus(404)` *(or `204` on DELETE)* | `createParamConverter` or unknown API route | `"Not Found"` (plain text) *(or empty body for 204)* |
+| **`409`** *(Optional)* | Conflict | `res.sendStatus(409)` | Custom action (e.g. email collision handling) | `"Conflict"` (plain text) |
+| **`422`** *(Optional)* | Unprocessable Entity | `res.status(422).json(...)` | Optional custom domain rule in your module | Custom JSON / plain text |
+| **`500`** | Internal Server Error | `sendErrors` middleware | Global error handler in `server.ts` | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+
 ## The global error handlers
 
 At the bottom of `server.ts`, two error-handling middlewares catch anything that slips through:
