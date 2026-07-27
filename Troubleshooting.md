@@ -120,6 +120,42 @@ SMTP_URL=smtp://user:password@smtp.example.com:587
 
 In development, if `SMTP_URL` is not set, the magic link is printed to the console instead.
 
+## `ReferenceError: window is not defined` (or `document` / `localStorage`)
+
+**Symptom**: the server crashes on initial request with `ReferenceError: window is not defined` during SSR.
+
+**Cause**: accessing browser-only globals at the component top-level or outside `useEffect`.
+
+**Solution**: wrap browser-only logic in `useEffect` (which runs exclusively on the browser) or guard with a type check:
+
+```tsx
+// Good: runs only on client browser
+useEffect(() => {
+  const theme = localStorage.getItem("theme");
+}, []);
+
+// Alternative guard:
+if (typeof window !== "undefined") {
+  // Client-only execution
+}
+```
+
+## React Hydration Mismatch (`Text content does not match server-rendered HTML`)
+
+**Symptom**: browser console warning stating server-rendered HTML does not match client DOM.
+
+**Cause**: rendering dynamic values (e.g. `new Date().toLocaleTimeString()` or `Math.random()`) that produce different output on Node server vs client browser.
+
+**Solution**: use stable initial props or format dates using StartER's `datetime.ts` helper with `VITE_TIMEZONE`.
+
+## SSR Network Fetch Errors (`Absolute URL required`)
+
+**Symptom**: server-side loader fails with `TypeError: Only absolute URLs are supported`.
+
+**Cause**: making raw `fetch("/api/items")` calls during server rendering without forwarding headers or base URL context.
+
+**Solution**: use StartER's built-in `getOrFetch(url)` helper or forward request headers in loaders as shown in `src/react/routes.tsx`.
+
 ## Best practices
 
 * **Read the error message first**: StartER's error responses include the HTTP status code and a descriptive message. Start there before searching the code.

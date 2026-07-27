@@ -120,6 +120,42 @@ SMTP_URL=smtp://utilisateur:motdepasse@smtp.example.com:587
 
 En développement, si `SMTP_URL` n'est pas défini, le lien magique est affiché dans la console à la place.
 
+## `ReferenceError: window is not defined` (ou `document` / `localStorage`)
+
+**Symptôme** : le serveur plante lors de la première requête avec `ReferenceError: window is not defined` pendant le SSR.
+
+**Cause** : accès à des variables globales réservées au navigateur au niveau supérieur d'un composant ou en dehors d'un `useEffect`.
+
+**Solution** : enrobez la logique propre au navigateur dans un `useEffect` (qui s'exécute exclusivement sur le navigateur) ou protégez avec une vérification de type :
+
+```tsx
+// Correct : s'exécute uniquement sur le navigateur client
+useEffect(() => {
+  const theme = localStorage.getItem("theme");
+}, []);
+
+// Alternative de protection :
+if (typeof window !== "undefined") {
+  // Exécution réservée au client
+}
+```
+
+## Erreur d'hydratation React (`Text content does not match server-rendered HTML`)
+
+**Symptôme** : avertissement dans la console du navigateur indiquant que le HTML rendu par le serveur ne correspond pas au DOM client.
+
+**Cause** : rendu de valeurs dynamiques (par ex. `new Date().toLocaleTimeString()` ou `Math.random()`) produisant un résultat différent entre le serveur Node et le navigateur client.
+
+**Solution** : utilisez des props initiales stables ou formatez les dates via le helper `datetime.ts` de StartER avec `VITE_TIMEZONE`.
+
+## Erreurs de fetch réseau pendant le SSR (`Absolute URL required`)
+
+**Symptôme** : le loader côté serveur échoue avec `TypeError: Only absolute URLs are supported`.
+
+**Cause** : appel `fetch("/api/items")` relatif direct pendant le rendu serveur sans transmettre les en-têtes ou le contexte d'URL de base.
+
+**Solution** : utilisez le helper intégré `getOrFetch(url)` de StartER ou transmettez les en-têtes de requête dans les loaders comme illustré dans `src/react/routes.tsx`.
+
 ## Bonnes pratiques
 
 * **Lisez le message d'erreur en premier** : les réponses d'erreur de StartER incluent le code de statut HTTP et un message descriptif. Commencez par là avant de chercher dans le code.
