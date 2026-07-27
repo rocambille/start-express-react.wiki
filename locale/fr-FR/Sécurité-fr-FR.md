@@ -161,16 +161,84 @@ Cette approche est acceptable tant que :
 * L'API n'est pas exposée à des tiers (pas de cross-site autorisé).
 * `SameSite=strict` élimine la possibilité qu'un site tiers envoie les cookies nécessaires.
 
-#### Tester l'API avec des outils externes
+#### Tester l'API hors du navigateur (REST Client VS Code, cURL, Postman)
 
-Lors du test des endpoints d'API "mutables" (POST, PUT, PATCH, DELETE) avec des outils comme Postman ou Insomnia, vous rencontrerez une erreur `401` en raison de l'absence du jeton CSRF.
+Lors du test des endpoints d'API mutables (`POST`, `PUT`, `PATCH`, `DELETE`) en dehors d'un navigateur web, vous devez fournir des jetons CSRF identiques dans les cookies et les en-têtes pour éviter une erreur `401 Unauthorized`. Si l'endpoint requiert une authentification, vous devez également transmettre le cookie de session `__Host-auth`.
 
-Grâce à l'utilisation par StartER d'un modèle de double soumission sans état, **les tests sont très simples. Il vous suffit de fournir des valeurs identiques dans le cookie et l'en-tête :
+Voyons ensemble une séquence de requêtes HTTP brutes RFC 7230, compatibles avec l'extension **VS Code REST Client** (fichiers `.http`), Postman, Insomnia, Thunder Client et `curl`.
 
-1. ajoutez un **Header** à votre requête : `x-csrf-token: test-token`
-2. ajoutez un **Header** à votre requête : `Cookie: __Host-x-csrf-token=test-token` (ou configurez-le via le gestionnaire de cookies de votre outil).
+##### Cycle de création complet en 3 étapes (format `.http`)
 
-Le serveur vérifie la correspondance entre l'en-tête et le cookie. Si vous fournissez exactement la même valeur aux deux endroits, la requête passera la validation CSRF.
+Vous pouvez créer un fichier `api.http` dans votre espace de travail VS Code et exécuter cette séquence complète d'authentification et de création d'élément :
+
+```http
+### ----------------------------------------------------------------------------
+### Étape 1 : Demander un lien magique (Magic Link)
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/auth/magic-link
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token
+
+{
+  "email": "dev@example.com"
+}
+
+# --- Réponse attendue ---
+# HTTP/1.1 204 No Content
+# Remarque : Consultez la console de votre terminal pour récupérer le jeton généré !
+
+
+### ----------------------------------------------------------------------------
+### Étape 2 : Vérifier le jeton et recevoir le cookie de session
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/auth/verify
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token
+
+{
+  "token": "REMPLACER_PAR_LE_JETON_DU_TERMINAL"
+}
+
+# --- Réponse attendue ---
+# HTTP/1.1 201 Created
+# Set-Cookie: __Host-auth=eyJhbGci...; Path=/; Secure; HttpOnly; SameSite=Strict
+# Content-Type: application/json
+# { "id": 2, "email": "dev@example.com", "name": "dev" }
+
+
+### ----------------------------------------------------------------------------
+### Étape 3 : Créer un élément (Authentifié + Protégé CSRF)
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/items
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token; __Host-auth=REMPLACER_PAR_VALEUR_COOKIE_JWT
+
+{
+  "title": "Mon nouvel élément via Client HTTP"
+}
+
+# --- Réponse attendue ---
+# HTTP/1.1 201 Created
+# Content-Type: application/json
+# { "insertId": 3 }
+```
+
+##### Commande `curl` équivalente
+
+Pour les utilisateurs du terminal, voici l'équivalent cURL pour effectuer une requête POST mutative :
+
+```bash
+CSRF_TOKEN="test-csrf-token"
+
+curl -X POST http://localhost:5173/api/items \
+  -H "Content-Type: application/json" \
+  -H "x-csrf-token: $CSRF_TOKEN" \
+  -b "__Host-x-csrf-token=$CSRF_TOKEN; __Host-auth=VOTRE_COOKIE_JWT" \
+  -d '{"title": "Mon nouvel élément via cURL"}'
+```
 
 ### Protection contre le XSS
 

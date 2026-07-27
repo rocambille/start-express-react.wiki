@@ -161,16 +161,84 @@ This approach is acceptable as long as:
 
 * `SameSite=strict` eliminates the possibility of a third-party site sending the necessary cookies.
 
-#### Testing API with external tools
+#### Testing APIs outside the browser (VS Code REST Client, cURL, Postman)
 
-When testing mutative API endpoints (POST, PUT, PATCH, DELETE) with tools like Postman or Insomnia, you will encounter a `401` error due to the missing CSRF token.
+When testing mutative API endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) outside a web browser, you must provide matching CSRF token headers and cookies to avoid a `401 Unauthorized` error. If the endpoint requires authentication, you must also pass the session cookie `__Host-auth`.
 
-Because StartER uses a stateless Double-Submit pattern, testing is actually very easy. You simply need to provide matching values in the cookie and the header:
+Let's detail below a 3-step raw RFC 7230 HTTP request sequence, compatible with the **VS Code REST Client** extension (`.http` files), Postman, Insomnia, Thunder Client, and standard `curl`.
 
-1. Add a **Header** to your request: `x-csrf-token: test-token`
-2. Add a **Header** to your request: `Cookie: __Host-x-csrf-token=test-token` (or configure it via your tool's Cookie Manager)
+##### Full 3-step creation cycle in `.http` format
 
-The server checks that the header and the cookie match. As long as you provide the exact same value in both places, the request will pass CSRF validation.
+You can create an `api.http` file in your editor workspace and execute this complete 3-step authentication and item creation sequence:
+
+```http
+### ----------------------------------------------------------------------------
+### Step 1: Request a Magic Link
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/auth/magic-link
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token
+
+{
+  "email": "dev@example.com"
+}
+
+# --- Expected Response ---
+# HTTP/1.1 204 No Content
+# Note: Check your terminal console for the generated verification token!
+
+
+### ----------------------------------------------------------------------------
+### Step 2: Verify Token & Receive Session Cookie
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/auth/verify
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token
+
+{
+  "token": "REPLACE_WITH_TOKEN_FROM_TERMINAL_CONSOLE"
+}
+
+# --- Expected Response ---
+# HTTP/1.1 201 Created
+# Set-Cookie: __Host-auth=eyJhbGci...; Path=/; Secure; HttpOnly; SameSite=Strict
+# Content-Type: application/json
+# { "id": 2, "email": "dev@example.com", "name": "dev" }
+
+
+### ----------------------------------------------------------------------------
+### Step 3: Create an Item (Authenticated + CSRF Protected)
+### ----------------------------------------------------------------------------
+POST http://localhost:5173/api/items
+Content-Type: application/json
+X-CSRF-Token: test-csrf-token
+Cookie: __Host-x-csrf-token=test-csrf-token; __Host-auth=REPLACE_WITH_JWT_COOKIE_VALUE
+
+{
+  "title": "My new item via HTTP Client"
+}
+
+# --- Expected Response ---
+# HTTP/1.1 201 Created
+# Content-Type: application/json
+# { "insertId": 3 }
+```
+
+##### Equivalent `curl` command
+
+For terminal users, here is the cURL equivalent for making a mutative POST request:
+
+```bash
+CSRF_TOKEN="test-csrf-token"
+
+curl -X POST http://localhost:5173/api/items \
+  -H "Content-Type: application/json" \
+  -H "x-csrf-token: $CSRF_TOKEN" \
+  -b "__Host-x-csrf-token=$CSRF_TOKEN; __Host-auth=YOUR_JWT_COOKIE" \
+  -d '{"title": "My new item via cURL"}'
+```
 
 ### XSS protection
 

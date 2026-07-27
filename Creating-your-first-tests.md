@@ -69,6 +69,10 @@ it("should create a group successfully", async () => {
 });
 ```
 
+> [!TIP]
+> **Testing endpoints manually with HTTP Clients & cURL**  
+> Before writing integration tests with Supertest, you can test mutative API routes using VS Code's **REST Client** extension (`.http` files), cURL, or Postman. See [[Security#testing-apis-outside-the-browser-vs-code-rest-client-curl-postman]] page for a copy-pasteable 3-step raw HTTP execution sequence.
+
 ## Level 2.5: testing the interface (React)
 
 Testing React components involves rendering the component and simulating user interactions. For components that depend on routing (like links or navigation), you should use a **Route Stub**.

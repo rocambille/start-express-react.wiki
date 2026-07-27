@@ -69,6 +69,10 @@ it("devrait créer un groupe avec succès", async () => {
 });
 ```
 
+> [!TIP]
+> **Tester les endpoints manuellement avec des clients HTTP & cURL**  
+> Avant d'écrire des tests d'intégration avec Supertest, vous pouvez tester vos routes de mutation avec l'extension **REST Client** de VS Code (fichiers `.http`), cURL ou Postman. Consultez la page [[Sécurité|sécurité-fr-FR#tester-lapi-hors-du-navigateur-rest-client-vs-code-curl-postman]] pour une séquence d'exécution HTTP brute en 3 étapes.
+
 ## Niveau 2.5 : tester l'interface (React)
 
 Tester des composants React implique de rendre le composant et de simuler les interactions de l'utilisateur. Pour les composants qui dépendent du routage (comme les liens ou la navigation), vous devriez utiliser un **Route Stub**.
