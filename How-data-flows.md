@@ -55,7 +55,7 @@ The three key files are:
 │                                                                  │
 │   2. forget(["/api/items"]) ──→ removes stale entries            │
 │                                                                  │
-│   3. refresh() ──→ increments DataRefreshContext tick            │
+│   3. refresh() ──→ increments DataRefreshContext.refreshCounter  │
 │      └── All components using forgotten paths re-suspend         │
 │         └── React calls use(getOrFetch(...)) again               │
 │            └── Cache MISS → fresh fetch → re-render              │
@@ -162,7 +162,7 @@ const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
 After `mutate()` completes:
 1. The POST request was sent and succeeded.
 2. The cached Promise for `"/api/items"` was deleted.
-3. `DataRefreshContext.tick` was incremented.
+3. `DataRefreshContext.refreshCounter` was incremented.
 4. Any component calling `use(getOrFetch<Item[]>("/api/items"))` will re-suspend, triggering a fresh GET request and re-rendering with the updated list.
 
 ### `DataRefreshContext`

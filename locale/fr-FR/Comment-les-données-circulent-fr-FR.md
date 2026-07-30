@@ -56,7 +56,7 @@ Les trois fichiers clés sont :
 │                                                                  │
 │   2. forget(["/api/items"]) ──→ supprime les entrées             │
 │                                                                  │
-│   3. refresh() ──→ incrémente le tick de DataRefreshContext      │
+│   3. refresh() ──→ incrémente DataRefreshContext.refreshCounter  │
 │      └── Les composants utilisant les chemins invalidés          │
 │         se re-suspendent                                         │
 │         └── React appelle use(getOrFetch(...)) à nouveau         │
@@ -164,7 +164,7 @@ const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
 Après l'exécution de `mutate()` :
 1. La requête POST a été envoyée et a réussi.
 2. La Promesse en cache pour `"/api/items"` a été supprimée.
-3. `DataRefreshContext.tick` a été incrémenté.
+3. `DataRefreshContext.refreshCounter` a été incrémenté.
 4. Tout composant appelant `use(getOrFetch<Item[]>("/api/items"))` se re-suspendra, déclenchant un nouveau GET et un re-rendu avec la liste mise à jour.
 
 ### `DataRefreshContext`

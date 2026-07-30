@@ -42,7 +42,7 @@ The challenge for "data-driven" React applications is updating the interface aft
 #### The mutation lifecycle:
 1. **Mutation**: API call (POST/PUT/DELETE) via the `apiMutate()` function.
 2. **Invalidation**: removal of stale data from the cache via `forget()`. You can also clear the entire cache by using `forget("*")`.
-3. **Refresh**: triggering a global refresh via a "tick" (counter) that forces React to re-suspend components and thus re-fetch fresh data.
+3. **Refresh**: triggering a global refresh via a "tick" (a refresh counter) that forces React to re-suspend components and thus re-fetch fresh data.
 
 The `useMutate` hook encapsulates these three steps:
 

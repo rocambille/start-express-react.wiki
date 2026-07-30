@@ -39,12 +39,12 @@ class ItemRepository {
   }
 
   // The R of CRUD - Read operation
-  find(byId: number): Item | null {
+  find(id: number): Item | null {
     const query = database.prepare(
       "select id, title, user_id from item where id = ? and deleted_at is null",
     );
 
-    const row = query.get(byId);
+    const row = query.get(id);
 
     return row ? itemSchema.parse(row) : null;
   }
