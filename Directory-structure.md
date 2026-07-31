@@ -108,23 +108,28 @@ You can edit the `tsx` command options in the scripts in the `package.json` file
 
 For example, you can pass multiple `--env-file` arguments to build a more complex configuration with multiple `.env` files (`.env.local`, `.env.prod`, etc.). Refer to the [`--env-file` documentation](https://nodejs.org/api/cli.html#--env-fileconfig) for more details.
 
-StartER centralizes environment variable validation into a single file: [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+StartER centralizes environment variable validation into [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
 
-It performs a **single-pass Zod parse** merging server (`process.env`) and client (`import.meta.env`) environment variables at application startup:
+It separates **client** (`clientEnvSchema` parsing `import.meta.env`) and **server** (`serverEnvSchema` parsing `process.env`) environment variables using Zod:
 
 ```typescript
 // src/env.ts
-export const envSchema = z.object({
-  APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
-  APP_BASE_URL: z.string().url().default("http://localhost:5173"),
-  APP_SECRET: z.string().min(1, "APP_SECRET is required"),
-  SMTP_URL: z.string().url().optional(),
+export const clientEnvSchema = z.object({
   VITE_TIMEZONE: z.string().refine(isValidTimezone, {
     message: "Invalid IANA timezone string",
   }).default("Europe/Paris"),
+  NODE_ENV: z.enum(["development", "production", "test"]).optional().default("development"),
 });
 
-export const env = envSchema.parse(rawEnv);
+export const serverEnvSchema = clientEnvSchema.extend({
+  APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
+  APP_BASE_URL: z.url().default("http://localhost:5173"),
+  APP_SECRET: z.string().min(1, "APP_SECRET is required"),
+  SMTP_URL: z.url().optional(),
+});
+
+export const clientEnv = clientEnvSchema.parse(metaEnv);
+export const serverEnv = isServer ? serverEnvSchema.parse(processEnv) : null;
 ```
 
 #### Docker files
