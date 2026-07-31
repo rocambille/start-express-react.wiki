@@ -157,7 +157,7 @@ Some routes require identifying the user. StartER injects the **complete User en
 ```typescript
 const verifyAccessToken: RequestHandler = (req, res, next) => {
   const token = req.cookies["__Host-auth"];
-  const payload = auth.verify(token); // Verifies the JWT signature
+  const payload = tokenSigner.verify(token); // Verifies the JWT signature
 
   // Retrieves the fresh user from the database
   const me = userRepository.find(Number(payload.sub));
@@ -165,7 +165,7 @@ const verifyAccessToken: RequestHandler = (req, res, next) => {
   if (me == null) throw new Error("User not found");
 
   // Refresh cookie (extends expiration)
-  const freshToken = auth.signSession({ sub: me.id.toString() });
+  const freshToken = tokenSigner.signSession({ sub: me.id.toString() });
   res.cookie("__Host-auth", freshToken, cookieOptions);
 
   req.me = me; // Injects the user into the request

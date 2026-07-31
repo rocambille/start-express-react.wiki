@@ -160,15 +160,15 @@ Certaines routes nécessitent d'identifier l'utilisateur. StartER injecte l'**en
 ```typescript
 const verifyAccessToken: RequestHandler = (req, res, next) => {
   const token = req.cookies["__Host-auth"];
-  const payload = auth.verify(token); // Vérifie la signature du JWT
+  const payload = tokenSigner.verify(token); // Vérifie la signature du JWT
 
-  // Récupère l'utilisateur depuis la base de données
+  // Récupère l'utilisateur à jour depuis la base de données
   const me = userRepository.find(Number(payload.sub));
 
   if (me == null) throw new Error("User not found");
 
-  // Rafraîchit le cookie (prolonge l'expiration)
-  const freshToken = auth.signSession({ sub: me.id.toString() });
+  // Rafraîchit le cookie (prolonge la durée de validité)
+  const freshToken = tokenSigner.signSession({ sub: me.id.toString() });
   res.cookie("__Host-auth", freshToken, cookieOptions);
 
   req.me = me; // Injecte l'utilisateur dans la requête

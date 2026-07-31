@@ -73,19 +73,23 @@ The `getOrFetch` helper in `src/react/helpers/cache.ts` stores API responses as 
 
 ```typescript
 export const getOrFetch = <T extends Json>(url: string): Promise<T> => {
-  if (!cacheData.has(url)) {
-    cacheData.set(
-      url,
-      fetch(url).then<T>((response) => {
-        if (!response.ok) {
-          throw new Error(`${response.status}: ${response.statusText}`);
-        }
-        return response.json();
-      }),
-    );
+  const cachedPromise = promisesByUrl.get(url);
+
+  if (cachedPromise) {
+    return cachedPromise as Promise<T>;
   }
 
-  return cacheData.get(url) as Promise<T>;
+  const promise: Promise<T> = fetch(url).then((response) => {
+    if (!response.ok) {
+      throw new Error(`${response.status}: ${response.statusText}`);
+    }
+
+    return response.json();
+  });
+
+  promisesByUrl.set(url, promise);
+
+  return promise;
 };
 ```
 
