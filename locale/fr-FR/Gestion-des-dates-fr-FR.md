@@ -23,7 +23,7 @@ StartER recommande une stratégie "UTC pour le stockage, fuseau horaire fixe pou
 
 ## Le helper `datetime`
 
-StartER fournit un helper robuste et sans dépendance dans `src/react/helpers/datetime.ts`. Il utilise l'API native `Intl` pour gérer les décalages et le passage à l'heure d'été.
+StartER fournit un helper sans dépendance dans `src/react/helpers/datetime.ts`. Il utilise l'API native `Intl` pour gérer les décalages et le passage à l'heure d'été.
 
 Le fuseau horaire par défaut est défini par la variable d'environnement `VITE_TIMEZONE` (par défaut `Europe/Paris`), validée au démarrage via Zod et l'API `Intl.DateTimeFormat` dans [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
 
@@ -91,5 +91,5 @@ const usLabel2 = toDisplayString(event.start_time);
 ```
 
 ## Bonnes pratiques
-- **Ne faites jamais confiance au fuseau horaire du navigateur** de l'utilisateur pour la logique métier : fiez-vous toujours au fuseau horaire fixe du projet ou à l'UTC.
-- **Restez natif** : le helper `datetime` est léger et évite la surcharge de grosses bibliothèques comme Moment.js ou Luxon.
+- Ne vous fiez pas au fuseau horaire local du navigateur pour les règles métier. Traitez les dates en UTC et appliquez le fuseau horaire du projet pour l'affichage.
+- Le helper `datetime` utilise les API natives `Intl`, ce qui évite d'ajouter des dépendances comme Moment.js ou Luxon.

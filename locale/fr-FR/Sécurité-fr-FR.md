@@ -314,10 +314,10 @@ Si ajouté, il doit être filtré, stocké hors du document root et validé (typ
 
 Helmet configure automatiquement les en-têtes de sécurité essentiels. En complément, le serveur de production (Caddy, Nginx ou autre) peut être configuré pour renforcer ces en-têtes :
 
-* `Strict-Transport-Security` : force l'utilisation de HTTPS
-* `X-Content-Type-Options: nosniff` : empêche le navigateur de deviner le type MIME
-* `X-Frame-Options: DENY` : bloque l'intégration de la page dans une iframe
-* `Referrer-Policy: strict-origin-when-cross-origin` : limite les informations transmises via le header `Referer`
+* `Strict-Transport-Security` pour forcer l'usage du HTTPS.
+* `X-Content-Type-Options: nosniff` afin d'empêcher le navigateur d'interpréter un fichier sous un autre type MIME.
+* L'intégration dans une iframe est bloquée via `X-Frame-Options: DENY`.
+* Les informations transmises par le header `Referer` sont restreintes grâce à `Referrer-Policy: strict-origin-when-cross-origin`.
 
 ### Gestion des erreurs et messages de sécurité
 

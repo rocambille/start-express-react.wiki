@@ -17,7 +17,7 @@ Si vous débutez dans le développement web, ce guide vous aidera à vous famili
 
 Si vous êtes à un stade plus avancé, StartER vous offrira une base solide pour approfondir vos connaissances et un terrain de jeu pour faire vos propres expériences.
 
-StartER combine ce que nous pensons être les meilleurs packages de l'écosystème JS pour construire **un environnement robuste et agréable**. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être rejoindrez-vous l'équipe de développement de StartER ?
+StartER combine des packages courants de l'écosystème JS pour fournir un environnement prévisible. Pour autant, nous accueillons avec bienveillance les discussions et les propositions. Qui sait, peut-être rejoindrez-vous l'équipe de développement de StartER ?
 
 ## Installation pas à pas
 
@@ -123,7 +123,7 @@ Voici les variables obligatoires que vous devez renseigner avec vos propres vale
 > Des variables `APP_PORT` et `SMTP_URL` sont disponibles dans le fichier `.env.sample` mais elles sont **optionnelles**. Elles permettent de modifier le port du serveur (5173 par défaut) et de configurer un serveur SMTP (désactivé par défaut).
 
 > [!TIP]
-> Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
+> Pour générer un `APP_SECRET` aléatoire, vous pouvez utiliser la commande suivante dans votre terminal :
 > ```bash
 > openssl rand -hex 32
 > ```
@@ -182,8 +182,8 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 
 ## Bonnes pratiques et cas d'usage
 
-* **Partagez les variables non sensibles** : vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application. Cela permet aux membres de votre équipe d'identifier facilement la configuration nécessaire.
-* **Ne commitez jamais de secrets** : votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) nécessitant une configuration différente, cela protège vos identifiants sensibles d'éventuelles failles de sécurité.
+* Incluez les variables non sensibles dans `.env.sample` pour indiquer l'environnement requis aux autres développeurs.
+* Ne commitez jamais vos fichiers `.env` sur Git : chaque machine exige sa propre configuration et diffuser des clés secrètes présente un risque de sécurité.
 
 ## Voir aussi
 

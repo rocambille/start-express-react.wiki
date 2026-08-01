@@ -13,9 +13,9 @@ Avant de déboguer des erreurs opérationnelles, comprendre *pourquoi* StartER e
 
 Dans les tutoriels Express basiques, il est courant d'écrire des requêtes de base de données et `res.json()` directement dans les callbacks de route. StartER sépare intentionnellement les responsabilités en trois couches distinctes :
 
-- **Repositories** (`itemRepository.ts`) : Accès pur à la base de données et vérification de schéma Zod au runtime (`z.ZodType<Item>`). Les repositories ne connaissent rien aux requêtes HTTP ou aux routes et peuvent être testés unitairement isolément.
-- **Validateurs** (`itemValidator.ts`) : Assainissent et valident les entrées client non fiables avant qu'elles n'atteignent la logique du contrôleur.
-- **Actions** (`itemActions.ts`) : Fonctions de contrôleur légères (~5 lignes de code) axées strictement sur les codes de statut et en-têtes de réponse HTTP.
+- Repositories (`itemRepository.ts`) : accès direct à la base de données et validation Zod au runtime (`z.ZodType<Item>`), sans dépendance aux requêtes HTTP.
+- Validateurs (`itemValidator.ts`) : nettoyage et validation des données transmises par le client avant tout traitement.
+- Actions (`itemActions.ts`) : fonctions courtes (~5 lignes) responsables du statut HTTP et des en-têtes de réponse.
 
 ### Idée reçue 2 : « Pourquoi `make:clone` n'enregistre-t-il pas automatiquement les routes ou ne fusionne-t-il pas les modules clonés dans des helpers génériques ? »
 
@@ -69,7 +69,7 @@ router.use(postRoutes);
 
 // src/react/routes.tsx
 import { postRoutes } from "./components/post";
-// ... ajoutez postRoutes dans le tableau children
+// ... add postRoutes to the children array
 ```
 
 > [!IMPORTANT]
@@ -79,22 +79,22 @@ import { postRoutes } from "./components/post";
 
 **Symptôme** : vos requêtes `GET` fonctionnent, mais toute mutation (POST, PUT, PATCH, DELETE) renvoie `401`.
 
-**Cause** : le jeton CSRF est manquant. StartER utilise un pattern Client-Side Double-Submit : chaque requête mutative doit inclure à la fois un cookie et un header correspondant.
+**Cause** : le jeton CSRF est manquant. StartER utilise un pattern Double-Submit côté client : chaque requête de mutation doit inclure à la fois un cookie et un en-tête correspondant.
 
-**Solution pour le navigateur** : c'est géré automatiquement par le hook `useMutate()` dans `src/react/helpers/mutate.ts`. Si vous faites des requêtes manuellement (par ex. avec `fetch`), utilisez le hook `useMutate` à la place.
+**Solution pour le navigateur** : c'est géré automatiquement par le hook `useMutate()` dans `src/react/helpers/mutate.ts`. Si vous faites des requêtes manuellement (ex: avec `fetch`), utilisez plutôt le hook `useMutate`.
 
 **Solution pour Postman / Insomnia** :
 
-1. Ajoutez un header : `x-csrf-token: test-token`
+1. Ajoutez un en-tête : `x-csrf-token: test-token`
 2. Ajoutez un cookie : `__Host-x-csrf-token=test-token`
 
 Les valeurs doivent correspondre. Leur contenu n'a pas d'importance pour les tests.
 
-### `req.item` est undefined (param converter non enregistré)
+### `req.item` est indéfini (convertisseur de paramètre non enregistré)
 
-**Symptôme** : votre action plante avec `Cannot read properties of undefined` en accédant à `req.item` (ou `req.post`, etc.).
+**Symptôme** : votre action plante avec `Cannot read properties of undefined` lors de l'accès à `req.item` (ou `req.post`, etc.).
 
-**Cause** : le param converter n'est pas enregistré dans le fichier de routes.
+**Cause** : le convertisseur de paramètre n'est pas enregistré dans le fichier de routes.
 
 **Solution** : assurez-vous que votre fichier de routes appelle `router.param()` :
 
@@ -105,98 +105,98 @@ import postParamConverter from "./postParamConverter";
 router.param("postId", postParamConverter.convert);
 ```
 
-Sans cette ligne, Express ne sait pas comment convertir le paramètre d'URL `:postId` en entité chargée.
+Sans cette ligne, Express ne sait pas comment convertir le paramètre d'URL `:postId` en une entité chargée.
 
-### Décalage de schéma après l'ajout d'une colonne
+### Incohérence de schéma après l'ajout d'une colonne
 
-**Symptôme** : après avoir ajouté une colonne dans `schema.sql`, votre API renvoie les données sans le nouveau champ, ou TypeScript affiche des erreurs de type.
+**Symptôme** : après l'ajout d'une colonne à `schema.sql`, votre API renvoie des données sans le nouveau champ, ou TypeScript affiche des erreurs de type.
 
-**Cause** : vous avez mis à jour `schema.sql` mais oublié une ou plusieurs de ces étapes :
+**Cause** : vous avez mis à jour `schema.sql` mais avez oublié une ou plusieurs de ces étapes :
 1. Exécuter `npm run database:reset` pour recréer la base de données
 2. Mettre à jour le type dans `src/types/index.d.ts`
 3. Mettre à jour le schéma Zod dans le repository
 4. Mettre à jour les requêtes SQL dans le repository (`SELECT`, `INSERT`, `UPDATE`)
 
-**Solution** : suivez la checklist complète (voir [[Premiers exercices|premiers-exercices-fr-FR]], exercice 4). Après avoir modifié le type dans `index.d.ts`, laissez TypeScript vous guider : le compilateur signalera chaque fichier à mettre à jour.
+**Solution** : suivez la liste de contrôle complète (voir [[Premiers exercices|premiers-exercices-fr-FR]], Exercice 4). Après avoir modifié le type dans `index.d.ts`, laissez TypeScript vous guider : le compilateur signalera chaque fichier nécessitant une mise à jour.
 
-### Les tests échouent après modification d'une ressource
+### Les tests échouent après la modification d'une ressource
 
 **Symptôme** : `npm run test` échoue après l'ajout ou la modification d'un champ sur une ressource.
 
-**Cause** : les fixtures et les contrats de test ne connaissent pas le nouveau champ.
+**Cause** : les fixtures de test et les contrats ne connaissent pas le nouveau champ.
 
 **Solution** : mettez à jour les deux :
 1. `tests/fixtures/items.ts` : ajoutez le nouveau champ à chaque objet fixture
-2. `tests/contracts/items.ts` : ajoutez le nouveau champ dans le `body` de chaque requête mutative (`add`, `edit`)
+2. `tests/contracts/items.ts` : ajoutez le nouveau champ au corps (`body`) de chaque requête de mutation (`add`, `edit`)
 
-Voir [[Premiers exercices|premiers-exercices-fr-FR]], exercice 5 pour un guide pas à pas.
+Voir [[Premiers exercices|premiers-exercices-fr-FR]], Exercice 5 pour un guide pas à pas.
 
 ### `npm run database:reset` ne semble pas fonctionner
 
-**Symptôme** : vos modifications de schéma ne prennent pas effet après `database:reset`.
+**Symptôme** : vos modifications de schéma ne prennent pas effet après avoir exécuté `database:reset`.
 
 **Causes possibles** :
-1. **Erreur de syntaxe SQL** : vérifiez votre `schema.sql` pour les fautes de frappe. SQLite s'arrête silencieusement à la première erreur.
-2. **Serveur encore en cours d'exécution** : certains systèmes d'exploitation verrouillent le fichier de base de données. Arrêtez le serveur de développement, exécutez `database:reset`, puis redémarrez.
+1. **Erreur de syntaxe en SQL** : vérifiez votre `schema.sql` pour détecter d'éventuelles coquilles. SQLite s'arrêtera silencieusement à la première erreur.
+2. **Serveur toujours en cours d'exécution** : certains systèmes d'exploitation verrouillent le fichier de base de données. Arrêtez le serveur de dev, exécutez `database:reset`, puis redémarrez.
 3. **Mauvais chemin de base de données** : assurez-vous d'exécuter la commande depuis la racine du projet.
 
 ### Erreurs JWT / Authentification en développement
 
-**Symptôme** : après un redémarrage du serveur, vous obtenez `401` sur des requêtes précédemment authentifiées.
+**Symptôme** : après le redémarrage du serveur, vous obtenez un `401` sur les requêtes précédemment authentifiées.
 
-**Cause** : le `APP_SECRET` a été regénéré (ou n'est pas défini).
+**Cause** : la clé `APP_SECRET` a été régénérée (ou non définie).
 
 **Solution** : définissez un `APP_SECRET` persistant dans votre fichier `.env` :
 
 ```bash
-APP_SECRET=votre-secret-de-développement-ici
+APP_SECRET=your-development-secret-here
 ```
 
-Cela garantit que les JWT signés avant un redémarrage restent valides. Redémarrez le serveur pour que le changement prenne effet.
+Cela garantit que les JWT signés avant un redémarrage restent valides. Redémarrez le serveur pour que la modification prenne effet.
 
 ### Erreur `SMTP_URL` au démarrage en production
 
-**Symptôme** : le serveur refuse de démarrer et affiche une erreur concernant `SMTP_URL`.
+**Symptôme** : le serveur refuse de démarrer et enregistre une erreur concernant `SMTP_URL`.
 
-**Cause** : en production (`NODE_ENV=production`), StartER exige que `SMTP_URL` soit défini. C'est une vérification de sécurité pour s'assurer que votre application peut effectivement envoyer des emails aux utilisateurs.
+**Cause** : en production (`NODE_ENV=production`), StartER exige que `SMTP_URL` soit définie. C'est un contrôle de sécurité pour garantir que votre application peut réellement envoyer des emails aux utilisateurs.
 
 **Solution** : définissez `SMTP_URL` dans votre environnement de production :
 
 ```bash
-SMTP_URL=smtp://utilisateur:motdepasse@smtp.example.com:587
+SMTP_URL=smtp://user:password@smtp.example.com:587
 ```
 
-En développement, si `SMTP_URL` n'est pas défini, le lien magique est affiché dans la console à la place.
+En développement, si `SMTP_URL` n'est pas définie, le lien magique est affiché dans la console à la place.
 
 ### `ReferenceError: window is not defined` (ou `document` / `localStorage`)
 
-**Symptôme** : le serveur plante lors de la première requête avec `ReferenceError: window is not defined` pendant le SSR.
+**Symptôme** : le serveur plante lors de la requête initiale avec `ReferenceError: window is not defined` pendant le SSR.
 
-**Cause** : accès à des variables globales réservées au navigateur au niveau supérieur d'un composant ou en dehors d'un `useEffect`.
+**Cause** : accès à des variables globales réservées au navigateur au niveau supérieur du composant ou en dehors de `useEffect`.
 
-**Solution** : enrobez la logique propre au navigateur dans un `useEffect` (qui s'exécute exclusivement sur le navigateur) ou protégez avec une vérification de type :
+**Solution** : enveloppez la logique réservée au navigateur dans `useEffect` (qui s'exécute exclusivement sur le navigateur) ou protégez avec une vérification de type :
 
 ```tsx
-// Correct : s'exécute uniquement sur le navigateur client
+// Bon : s'exécute uniquement sur le navigateur client
 useEffect(() => {
   const theme = localStorage.getItem("theme");
 }, []);
 
-// Alternative de protection :
+// Autre protection :
 if (typeof window !== "undefined") {
-  // Exécution réservée au client
+  // Exécution côté client uniquement
 }
 ```
 
-### Erreur d'hydratation React (`Text content does not match server-rendered HTML`)
+### Incohérence d'hydratation React (`Text content does not match server-rendered HTML`)
 
-**Symptôme** : avertissement dans la console du navigateur indiquant que le HTML rendu par le serveur ne correspond pas au DOM client.
+**Symptôme** : avertissement dans la console du navigateur indiquant que le HTML rendu par le serveur ne correspond pas au DOM du client.
 
-**Cause** : rendu de valeurs dynamiques (par ex. `new Date().toLocaleTimeString()` ou `Math.random()`) produisant un résultat différent entre le serveur Node et le navigateur client.
+**Cause** : rendu de valeurs dynamiques (ex: `new Date().toLocaleTimeString()` ou `Math.random()`) qui produisent des sorties différentes sur le serveur Node et le navigateur client.
 
-**Solution** : utilisez des props initiales stables ou formatez les dates via le helper `datetime.ts` de StartER avec `VITE_TIMEZONE`.
+**Solution** : utilisez des props initiales stables ou formatez les dates en utilisant le helper `datetime.ts` de StartER avec `VITE_TIMEZONE`.
 
-### Erreurs de fetch réseau pendant le SSR (`Absolute URL required`)
+### Erreurs de Fetch réseau pendant le SSR (`Absolute URL required`)
 
 **Symptôme** : le loader côté serveur échoue avec `TypeError: Only absolute URLs are supported`.
 
@@ -206,9 +206,9 @@ if (typeof window !== "undefined") {
 
 ## Bonnes pratiques
 
-* **Lisez le message d'erreur en premier** : les réponses d'erreur de StartER incluent le code de statut HTTP et un message descriptif. Commencez par là avant de chercher dans le code.
-* **Vérifiez le terminal** : le serveur de développement affiche toutes les erreurs avec les stack traces. La console du navigateur ne montre que le statut HTTP.
-* **Utilisez TypeScript comme checklist** : après avoir modifié un type partagé, corrigez chaque erreur TypeScript avant de lancer l'application. Ce sont votre liste de tâches.
+* Lisez le message d'erreur et le code de statut HTTP avant d'inspecter le code.
+* Le terminal affiche souvent des informations plus détaillées que la console du navigateur, notamment la stack trace complète.
+* Utilisez les erreurs TypeScript comme fil conducteur lors de la modification des types ou interfaces.
 
 ## Voir aussi
 

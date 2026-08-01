@@ -23,7 +23,7 @@ StartER recommends using a "UTC for storage, fixed timezone for UI" strategy.
 
 ## The `datetime` helper
 
-StartER provides a robust, zero-dependency helper in `src/react/helpers/datetime.ts`. It leverages the native `Intl` API to handle shifts and daylight savings.
+StartER provides a zero-dependency helper in `src/react/helpers/datetime.ts`. It leverages the native `Intl` API to handle shifts and daylight savings.
 
 The default timezone is defined by the `VITE_TIMEZONE` environment variable (defaults to `Europe/Paris`), which is validated at startup via Zod and `Intl.DateTimeFormat` refinement in [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
 
@@ -91,5 +91,5 @@ const usLabel2 = toDisplayString(event.start_time);
 ```
 
 ## Best practices
-- **Never trust the user's browser timezone** for business logic: always rely on the project's fixed timezone or UTC.
-- **Keep it native**: the `datetime` helper is lightweight and avoids the overhead of large libraries like Moment.js or Luxon.
+- Avoid relying on the browser's local timezone for business rules. Store dates in UTC and format them using the project's configured timezone.
+- The `datetime` helper relies on native `Intl` APIs, avoiding external dependencies like Moment.js or Luxon.

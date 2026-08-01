@@ -252,9 +252,9 @@ These directories form the basis of your StartER application.
 
 ## Best practices and use cases
 
-* **Share non-sensitive variables**: you can include additional variables in your StartER application's `.env.sample` file. By adding entries to the `.env.sample` file, other developers on your team can clearly identify the environment variables required to run your application.
-* **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) running the application may require a different environment configuration. Furthermore, this would pose a critical security risk.
-* **Ignore your local data**: the `data/` directory containing your local database and mailpit emails is intentionally ignored by Git via the `.gitignore` file. Do not commit it to avoid overwriting the local data of other developers.
+* Include non-sensitive variables in `.env.sample` so team members know what configuration is required to run the project.
+* Do not commit `.env` files to Git, as credentials vary by environment and committing secrets poses security risks.
+* The `data/` folder containing local SQLite databases and local Mailpit emails is excluded by `.gitignore` to avoid overwriting teammate data.
 
 ## See also
 

@@ -70,8 +70,8 @@ Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, 
 
 ## Bonnes pratiques
 
-* **Composants atomiques** : gardez vos composants UI "purs". Ils devraient se contenter de `use(getOrFetch(...))` pour lire et `useMutate()` pour écrire.
-* **Invalidation explicite** : n'oubliez pas de passer la liste des chemins impactés à `useMutate` pour que l'utilisateur ne voie pas de données obsolètes.
+* Gardez les composants UI simples en utilisant `use(getOrFetch(...))` pour la lecture et `useMutate()` pour l'écriture.
+* Fournissez systématiquement le tableau des chemins d'accès impactés à `useMutate()` afin d'invalider le cache après chaque mutation.
 
 ## Voir aussi
 

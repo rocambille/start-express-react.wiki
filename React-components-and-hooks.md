@@ -70,8 +70,8 @@ It provides a "global signaling" mechanism: as soon as a mutation succeeds, all 
 
 ## Best practices
 
-* **Atomic components**: keep your UI components "pure". They should rely on `use(getOrFetch(...))` for reading and `useMutate()` for writing.
-* **Explicit invalidation**: don't forget to pass the list of affected paths to `useMutate` so the user doesn't see stale data.
+* Keep UI components pure by using `use(getOrFetch(...))` for data queries and `useMutate()` for modifications.
+* Always supply the array of affected resource paths to `useMutate()` to ensure stale cached entries are cleared after a mutation.
 
 ## See also
 

@@ -9,30 +9,26 @@
 
 Les agents IA fonctionnent en prédisant les prochains tokens en fonction du contexte. Lorsqu'un framework utilise de la "Magie" (middleware caché, ORM complexe, injection de dépendances dynamique, etc.), cette logique est invisible pour la fenêtre de contexte actuelle de l'IA.
 
-StartER privilégie la **transparence**. En gardant chaque couche de la stack explicite et lisible, nous fournissons à l'IA un modèle mental parfait.
+StartER privilégie la **transparence**. En gardant chaque couche de la stack explicite et lisible, nous fournissons à l'IA un modèle mental clair.
 
 ### SQLite synchrone
-La plupart des frameworks Node.js sont massivement asynchrones. Bien que puissantes, les chaînes `async`/`await` entraînent souvent une "dérive contextuelle" où l'IA perd le fil de l'exécution ou introduit des conditions de concurrence.
-* **Choix de StartER** : utiliser l'API synchrone de SQLite.
-* **Bénéfice IA** : le code est linéaire et plus facile à analyser et à générer pour un LLM sans erreurs structurelles.
+La plupart des frameworks Node.js s'appuient massivement sur des opérations asynchrones. De longues chaînes `async`/`await` entraînent souvent une dérive contextuelle où l'IA perd le fil de l'exécution ou introduit des conditions de concurrence. StartER s'appuie plutôt sur l'API synchrone de SQLite, ce qui garde le code linéaire et plus simple à analyser ou générer sans erreurs structurelles.
 
 ### Validation de sortie vs Assertions de type
-L'IA génère souvent des "bugs silencieux" en supposant des structures de données qui n'existent pas.
-* **Choix de StartER** : valider les sorties de la base de données via un schéma Zod lié au type TypeScript (`z.ZodType<Item>`).
-* **Bénéfice IA** : Zod `.parse()` agit comme un garde-fou à l'exécution. Si une IA génère un nouveau champ dans le type, elle est forcée de mettre à jour le schéma d'exécution, évitant ainsi les échecs silencieux. Cela réduit le boilerplate du casting manuel des primitives (`Number()`, `String()`) tout en conservant une sécurité de typage parfaite.
-* **Séparation des responsabilités** : Notez que ce *Schéma de sortie* (pour la sécurité du typage) est strictement séparé du *Schéma d'entrée* dans les Validators (pour les règles métier).
+Les LLM introduisent parfois des échecs silencieux en supposant des structures de données qui ne correspondent pas à ce que la base retourne réellement.
+
+Pour éviter cela, StartER valide les sorties de la base de données via un schéma Zod lié au type TypeScript (`z.ZodType<Item>`). L'appel à `.parse()` agit comme un garde-fou à l'exécution : si une propriété est ajoutée au type, le schéma doit également être mis à jour. Notez que ce Schéma de sortie (utilisé lors de la lecture en base) reste distinct du Schéma d'entrée dans les Validators (qui traite les requêtes HTTP).
 
 ### Structure de modules plate
-L'héritage profondément imbriqué ou les couches de services complexes déroutent les agents IA, les obligeant à "sauter" entre trop de fichiers.
-* **Choix de StartER** : co-location par module (Actions, Repository et Routes dans un seul dossier).
-* **Bénéfice IA** : l'agent peut voir l'intégralité de la "logique métier" d'une ressource dans une seule fenêtre de contexte.
+L'héritage profondément imbriqué ou les couches de services séparées obligent les agents IA à naviguer entre plusieurs fichiers éloignés. StartER regroupe les Actions, le Repository et les Routes dans un seul dossier par fonctionnalité (comme `src/express/modules/item/`), permettant au modèle d'analyser l'ensemble du cycle de vie d'une ressource dans une seule fenêtre de contexte.
 
 ## La simplicité comme garde-fou
 
-Dans StartER, la simplicité n'est pas seulement pour les débutants : c'est une **sécurité** pour le codage par IA.
-* **Taux d'hallucination réduit** : l'IA n'a pas à "deviner" comment fonctionne un composant caché du framework.
-* **Vérification plus rapide** : parce que le code est lisible, vous (et l'IA) pouvez vérifier la justesse en quelques secondes.
-* **Empreinte contextuelle réduite** : vous pouvez faire tenir une plus grande partie de votre logique réelle dans la mémoire de l'IA car le "boilerplate" du framework est minimal.
+Dans StartER, garder une structure simple sert également de garde-fou pour le codage assisté par IA :
+
+* Les chemins d'exécution restent explicites, ce qui limite les hallucinations sur des comportements cachés du framework.
+* Des fonctions directes facilitent les vérifications manuelles et automatisées.
+* Un boilerplate réduit laisse davantage d'espace dans la fenêtre de contexte pour le code applicatif.
 
 ## Voir aussi
 * [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]

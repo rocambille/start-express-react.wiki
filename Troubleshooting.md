@@ -13,16 +13,16 @@ Before debugging operational errors, understanding *why* StartER is designed thi
 
 In basic Express tutorials, it is common to write database queries and `res.json()` directly inside route callbacks. StartER intentionally separates concerns into three distinct layers:
 
-- **Repositories** (`itemRepository.ts`): Pure database access & runtime Zod schema verification (`z.ZodType<Item>`). Repositories know nothing about HTTP requests or routes and can be unit tested in isolation.
-- **Validators** (`itemValidator.ts`): Sanitize and validate untrusted client inputs before they reach controller logic.
-- **Actions** (`itemActions.ts`): Lean controller functions (~5 lines of code) focused strictly on HTTP response status codes and headers.
+- Repositories (`itemRepository.ts`) handle raw SQL queries and runtime Zod schema parsing (`z.ZodType<Item>`), remaining completely isolated from HTTP requests or routes.
+- Input sanitization lives in Validators (`itemValidator.ts`), validating untrusted client input before it reaches controller code.
+- Actions (`itemActions.ts`) stay lean (~5 lines), focusing strictly on HTTP status codes and response headers.
 
 ### Misconception 2: "Why doesn't `make:clone` automatically register routes or merge cloned modules into generic helpers?"
 
 StartER adheres strictly to a **Zero-Magic** design philosophy:
 
 1. **Explicit Route Registration**: Automatic AST/regex route patching scripts are fragile and hide application control flow. Requiring explicit imports in `src/express/routes.ts` and `src/react/routes.tsx` ensures you always know how routes are wired.
-2. **Code vs. Intention**: `make:clone` duplicates code, **not intention**. Each cloned domain module (`item`, `task`, `user`) has its own distinct business lifecycle and evolving domain rules. Forcing premature DRY abstraction onto separate domain modules creates tight coupling—modifying a shared generic helper for one module risks breaking other modules.
+2. **Code vs. Intention**: `make:clone` duplicates code, **not intention**. Each cloned domain module (`item`, `task`, `user`) has its own distinct business lifecycle and evolving domain rules. Forcing premature DRY abstraction onto separate domain modules creates tight coupling: modifying a shared generic helper for one module risks breaking other modules.
 
 ### Misconception 3: "Why isn't `user_id` included in the Zod client validation schema?"
 
@@ -204,9 +204,9 @@ if (typeof window !== "undefined") {
 
 ## Best practices
 
-* **Read the error message first**: StartER's error responses include the HTTP status code and a descriptive message. Start there before searching the code.
-* **Check the terminal**: the dev server logs all errors with stack traces. The browser console only shows the HTTP status.
-* **Use TypeScript as your checklist**: after modifying a shared type, fix every TypeScript error before running the app. They are your TODO list.
+* Start by reading the error response message and HTTP status code before inspecting the codebase.
+* Terminal logs are often more detailed than the browser console, as the dev server prints full stack traces.
+* Treat TypeScript errors as your task list when modifying shared types or interfaces.
 
 ## See also
 

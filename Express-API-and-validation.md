@@ -61,11 +61,11 @@ export default createValidator(itemDTOSchema, {
 });
 ```
 
-#### Why use this factory?
-* **Sanitization**: `req.body` is replaced by the result of `schema.parse()`. Only fields defined in the schema are kept.
-* **Formatting**: Zod can transform types (e.g., string to number).
-* **Fail fast**: if data is invalid, the server immediately returns a `400 Bad Request` with detailed Zod errors.
-* **Trusted data**: the optional `inject` option allows "merging" validated client input with trusted server-side context (like `req.me.id`).
+#### Factory features
+* Input sanitization replaces `req.body` with `schema.parse()` output so unused fields are stripped.
+* Type coercion automatically transforms string parameters where needed.
+* Invalid payloads trigger an immediate `400 Bad Request` containing Zod validation details.
+* The optional `inject` option merges validated client input with trusted server-side properties like `req.me.id`.
 
 > [!NOTE]
 > **Understanding the injection flow**: the optional `inject` option provides an **injection function** that runs *after* Zod validation. The flow is:
@@ -88,7 +88,7 @@ export default createValidator(itemDTOSchema, {
 
 ## Usage in routes
 
-Combining these tools keeps routes and actions extremely clean:
+Combining these tools keeps routes and actions clear and readable:
 
 ```typescript
 // src/express/modules/item/itemRoutes.ts
@@ -98,7 +98,7 @@ itemRoutes.post("/api/items", itemValidator.validate, itemActions.add);
 itemRoutes.put("/api/items/:itemId", itemValidator.validate, itemActions.edit);
 ```
 
-Thanks to this structure, the `edit` action can assume that `req.item` exists and that `req.body` is perfectly valid and typed:
+Thanks to this structure, the `edit` action can assume that `req.item` exists and that `req.body` matches expected types:
 
 ```typescript
 // src/express/modules/item/itemActions.ts
@@ -137,9 +137,9 @@ StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The tabl
 
 ## Best practices
 
-* **Systematically validate**: never trust data sent by the client.
-* **Server-side injection**: prefer injecting the user ID (`req.me.id`) in the validator rather than receiving it from the client.
-* **Idempotency**: the converter returns `204` on a `DELETE` if the resource no longer exists, ensuring that repeated deletions do not cause unnecessary 404 errors.
+* Validate incoming client data before executing business logic.
+* Inject user IDs (`req.me.id`) on the server side rather than accepting authority parameters directly from the client.
+* Param converters handle `DELETE` idempotency by returning `204` if the target entity is already missing.
 
 ## See also
 

@@ -17,7 +17,7 @@ If you're new to web development, this guide will help you get familiar with the
 
 If you're at a more advanced stage, StartER will provide a solid foundation for deepening your knowledge and a playground for your own experiments.
 
-StartER combines what we believe to be the best packages in the JS ecosystem to build **a robust and enjoyable environment**. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
+StartER combines common packages in the JS ecosystem to provide a predictable environment. However, we welcome discussions and suggestions. Who knows, maybe you'll join the StartER development team?
 
 ## Step-by-step installation
 
@@ -123,7 +123,7 @@ Here are the required variables that you must fill in with your own values:
 > `APP_PORT` and `SMTP_URL` variables are available in the `.env.sample` file but are **optional**. They allow you to change the server port (5173 by default) and to configure an SMTP server (disabled by default).
 
 > [!TIP]
-> To generate a robust `APP_SECRET`, you can use the following command in your terminal:
+> To generate a random `APP_SECRET`, you can use the following command in your terminal:
 > ```bash
 > openssl rand -hex 32
 > ```
@@ -182,8 +182,8 @@ Once the server is started, your application will be accessible in your web brow
 
 ## Best practices and use cases
 
-* **Share non-sensitive variables**: you can include additional variables in your application's `.env.sample` file. This helps team members easily identify the required configuration.
-* **Never commit secrets**: your `.env` file should never be added in a Git commit. Each workstation (local machine or server) requires its own configuration, keeping sensitive credentials safely out of the repository's history and avoiding critical security risks.
+* Include non-sensitive variables in `.env.sample` so team members know what configuration is expected.
+* Never commit `.env` files to Git. Each machine requires its own values, and committing secrets directly to a repository exposes credentials.
 
 ## See also
 

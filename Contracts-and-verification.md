@@ -46,21 +46,21 @@ const contracts = {
 };
 ```
 
-### Why this is AI-native:
+### Benefits for AI workflow
 
-Contracts are:
+Declarative contracts provide a clear structure for automated agents:
 
-* **Context-rich**: an AI agent reading this file knows all handled error cases (401, 404, 400) at a glance.
-* **Self-correcting**: if the AI generates an action that returns a 404 when it should return a 200, the contract test will fail. You can then feed the failure back to the AI for instant correction.
-* **Consistent**: the test runner (`tests/express/contracts.test.ts`) ensures that every contract is tested the same way, preventing AI from introducing "test drift."
+* An AI model reading the contract sees expected status codes (401, 404, 400) and response bodies upfront.
+* Contract test failures provide immediate feedback when generated action logic returns an unexpected status code.
+* The test runner (`tests/express/contracts.test.ts`) executes every contract uniformly, preventing test drift.
 
 ## Isolation and performance (SQLite)
 
-A major strength of StartER lies in using **in-memory SQLite** for verification. This ensures:
+StartER uses in-memory SQLite (`:memory:`) for test verification.
 
-* **Perfect isolation**: each API test starts with a fresh, independent database in memory (`:memory:`). One test can never corrupt another.
-* **Schema compliance**: the schema (`schema.sql`) and all migration scripts in `src/database/migrations/` are applied before each scenario. You are always testing against the real, up-to-date production database structure.
-* **Speed**: near-instant execution because no disk access is required.
+* Each API test starts with a fresh database instance, preventing state leakage between tests.
+* The database schema (`schema.sql`) and migration scripts in `src/database/migrations/` are executed before each run to mirror production structure.
+* In-memory operation avoids disk I/O, keeping test suite execution fast.
 
 ## React tests
 

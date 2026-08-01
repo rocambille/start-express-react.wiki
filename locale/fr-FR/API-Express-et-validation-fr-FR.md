@@ -61,11 +61,11 @@ export default createValidator(itemDTOSchema, {
 });
 ```
 
-#### Pourquoi utiliser cette factory ?
-* **Assainissement** : `req.body` est remplacé par le résultat de `schema.parse()`. Seuls les champs définis dans le schéma sont conservés.
-* **Formatage** : Zod peut transformer les types (ex : string en number).
-* **Fail fast** : si les données sont invalides, le serveur renvoie immédiatement un `400 Bad Request` avec le détail des erreurs Zod.
-* **Données de confiance** : l'option `inject` permet de "fusionner" les entrées client validées avec le contexte serveur de confiance (comme `req.me.id`).
+#### Fonctionnalités de la factory
+* Nettoyage automatique : `req.body` contient le résultat de `schema.parse()`, ce qui élimine les champs non déclarés.
+* Conversion de type : Zod transforme si besoin certains types (comme une chaîne en nombre).
+* Réponse `400 Bad Request` envoyée immédiatement dès qu'une donnée invalide est détectée, avec le détail des erreurs.
+* Injection de contexte : l'option `inject` permet de fusionner les données validées avec des valeurs côté serveur comme `req.me.id`.
 
 > [!NOTE]
 > **Comprendre le flux d'injection** : l'option optionnelle `inject` fournit une **fonction d'injection** qui s'exécute *après* la validation Zod. Le flux est :
@@ -88,7 +88,7 @@ export default createValidator(itemDTOSchema, {
 
 ## Utilisation dans les routes
 
-L'association de ces outils permet de garder les routes et les actions extrêmement propres :
+L'association de ces outils permet de garder des routes et des actions lisibles :
 
 ```typescript
 // src/express/modules/item/itemRoutes.ts
@@ -98,7 +98,7 @@ itemRoutes.post("/api/items", itemValidator.validate, itemActions.add);
 itemRoutes.put("/api/items/:itemId", itemValidator.validate, itemActions.edit);
 ```
 
-Grâce à cette structure, l'action `edit` peut supposer que `req.item` existe et que `req.body` est parfaitement valide et typé :
+Grâce à cette structure, l'action `edit` peut s'appuyer sur la présence de `req.item` et sur un `req.body` correctement typé :
 
 ```typescript
 // src/express/modules/item/itemActions.ts
@@ -137,9 +137,9 @@ StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau 
 
 ## Bonnes pratiques
 
-* **Validez systématiquement** : ne faites jamais confiance aux données envoyées par le client.
-* **Injection serveur** : préférez injecter l'ID de l'utilisateur (`req.me.id`) dans le validateur plutôt que de le recevoir du client.
-* **Idempotence** : le convertisseur renvoie `204` sur un `DELETE` si la ressource n'existe plus, assurant qu'une suppression répétée ne provoque pas d'erreur 404 inutile.
+* Validez les données entrantes du client avant tout traitement.
+* Injectez les identifiants utilisateur (`req.me.id`) côté serveur plutôt que de faire confiance aux paramètres fournis par le client.
+* Les convertisseurs gèrent l'idempotence des requêtes `DELETE` en retournant `204` si la ressource ciblée est déjà absente.
 
 ## Voir aussi
 

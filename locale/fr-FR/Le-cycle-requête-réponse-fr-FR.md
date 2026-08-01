@@ -238,8 +238,8 @@ Cette hydratation utilise les données pré-chargées pendant le SSR pour évite
 
 ## Bonnes pratiques et cas d'usage
 
-* **Gardez les actions légères** : déléguez la logique métier aux services ou aux repositories.
-* **Comprendre le modèle I/O** : StartER utilise l'API synchrone de SQLite pour les appels à la base de données (pas de `async`/`await` nécessaire pour les requêtes). Utilisez les opérations asynchrones uniquement pour les ressources réellement asynchrones (par exemple, les appels vers des API externes ou l'envoi d'e-mails).
+* Déléguez les opérations SQL aux classes repository afin de garder des fonctions d'action concises.
+* Les requêtes SQLite s'exécutent via l'API synchrone, ce qui rend `async`/`await` inutile pour les appels en base de données. Réservez l'asynchronisme aux opérations réseau externes ou à l'envoi d'emails.
 
 ## Voir aussi
 

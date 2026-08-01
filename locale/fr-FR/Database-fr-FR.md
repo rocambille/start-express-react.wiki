@@ -11,10 +11,10 @@ Le choix de SQLite pour StartER repose sur plusieurs critères qui simplifie le 
 
 * une approche "Zéro-Config" : depuis Node.js 22.5.0, SQLite est intégré directement via le module `node:sqlite` et il n'y a plus besoin d'installer un serveur de base de données externe ou de dépendances lourdes.
 * la base de données entière réside dans un simple fichier local.
-* en utilisant une instance en mémoire (`:memory:`) pour les tests de l'API, StartER garantit une isolation parfaite et une exécution quasi instantanée.
+* l'utilisation d'une instance en mémoire (`:memory:`) pour les tests d'API garantit l'isolation des tests et une exécution rapide.
 
 > [!NOTE]
-> Jusqu'à Node.js v25.7.0, le module `node:sqlite` est marqué comme expérimental. Un avertissement (Warning) s'affiche dans le terminal au démarrage du serveur : il est tout à fait normal et n' empêche pas le bon fonctionnement du framework.
+> Jusqu'à Node.js v25.7.0, le module `node:sqlite` est marqué comme expérimental. Un avertissement (Warning) s'affiche dans le terminal au démarrage du serveur : il est attendu et n'empêche pas le bon fonctionnement du framework.
 
 ## Implémentation dans StartER
 

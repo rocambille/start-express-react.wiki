@@ -251,9 +251,9 @@ Ces répertoires constituent la base de votre application StartER.
 
 ## Bonnes pratiques et cas d'usage
 
-* **Partagez les variables non sensibles** : vous pouvez inclure des variables supplémentaires dans le fichier `.env.sample` de votre application StartER. En ajoutant des entrées dans le fichier `.env.sample`, les autres développeurs de votre équipe peuvent clairement identifier les variables d'environnement nécessaires à l'exécution de votre application.
-* **Ne commitez jamais de secrets** : votre fichier `.env` ne doit jamais être ajouté dans un commit avec Git. Chaque poste (machine locale ou serveur) exécutant l'application pourrait avoir besoin d'une configuration d'environnement différente. De plus, cela constituerait un risque critique de sécurité.
-* **Ignorez vos données locales** : le répertoire `data/` contenant votre base de données et vos emails locaux est intentionnellement ignoré par Git via le fichier `.gitignore`. Ne le commitez pas pour éviter d'écraser les données locales des autres développeurs.
+* Ajoutez les variables non sensibles dans `.env.sample` afin d'indiquer aux autres développeurs la configuration attendue.
+* Ne commitez jamais vos fichiers `.env` sur Git : chaque environnement nécessite ses propres paramètres et publier des secrets présente un risque de sécurité.
+* Le dossier `data/` hébergeant la base SQLite et les e-mails locaux est exclu via `.gitignore` pour éviter d'écraser les données locales des collègues.
 
 ## Voir aussi
 
