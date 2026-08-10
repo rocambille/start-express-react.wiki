@@ -25,7 +25,7 @@ StartER recommande une stratégie "UTC pour le stockage, fuseau horaire fixe pou
 
 StartER fournit un helper sans dépendance dans `src/react/helpers/datetime.ts`. Il utilise l'API native `Intl` pour gérer les décalages et le passage à l'heure d'été.
 
-Le fuseau horaire par défaut est défini par la variable d'environnement `VITE_TIMEZONE` (par défaut `Europe/Paris`), validée au démarrage via Zod et l'API `Intl.DateTimeFormat` dans [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+Le fuseau horaire par défaut est défini par la variable d'environnement `VITE_TIMEZONE` (par défaut `Europe/Paris`), validée au démarrage via Zod et l'API `Intl.DateTimeFormat` dans [`src/env/client.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env/client.ts).
 
 ### De l'API vers les champs de formulaire
 Lorsque vous recevez une date UTC de votre API et que vous souhaitez l'afficher dans un formulaire :

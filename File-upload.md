@@ -1,0 +1,285 @@
+**Summary**: StartER handles multipart file uploads through `multer`, configured by a reusable factory. Uploaded files live outside the document root and are served through Express static middleware. CSRF protection and contract tests apply to upload routes without special casing.
+
+**What you'll learn:**
+- Add a file upload route to an Express module
+- Use `createUploader()` and `deleteUploadedFile()` from the upload helper
+- Integrate file uploads in the React frontend via `MeContext`
+- Write contract tests for multipart requests
+
+## How file uploads work
+
+An upload request goes through five steps:
+
+1. **Client submission**: the React frontend sends a `POST` request with a `FormData` body and an `X-CSRF-Token` header.
+2. **Multipart parsing**: the request passes through `multer` middleware, which validates the MIME type, enforces the size limit, and writes the file to disk with a UUID filename.
+3. **Action handler**: the action reads `req.file.filename`, removes any previous file, and persists the new relative URL to the database.
+4. **JSON response**: the endpoint returns `201 Created` with the new file URL.
+5. **Static serving**: Express resolves `/uploads/...` requests against `./data/uploads/` via `express.static()`.
+
+### API reference
+
+| Method | Route | Status | Body |
+|---|---|---|---|
+| `POST` | `/api/users/me/avatar` | `201` | `{ avatar_url: string }` |
+| `DELETE` | `/api/users/me/avatar` | `204` | *(empty)* |
+
+Accepted types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Maximum size: **2 MB**.
+
+## The upload helper (`src/express/helpers/upload.ts`)
+
+### Using the helper
+
+`createUploader(options)` from [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) returns a configured `multer.Multer` instance ready to use with Express. It follows the same factory pattern as `createValidator()` and `createParamConverter()`.
+
+```typescript
+import { createUploader } from "../../helpers/upload";
+
+const avatarUploader = createUploader({
+  subfolder: "avatars",          // required: sub-folder under ./data/uploads/
+  maxSizeBytes: 2 * 1024 * 1024, // optional, this is the default value (2 MB)
+  allowedMimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"], // optional, this is the default value
+});
+```
+
+`deleteUploadedFile(relativeUrl?: string | null)` removes a file from disk. It only acts on URLs starting with `/uploads/` and does nothing if the file is absent, so it is always safe to call even when no file has been uploaded yet:
+
+```typescript
+import { deleteUploadedFile } from "../../helpers/upload";
+
+deleteUploadedFile(req.me.avatar_url); // safe when avatar_url is null
+```
+
+### Internal implementation
+
+See [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) and [multer documentation](https://github.com/expressjs/multer).
+
+## Registering routes and action handlers
+
+The uploader is instantiated in the route file. It is an HTTP infrastructure concern rather than a validation rule, so it belongs alongside the route definitions, not in the validator:
+
+```typescript
+import { createUploader } from "../../helpers/upload";
+
+const avatarUploader = createUploader({
+  subfolder: "avatars",
+  maxSizeBytes: 2 * 1024 * 1024,
+});
+
+router
+  .route("/api/users/me/avatar")
+  .all(authActions.verifyAccessToken)
+  .post(avatarUploader.single("avatar"), userActions.uploadMeAvatar)
+  .delete(userActions.deleteMeAvatar);
+```
+
+The action handlers delegate file deletion to `deleteUploadedFile` and URL persistence to the repository:
+
+```typescript
+const uploadMeAvatar: RequestHandler = (req, res) => {
+  // Delete previous avatar file from disk if present
+  deleteUploadedFile(req.me.avatar_url);
+
+  const avatarUrl = `/uploads/avatars/${req.file?.filename}`;
+  userRepository.updateAvatar(req.me.id, avatarUrl);
+
+  res.status(201).json({ avatar_url: avatarUrl });
+};
+
+const deleteMeAvatar: RequestHandler = (req, res) => {
+  deleteUploadedFile(req.me.avatar_url);
+
+  userRepository.updateAvatar(req.me.id, null);
+
+  res.sendStatus(204);
+};
+```
+
+## Static asset serving
+
+Uploaded files are served from `server.ts`:
+
+```typescript
+app.use("/uploads", express.static("./data/uploads"));
+```
+
+A request to `/uploads/avatars/550e8400-e29b-...webp` maps to the local file `./data/uploads/avatars/550e8400-e29b-...webp`.
+
+## Security
+
+### Path traversal prevention
+Original browser-supplied filenames are never used. Characters like `../` in a filename could overwrite arbitrary files on disk. `crypto.randomUUID()` produces unique, unpredictable filenames that cannot escape the upload directory.
+
+### File extension handling
+`multer.diskStorage()` strips extensions by default. Without an extension, `express.static()` cannot determine the MIME type and falls back to `application/octet-stream`. With `X-Content-Type-Options: nosniff` set by Helmet, browsers refuse to display images sent with that type. The `MIME_TO_EXTENSION` map ensures each stored file has the correct extension.
+
+### MIME type validation
+File extensions are trivially renamed. The `fileFilter` callback verifies the `mimetype` field reported during multipart parsing against an explicit allowlist. Rejected files are never written to disk.
+
+### Storage location
+Files go to `./data/uploads/` (excluded from Git) rather than inside `src/`. This prevents any uploaded file from being loaded as application code.
+
+## Frontend integration with `MeContext`
+
+[MeContext.tsx](file:///home/romain/start-express-react-doc/start-express-react/src/react/components/auth/MeContext.tsx) exposes `updateMeAvatar(fileOrNull)`. Passing a `File` uploads a new avatar; passing `null` deletes it.
+
+`AvatarUploadForm` validates the selected file on the client using Zod before attempting any network request, giving immediate inline feedback:
+
+```tsx
+import { useId, useState } from "react";
+import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
+import { useMe } from "./MeContext";
+
+const schema = z.object({
+  avatar: z
+    .file()
+    .min(1, "Image is required")
+    .max(2_000_000, "Image is too heavy")
+    .mime(
+      ["image/jpeg", "image/png", "image/webp", "image/gif"],
+      "Invalid file type",
+    ),
+});
+
+function AvatarUploadForm() {
+  const { user, updateMeAvatar } = useMe();
+  const fileInputId = useId();
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<ZodIssue[]>([]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const parsed = schema.safeParse({ avatar: e.target.files?.[0] });
+
+    if (!parsed.success) {
+      setErrors(parsed.error.issues);
+      return;
+    }
+
+    setErrors([]);
+    setSelectedFile(parsed.data.avatar);
+  };
+
+  const handleUploadAction = async () => {
+    await updateMeAvatar(selectedFile);
+    setSelectedFile(null);
+  };
+
+  const handleDeleteAction = async () => {
+    await updateMeAvatar(null);
+  };
+
+  return (
+    <form action={handleUploadAction}>
+      <FormError
+        issues={errors}
+        name="avatar"
+        id={`${fileInputId}-error`}
+        aria-invalid={hasError(errors, "avatar")}
+      />
+
+      <label htmlFor={fileInputId}>Choose a new image</label>
+      <input
+        id={fileInputId}
+        name="avatar"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleFileChange}
+      />
+
+      <button type="submit" disabled={!selectedFile}>
+        Save Avatar
+      </button>
+      <button
+        type="submit"
+        formAction={handleDeleteAction}
+        disabled={!user?.avatar_url || selectedFile != null}
+      >
+        Remove Avatar
+      </button>
+    </form>
+  );
+}
+```
+
+`apiMutate()` in `src/react/helpers/mutate.ts` detects `FormData` payloads automatically. It omits `Content-Type` so the browser can set the multipart boundary, while still attaching the required `X-CSRF-Token` header.
+
+## Contract tests (`tests/contracts/users.ts`)
+
+Upload routes use the same contract system as all other endpoints. See [[Contracts and verification]] for the testing guide.
+
+The `attach` field maps to supertest's `.attach()` method. `dummyImageBuffer` is a `Buffer` holding a minimal base64-encoded WEBP, declared once at the top of the contract file:
+
+```typescript
+const dummyImageBuffer = Buffer.from(
+  "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=",
+  "base64",
+);
+```
+
+```typescript
+upload_me_avatar: {
+  method: "post",
+  path: "/api/users/me/avatar",
+  cases: {
+    as_me: {
+      request: {
+        jwtPayload: { sub: fooUser.id },
+        attach: {
+          name: "avatar",
+          file: dummyImageBuffer,
+          options: { filename: "avatar.webp", contentType: "image/webp" },
+        },
+      },
+      response: {
+        status: 201,
+        body: {
+          avatar_url: expect.stringMatching(/^\/uploads\/avatars\/.*\.webp$/),
+        },
+      },
+    },
+    invalid_file_type: {
+      request: {
+        jwtPayload: { sub: fooUser.id },
+        attach: {
+          name: "avatar",
+          file: Buffer.from("plain text"),
+          options: { filename: "doc.txt", contentType: "text/plain" },
+        },
+      },
+      response: {
+        status: 400,
+        body: expect.objectContaining({
+          message: expect.stringMatching(/Invalid file type/),
+        }),
+      },
+    },
+    unauthorized: {
+      request: { jwtPayload: null },
+      response: { status: 401, body: {} },
+    },
+  },
+},
+delete_me_avatar: {
+  method: "delete",
+  path: "/api/users/me/avatar",
+  cases: {
+    as_me: {
+      request: { jwtPayload: { sub: fooUser.id } },
+      response: { status: 204, body: {} },
+    },
+    unauthorized: {
+      request: { jwtPayload: null },
+      response: { status: 401, body: {} },
+    },
+  },
+},
+```
+
+## See also
+
+* [[Authentication]]
+* [[Express API and validation]]
+* [[Contracts and verification]]
+* [[Using Zod]]

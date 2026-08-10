@@ -245,7 +245,7 @@ npm run database:reset
 ```
 
 > [!CAUTION]
-> This command erases all existing data. During prototyping, this is expected and safe.
+> You will be prompted to confirm the deletion of the database. This command erases all existing data. During prototyping, this is expected and safe.
 
 **Step 2: update the shared type**
 
@@ -260,7 +260,7 @@ type Item = {
 };
 ```
 
-After saving, TypeScript will immediately report errors wherever `Item` is used without the new field. This is the type system working for you: it acts as a checklist of all the files you need to update.
+After saving and depending on your editor configuration, TypeScript may report errors wherever `Item` is used without the new field. This is the type system working for you: it acts as a checklist of all the files you need to update.
 
 **Step 3: update the repository**
 
@@ -380,7 +380,7 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "new item", description: "" },
+          body: { title: "new title", description: "new description" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 201, body: { insertId: expect.any(Number) } },
@@ -390,7 +390,7 @@ export default (<Contract>{
         response: { status: 400, body: expect.any(Array) },
       },
       unauthorized: {
-        request: { body: { title: "new item", description: "" }, jwtPayload: null },
+        request: { body: { title: "new title", description: "new description" }, jwtPayload: null },
         response: { status: 401, body: {} },
       },
     },
@@ -424,14 +424,14 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "updated", description: allItems[0].description },
+          body: { title: "updated title", description: "updated description" },
           jwtPayload: { sub: allItems[0].user_id },
         },
         response: { status: 204, body: {} },
       },
       forbidden: {
         request: {
-          body: { title: "updated", description: allItems[0].description },
+          body: { title: "updated title", description: "updated description" },
           jwtPayload: { sub: barUser.id },
         },
         response: { status: 403, body: {} },
@@ -439,7 +439,7 @@ export default (<Contract>{
       not_found: {
         specialPath: `/api/items/${NaN}`,
         request: {
-          body: { title: "updated", description: allItems[0].description },
+          body: { title: "updated title", description: "updated description" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 404, body: {} },

@@ -2,7 +2,7 @@
 
 **Ce que vous apprendrez :**
 - Identifier les composants React clés fournis par StartER
-- Utiliser les providers AuthContext et DataRefreshContext
+- Utiliser le hook `useMe()` et le `DataRefreshProvider`
 - Comprendre comment les formulaires et les mutations fonctionnent dans StartER
 
 ## Routage, UI et mise en forme
@@ -62,7 +62,7 @@ const addItem = async (partialItem) => {
 };
 ```
 
-### DataRefreshContext
+### DataRefreshProvider
 
 Pour que ce système fonctionne, l'application doit être enveloppée dans un `<DataRefreshProvider>`. Ce dernier est déjà configuré dans `src/react/routes.tsx`.
 

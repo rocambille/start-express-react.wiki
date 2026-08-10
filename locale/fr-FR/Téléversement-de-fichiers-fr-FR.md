@@ -1,0 +1,285 @@
+**Résumé** : StartER gère les téléversements multipart via `multer`, configuré par une fabrique réutilisable. Les fichiers téléversés sont stockés hors de la racine web et servis par le middleware statique d'Express. La protection CSRF et les tests par contrats s'appliquent aux routes de téléversement sans configuration particulière.
+
+**Ce que vous apprendrez :**
+- Ajouter une route de téléversement à un module Express
+- Utiliser `createUploader()` et `deleteUploadedFile()` depuis le helper upload
+- Intégrer le téléversement de fichiers dans le frontend React via `MeContext`
+- Écrire des tests par contrats pour les requêtes multipart
+
+## Fonctionnement du téléversement
+
+Une requête de téléversement passe par cinq étapes :
+
+1. **Soumission du client** : le frontend React envoie une requête `POST` avec un corps `FormData` et un en-tête `X-CSRF-Token`.
+2. **Analyse multipart** : la requête traverse le middleware `multer`, qui valide le type MIME, applique la limite de taille, et écrit le fichier sur disque avec un nom UUID.
+3. **Gestionnaire d'action** : l'action lit `req.file.filename`, supprime l'éventuel fichier précédent, puis enregistre la nouvelle URL relative en base de données.
+4. **Réponse JSON** : l'endpoint retourne `201 Created` avec la nouvelle URL du fichier.
+5. **Service statique** : Express résout les requêtes `/uploads/...` vers `./data/uploads/` via `express.static()`.
+
+### Référence API
+
+| Méthode | Route | Statut | Corps |
+|---|---|---|---|
+| `POST` | `/api/users/me/avatar` | `201` | `{ avatar_url: string }` |
+| `DELETE` | `/api/users/me/avatar` | `204` | *(vide)* |
+
+Types acceptés : `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Taille maximale : **2 Mo**.
+
+## Le helper de téléversement (`src/express/helpers/upload.ts`)
+
+### Utiliser le helper
+
+`createUploader(options)` dans [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) retourne une instance `multer.Multer` configurée, prête à être utilisée avec Express. Il suit le même patron de fabrique que `createValidator()` et `createParamConverter()`.
+
+```typescript
+import { createUploader } from "../../helpers/upload";
+
+const avatarUploader = createUploader({
+  subfolder: "avatars",          // requis : dossier sous ./data/uploads/
+  maxSizeBytes: 2 * 1024 * 1024, // optionnel, valeur par défaut : 2 Mo
+  allowedMimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"], // optionnel, valeurs par défaut : ces quatre types image
+});
+```
+
+`deleteUploadedFile(relativeUrl?: string | null)` supprime un fichier du disque. Il n'agit que sur les URL commençant par `/uploads/` et ne fait rien si le fichier est absent : il est toujours sans danger de l'appeler, même lorsqu'aucun fichier n'a encore été téléversé :
+
+```typescript
+import { deleteUploadedFile } from "../../helpers/upload";
+
+deleteUploadedFile(req.me.avatar_url); // sans danger si avatar_url est null
+```
+
+### Implémentation interne
+
+Voir [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) et [la documentation de multer](https://github.com/expressjs/multer).
+
+## Déclaration des routes et des actions
+
+L'uploader est instancié dans le fichier de routes. C'est de l'infrastructure HTTP plutôt qu'une règle de validation, il appartient donc aux définitions de routes, et non au validateur.
+
+```typescript
+import { createUploader } from "../../helpers/upload";
+
+const avatarUploader = createUploader({
+  subfolder: "avatars",
+  maxSizeBytes: 2 * 1024 * 1024,
+});
+
+router
+  .route("/api/users/me/avatar")
+  .all(authActions.verifyAccessToken)
+  .post(avatarUploader.single("avatar"), userActions.uploadMeAvatar)
+  .delete(userActions.deleteMeAvatar);
+```
+
+Les gestionnaires d'action délèguent la suppression du fichier à `deleteUploadedFile` et la persistance de l'URL au *repository* :
+
+```typescript
+const uploadMeAvatar: RequestHandler = (req, res) => {
+  // Supprime l'avatar précédent s'il existe
+  deleteUploadedFile(req.me.avatar_url);
+
+  const avatarUrl = `/uploads/avatars/${req.file?.filename}`;
+  userRepository.updateAvatar(req.me.id, avatarUrl);
+
+  res.status(201).json({ avatar_url: avatarUrl });
+};
+
+const deleteMeAvatar: RequestHandler = (req, res) => {
+  deleteUploadedFile(req.me.avatar_url);
+
+  userRepository.updateAvatar(req.me.id, null);
+
+  res.sendStatus(204);
+};
+```
+
+## Service des fichiers statiques
+
+Les fichiers téléversés sont servis depuis `server.ts` :
+
+```typescript
+app.use("/uploads", express.static("./data/uploads"));
+```
+
+Une requête vers `/uploads/avatars/550e8400-e29b-...webp` correspond au fichier local `./data/uploads/avatars/550e8400-e29b-...webp`.
+
+## Sécurité
+
+### Prévention du traversement de répertoire
+Les noms de fichiers fournis par le navigateur ne sont jamais utilisés. Des caractères comme `../` dans un nom de fichier pourraient écraser des fichiers arbitraires sur le disque. `crypto.randomUUID()` produit des noms de fichiers uniques et imprévisibles qui ne peuvent pas sortir du dossier cible.
+
+### Gestion des extensions de fichier
+`multer.diskStorage()` supprime les extensions par défaut. Sans extension, `express.static()` ne peut pas déterminer le type MIME et bascule sur `application/octet-stream`. Avec la directive `X-Content-Type-Options: nosniff` posée par Helmet, les navigateurs refusent d'afficher les images reçues avec ce type. La table `MIME_TO_EXTENSION` garantit à chaque fichier stocké une extension correcte.
+
+### Validation des types MIME
+Les extensions de fichier peuvent être renommées trivialement. Le callback `fileFilter` vérifie le champ `mimetype` déclaré lors de l'analyse multipart contre une liste d'autorisation explicite. Les fichiers refusés ne sont jamais écrits sur le disque.
+
+### Emplacement de stockage
+Les fichiers vont dans `./data/uploads/` (exclu de Git) et non dans `src/`. Cela empêche tout fichier téléversé d'être chargé comme code applicatif.
+
+## Intégration React avec `MeContext`
+
+[MeContext.tsx](file:///home/romain/start-express-react-doc/start-express-react/src/react/components/auth/MeContext.tsx) expose `updateMeAvatar(fileOrNull)`. Passer un `File` téléverse un nouvel avatar ; passer `null` le supprime.
+
+`AvatarUploadForm` valide le fichier sélectionné côté client avec Zod avant toute requête réseau, ce qui produit un retour d'erreur immédiat sans aller-retour :
+
+```tsx
+import { useId, useState } from "react";
+import { z } from "zod";
+import type { $ZodIssue as ZodIssue } from "zod/v4/core";
+import { FormError, hasError } from "../FormError";
+import { useMe } from "./MeContext";
+
+const schema = z.object({
+  avatar: z
+    .file()
+    .min(1, "Image is required")
+    .max(2_000_000, "Image is too heavy")
+    .mime(
+      ["image/jpeg", "image/png", "image/webp", "image/gif"],
+      "Invalid file type",
+    ),
+});
+
+function AvatarUploadForm() {
+  const { user, updateMeAvatar } = useMe();
+  const fileInputId = useId();
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<ZodIssue[]>([]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const parsed = schema.safeParse({ avatar: e.target.files?.[0] });
+
+    if (!parsed.success) {
+      setErrors(parsed.error.issues);
+      return;
+    }
+
+    setErrors([]);
+    setSelectedFile(parsed.data.avatar);
+  };
+
+  const handleUploadAction = async () => {
+    await updateMeAvatar(selectedFile);
+    setSelectedFile(null);
+  };
+
+  const handleDeleteAction = async () => {
+    await updateMeAvatar(null);
+  };
+
+  return (
+    <form action={handleUploadAction}>
+      <FormError
+        issues={errors}
+        name="avatar"
+        id={`${fileInputId}-error`}
+        aria-invalid={hasError(errors, "avatar")}
+      />
+
+      <label htmlFor={fileInputId}>Choose a new image</label>
+      <input
+        id={fileInputId}
+        name="avatar"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleFileChange}
+      />
+
+      <button type="submit" disabled={!selectedFile}>
+        Save Avatar
+      </button>
+      <button
+        type="submit"
+        formAction={handleDeleteAction}
+        disabled={!user?.avatar_url || selectedFile != null}
+      >
+        Remove Avatar
+      </button>
+    </form>
+  );
+}
+```
+
+`apiMutate()` dans `src/react/helpers/mutate.ts` détecte automatiquement les corps `FormData`. Il omet `Content-Type` pour laisser le navigateur définir le type multipart, tout en injectant l'en-tête `X-CSRF-Token` requis.
+
+## Tests guidés par les contrats (`tests/contracts/users.ts`)
+
+Les routes de téléversement utilisent le même système de contrats que tous les autres endpoints. Voir [[Contrats et vérification|contrats-et-vérification-fr-FR]] pour le guide complet.
+
+Le champ `attach` correspond à la méthode `.attach()` de supertest. `dummyImageBuffer` est un `Buffer` contenant un WEBP minimal encodé en base64, déclaré une seule fois en tête du fichier de contrats :
+
+```typescript
+const dummyImageBuffer = Buffer.from(
+  "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=",
+  "base64",
+);
+```
+
+```typescript
+upload_me_avatar: {
+  method: "post",
+  path: "/api/users/me/avatar",
+  cases: {
+    as_me: {
+      request: {
+        jwtPayload: { sub: fooUser.id },
+        attach: {
+          name: "avatar",
+          file: dummyImageBuffer,
+          options: { filename: "avatar.webp", contentType: "image/webp" },
+        },
+      },
+      response: {
+        status: 201,
+        body: {
+          avatar_url: expect.stringMatching(/^\/uploads\/avatars\/.*\.webp$/),
+        },
+      },
+    },
+    invalid_file_type: {
+      request: {
+        jwtPayload: { sub: fooUser.id },
+        attach: {
+          name: "avatar",
+          file: Buffer.from("plain text"),
+          options: { filename: "doc.txt", contentType: "text/plain" },
+        },
+      },
+      response: {
+        status: 400,
+        body: expect.objectContaining({
+          message: expect.stringMatching(/Invalid file type/),
+        }),
+      },
+    },
+    unauthorized: {
+      request: { jwtPayload: null },
+      response: { status: 401, body: {} },
+    },
+  },
+},
+delete_me_avatar: {
+  method: "delete",
+  path: "/api/users/me/avatar",
+  cases: {
+    as_me: {
+      request: { jwtPayload: { sub: fooUser.id } },
+      response: { status: 204, body: {} },
+    },
+    unauthorized: {
+      request: { jwtPayload: null },
+      response: { status: 401, body: {} },
+    },
+  },
+},
+```
+
+## Voir aussi
+
+* [[Authentification|authentification-fr-FR]]
+* [[API Express et validation|api-express-et-validation-fr-FR]]
+* [[Contrats et vérification|contrats-et-vérification-fr-FR]]
+* [[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]

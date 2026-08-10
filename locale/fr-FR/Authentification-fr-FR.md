@@ -14,7 +14,7 @@ Le processus dans StartER repose sur un lien de connexion envoyé par email :
 3. L'utilisateur clique sur le lien, arrivant sur une page de vérification.
 4. Le serveur vérifie la validité du jeton (non expiré, non consommé).
 5. Un **token JWT** de session est généré et stocké dans un **cookie HTTP-only**.
-6. Le frontend React est informé de la connexion via le `AuthContext`.
+6. Le frontend React est informé de la connexion via le hook `useMe()`.
 
 ```text
   Navigateur                 Serveur Express             Base de données
@@ -133,7 +133,7 @@ SMTP_URL=smtps://utilisateur%40example.com:mot_de_passe_app@smtp.gmail.com:465
 ```
 
 > [!IMPORTANT]
-> **Contrôle d'échec rapide (fail-fast)** : Lorsque `NODE_ENV=production`, `src/env.ts` rend `SMTP_URL` obligatoire via le schéma Zod. Si `SMTP_URL` est omise ou invalide en production, le serveur refuse immédiatement de démarrer au lancement pour éviter tout échec silencieux lors de l'envoi des liens magiques.
+> **Contrôle d'échec rapide (fail-fast)** : Lorsque `NODE_ENV=production`, `src/env/server.ts` rend `SMTP_URL` obligatoire via le schéma Zod. Si `SMTP_URL` est omise ou invalide en production, le serveur refuse immédiatement de démarrer au lancement pour éviter tout échec silencieux lors de l'envoi des liens magiques.
 
 #### Vérification et session (`verifyMagicLink`)
 
@@ -181,7 +181,7 @@ Cela sécurise l'application : si un utilisateur est supprimé de la base, son J
 
 ### Côté client : React
 
-La logique est centralisée dans `src/react/components/auth/AuthContext.tsx`.
+La logique est centralisée dans `src/react/components/auth/MeContext.tsx`.
 
 #### Flux de connexion
 
@@ -190,7 +190,7 @@ La logique est centralisée dans `src/react/components/auth/AuthContext.tsx`.
 
 #### Persistance de la session
 
-Au chargement de l'application, le routeur React (via la fonction `loader` de la route racine) appelle `/api/users/me`. Si le cookie est présent et valide, l'utilisateur est récupéré et automatiquement injecté dans le composant `AuthProvider`.
+Au chargement de l'application, le routeur React (via la fonction `loader` de la route racine) appelle `/api/users/me`. Si le cookie est présent et valide, l'utilisateur est récupéré et automatiquement injecté dans le composant `MeProvider`.
 
 ```typescript
 // src/react/routes.tsx
@@ -206,7 +206,7 @@ export const routes = [
     },
     Component: () => {
       const { me } = useLoaderData<{ me: User | null }>();
-      return <AuthProvider initialUser={me}>...</AuthProvider>;
+      return <MeProvider initialUser={me}>...</MeProvider>;
     }
   }
 ];

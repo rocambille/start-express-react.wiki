@@ -46,6 +46,8 @@
 
 &emsp;[[Using Zod]]
 
+&emsp;[[File upload]]
+
 &emsp;[[Styling]]
 
 &emsp;[[Deployment]]

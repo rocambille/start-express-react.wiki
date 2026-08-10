@@ -33,10 +33,10 @@ const [errors, setErrors] = useState<ZodIssue[]>([]);
 
 <form
   action={(formData) => {
-    const title = formData.get("title")?.toString() ?? "";
-
     // 1. Validation avec Zod
-    const parsed = itemSchema.safeParse({ title });
+    const parsed = itemSchema.safeParse(
+      Object.fromEntries(formData.entries()),
+    );
 
     if (!parsed.success) {
       // Afficher les erreurs en ligne sous chaque champ

@@ -14,7 +14,7 @@ The process in StartER relies on a login link sent by email:
 3. The user clicks the link and reaches a verification page.
 4. The server checks the token's validity (not expired, not consumed).
 5. A session **JWT token** is generated and stored in an **HTTP-only cookie**.
-6. The React frontend is notified of the login via `AuthContext`.
+6. The React frontend is notified of the login via the `useMe()` hook.
 
 ```text
   Browser                    Express Server              Database
@@ -130,7 +130,7 @@ SMTP_URL=smtps://user%40example.com:app_password@smtp.gmail.com:465
 ```
 
 > [!IMPORTANT]
-> **Fail-fast enforcement**: When `NODE_ENV=production`, `src/env.ts` enforces `SMTP_URL` via Zod schema refinement. If `SMTP_URL` is omitted or invalid in production, the server will intentionally fail to start immediately upon boot, preventing silent failures when users request magic login links.
+> **Fail-fast enforcement**: When `NODE_ENV=production`, `src/env/server.ts` enforces `SMTP_URL` via Zod schema refinement. If `SMTP_URL` is omitted or invalid in production, the server will intentionally fail to start immediately upon boot, preventing silent failures when users request magic login links.
 
 #### Verification and session (`verifyMagicLink`)
 
@@ -178,14 +178,14 @@ This secures the application: if a user is deleted from the database, their JWT 
 
 ### Client-side: React
 
-Logic is centralized in `src/react/components/auth/AuthContext.tsx`.
+Logic is centralized in `src/react/components/auth/MeContext.tsx`.
 
 #### Login flow
 1. `MagicLinkForm`: Email entry and call to `/api/auth/magic-link`.
 2. `VerifyPage`: `/verify` route that retrieves the token from the URL and sends it to `/api/auth/verify`.
 
 #### Session persistence
-When the application loads, the React router (via the root route `loader` function) calls `/api/users/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `AuthProvider` component.
+When the application loads, the React router (via the root route `loader` function) calls `/api/users/me`. If the cookie is present and valid, the user is retrieved and automatically injected into the `MeProvider` component.
 
 ```typescript
 // src/react/routes.tsx
@@ -201,7 +201,7 @@ export const routes = [
     },
     Component: () => {
       const { me } = useLoaderData<{ me: User | null }>();
-      return <AuthProvider initialUser={me}>...</AuthProvider>;
+      return <MeProvider initialUser={me}>...</MeProvider>;
     }
   }
 ];

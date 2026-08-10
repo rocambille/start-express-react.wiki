@@ -25,7 +25,9 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 │   └── sqlite
 │       └── database.sqlite
 └── src
-    ├── env.ts
+    ├── env
+    │   ├── client.ts
+    │   └── server.ts
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
@@ -108,12 +110,12 @@ You can edit the `tsx` command options in the scripts in the `package.json` file
 
 For example, you can pass multiple `--env-file` arguments to build a more complex configuration with multiple `.env` files (`.env.local`, `.env.prod`, etc.). Refer to the [`--env-file` documentation](https://nodejs.org/api/cli.html#--env-fileconfig) for more details.
 
-StartER centralizes environment variable validation into [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+StartER centralizes environment variable validation into [`src/env`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
 
 It separates **client** (`clientEnvSchema` parsing `import.meta.env`) and **server** (`serverEnvSchema` parsing `process.env`) environment variables using Zod:
 
 ```typescript
-// src/env.ts
+// src/env/client.ts
 export const clientEnvSchema = z.object({
   VITE_TIMEZONE: z.string().refine(isValidTimezone, {
     message: "Invalid IANA timezone string",
@@ -121,15 +123,23 @@ export const clientEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).optional().default("development"),
 });
 
+export const clientEnv = clientEnvSchema.parse(import.meta.env);
+
+// src/env/server.ts
 export const serverEnvSchema = clientEnvSchema.extend({
   APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
   APP_BASE_URL: z.url().default("http://localhost:5173"),
   APP_SECRET: z.string().min(1, "APP_SECRET is required"),
-  SMTP_URL: z.url().optional(),
+  SMTP_URL: z
+    .url()
+    .optional()
+    .refine(
+      (smtpUrl) => process.env.NODE_ENV !== "production" || smtpUrl != null,
+      { message: "SMTP_URL must be defined in production environment" },
+    ),
 });
 
-export const clientEnv = clientEnvSchema.parse(metaEnv);
-export const serverEnv = isServer ? serverEnvSchema.parse(processEnv) : null;
+export const serverEnv = serverEnvSchema.parse(process.env ?? {});
 ```
 
 #### Docker files

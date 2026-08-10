@@ -542,9 +542,9 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
     <form
       aria-label="item form"
       action={(formData) => {
-        const title = formData.get("title")?.toString() ?? "";
-
-        const parsed = itemSchema.safeParse({ title });
+        const parsed = itemSchema.safeParse(
+          Object.fromEntries(formData.entries()),
+        );
 
         if (!parsed.success) {
           setErrors(parsed.error.issues);

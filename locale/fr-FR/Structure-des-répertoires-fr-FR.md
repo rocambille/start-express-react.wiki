@@ -24,7 +24,9 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 │   └── sqlite
 │       └── database.sqlite
 └── src
-    ├── env.ts
+    ├── env
+    │   ├── client.ts
+    │   └── server.ts
     ├── entry-client.tsx
     ├── entry-server.tsx
     ├── database
@@ -107,12 +109,12 @@ Vous pouvez éditer les options de la commande `tsx` dans les scripts du fichier
 
 Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire une configuration plus complexe avec des fichiers `.env` multiples (`.env.local`, `.env.prod`...). Référez-vous à la [documentation de `--env-file`](https://nodejs.org/api/cli.html#--env-fileconfig) pour plus de détails.
 
-StartER centralise la validation des variables d'environnement dans [`src/env.ts`](file:///home/romain/start-express-react-doc/start-express-react/src/env.ts).
+StartER centralise la validation des variables d'environnement dans [`src/env`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
 
 Il sépare la validation des variables **client** (`clientEnvSchema` analysant `import.meta.env`) et **serveur** (`serverEnvSchema` analysant `process.env`) grâce à Zod :
 
 ```typescript
-// src/env.ts
+// src/env/client.ts
 export const clientEnvSchema = z.object({
   VITE_TIMEZONE: z.string().refine(isValidTimezone, {
     message: "Chaîne de fuseau horaire IANA invalide",
@@ -120,15 +122,23 @@ export const clientEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).optional().default("development"),
 });
 
+export const clientEnv = clientEnvSchema.parse(import.meta.env);
+
+// src/env/server.ts
 export const serverEnvSchema = clientEnvSchema.extend({
   APP_PORT: z.coerce.number().int().min(1).max(65535).default(5173),
   APP_BASE_URL: z.url().default("http://localhost:5173"),
   APP_SECRET: z.string().min(1, "APP_SECRET est requis"),
-  SMTP_URL: z.url().optional(),
+  SMTP_URL: z
+    .url()
+    .optional()
+    .refine(
+      (smtpUrl) => process.env.NODE_ENV !== "production" || smtpUrl != null,
+      { message: "SMTP_URL doit être défini en environnement de production" },
+    ),
 });
 
-export const clientEnv = clientEnvSchema.parse(metaEnv);
-export const serverEnv = isServer ? serverEnvSchema.parse(processEnv) : null;
+export const serverEnv = serverEnvSchema.parse(process.env ?? {});
 ```
 
 #### Les fichiers Docker
