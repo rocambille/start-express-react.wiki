@@ -76,10 +76,15 @@ Les gestionnaires d'action délèguent la suppression du fichier à `deleteUploa
 
 ```typescript
 const uploadMeAvatar: RequestHandler = (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ message: "No file attached" });
+    return;
+  }
+
   // Supprime l'avatar précédent s'il existe
   deleteUploadedFile(req.me.avatar_url);
 
-  const avatarUrl = `/uploads/avatars/${req.file?.filename}`;
+  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
   userRepository.updateAvatar(req.me.id, avatarUrl);
 
   res.status(201).json({ avatar_url: avatarUrl });
@@ -93,6 +98,12 @@ const deleteMeAvatar: RequestHandler = (req, res) => {
   res.sendStatus(204);
 };
 ```
+
+> [!IMPORTANT]
+> La chaîne passée à `single()` est le nom attendu du champ multipart. Elle doit correspondre à la clé utilisée dans `formData.append()` côté client et à l'attribut `name` de l'input fichier. Une divergence laisse silencieusement `req.file` à `undefined` sans déclencher d'erreur.
+
+> [!NOTE]
+> Les tokens CSRF sont envoyés dans l'en-tête `X-CSRF-Token` par `apiMutate()`, et non dans le corps du formulaire. Le middleware CSRF valide l'en-tête avant que multer ne traite le corps multipart : les routes de téléversement ne nécessitent donc aucune configuration CSRF particulière.
 
 ## Service des fichiers statiques
 
@@ -114,6 +125,9 @@ Les noms de fichiers fournis par le navigateur ne sont jamais utilisés. Des car
 
 ### Validation des types MIME
 Les extensions de fichier peuvent être renommées trivialement. Le callback `fileFilter` vérifie le champ `mimetype` déclaré lors de l'analyse multipart contre une liste d'autorisation explicite. Les fichiers refusés ne sont jamais écrits sur le disque.
+
+> [!NOTE]
+> `file.mimetype` provient de l'attribut `Content-Type` déclaré dans la section multipart par le client HTTP, et non d'une lecture des octets réels du fichier. Un client malveillant peut déclarer n'importe quel type MIME. Pour la configuration actuelle (service statique Node.js avec `X-Content-Type-Options: nosniff`), le risque pratique est faible : les fichiers stockés sont servis avec le type MIME issu de leur extension, et les navigateurs ne les réinterprèteront pas. En revanche, si vous ajoutez des types de fichiers présentant un risque d'exécution lors de l'affichage en ligne (SVG, HTML, PDF), une validation par lecture des octets de signature via une bibliothèque comme `file-type` devient nécessaire.
 
 ### Emplacement de stockage
 Les fichiers vont dans `./data/uploads/` (exclu de Git) et non dans `src/`. Cela empêche tout fichier téléversé d'être chargé comme code applicatif.

@@ -76,10 +76,15 @@ The action handlers delegate file deletion to `deleteUploadedFile` and URL persi
 
 ```typescript
 const uploadMeAvatar: RequestHandler = (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ message: "No file attached" });
+    return;
+  }
+
   // Delete previous avatar file from disk if present
   deleteUploadedFile(req.me.avatar_url);
 
-  const avatarUrl = `/uploads/avatars/${req.file?.filename}`;
+  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
   userRepository.updateAvatar(req.me.id, avatarUrl);
 
   res.status(201).json({ avatar_url: avatarUrl });
@@ -93,6 +98,12 @@ const deleteMeAvatar: RequestHandler = (req, res) => {
   res.sendStatus(204);
 };
 ```
+
+> [!IMPORTANT]
+> The string passed to `single()` is the expected multipart field name. It must match the key used in `formData.append()` on the client and the `name` attribute on the file input. A mismatch silently leaves `req.file` undefined without throwing an error.
+
+> [!NOTE]
+> CSRF tokens are sent in the `X-CSRF-Token` **header** by `apiMutate()`, not in the form body. The CSRF middleware validates the header before multer processes the multipart body, so upload routes require no special CSRF handling.
 
 ## Static asset serving
 
@@ -114,6 +125,9 @@ Original browser-supplied filenames are never used. Characters like `../` in a f
 
 ### MIME type validation
 File extensions are trivially renamed. The `fileFilter` callback verifies the `mimetype` field reported during multipart parsing against an explicit allowlist. Rejected files are never written to disk.
+
+> [!NOTE]
+> `file.mimetype` comes from the `Content-Type` attribute declared in the multipart section by the HTTP client, not from inspecting the file's actual bytes. A crafted request can declare any MIME type. For the current setup (Node.js static serving with `X-Content-Type-Options: nosniff`), the practical risk is low: stored files are served with extension-based types and browsers will not re-interpret them. If you add file types that carry execution risk when rendered inline (SVG, HTML, PDF), magic bytes validation via a library such as `file-type` becomes necessary.
 
 ### Storage location
 Files go to `./data/uploads/` (excluded from Git) rather than inside `src/`. This prevents any uploaded file from being loaded as application code.
