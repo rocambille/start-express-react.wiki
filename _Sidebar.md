@@ -48,6 +48,12 @@
 
 &emsp;[[File upload]]
 
+&emsp;[[Real-time 1: long polling]]
+
+&emsp;[[Real-time 2: SSE]]
+
+&emsp;[[Real-time 3: WebSockets]]
+
 &emsp;[[Styling]]
 
 &emsp;[[Deployment]]

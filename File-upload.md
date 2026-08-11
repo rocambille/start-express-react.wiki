@@ -81,19 +81,20 @@ const uploadMeAvatar: RequestHandler = (req, res) => {
     return;
   }
 
-  // Delete previous avatar file from disk if present
-  deleteUploadedFile(req.me.avatar_url);
+  const oldAvatarUrl = req.me.avatar_url;
+  const newAvatarUrl = `/uploads/avatars/${req.file.filename}`;
 
-  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
-  userRepository.updateAvatar(req.me.id, avatarUrl);
+  userRepository.updateAvatar(req.me.id, newAvatarUrl);
+  deleteUploadedFile(oldAvatarUrl);
 
-  res.status(201).json({ avatar_url: avatarUrl });
+  res.status(201).json({ avatar_url: newAvatarUrl });
 };
 
 const deleteMeAvatar: RequestHandler = (req, res) => {
-  deleteUploadedFile(req.me.avatar_url);
+  const oldAvatarUrl = req.me.avatar_url;
 
   userRepository.updateAvatar(req.me.id, null);
+  deleteUploadedFile(oldAvatarUrl);
 
   res.sendStatus(204);
 };
@@ -264,9 +265,14 @@ upload_me_avatar: {
       },
       response: {
         status: 400,
-        body: expect.objectContaining({
-          message: expect.stringMatching(/Invalid file type/),
-        }),
+        body: { message: expect.stringMatching(/Invalid file type/i) },
+      },
+    },
+    no_attached_file: {
+      request: { jwtPayload: { sub: fooUser.id } },
+      response: {
+        status: 400,
+        body: { message: expect.stringMatching(/No file attached/i) },
       },
     },
     unauthorized: {

@@ -175,7 +175,7 @@ Après l'exécution de `mutate()` :
 
 Pour que ce système fonctionne, l'application doit être enveloppée dans un `<DataRefreshProvider>`. Ce dernier est déjà configuré dans `src/react/routes.tsx`.
 
-Il fournit un mécanisme de « signaling global » : dès qu'une mutation réussit, tous les composants utilisant des données en cache (et invalidées) se mettront à jour automatiquement pour afficher les données les plus récentes.
+Il fournit un mécanisme de "signaling global" : dès qu'une mutation réussit, tous les composants utilisant des données en cache (et invalidées) se mettront à jour automatiquement pour afficher les données les plus récentes.
 
 ### `forget(basePath)`
 

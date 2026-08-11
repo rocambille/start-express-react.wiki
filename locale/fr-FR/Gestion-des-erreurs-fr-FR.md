@@ -116,7 +116,7 @@ const add: RequestHandler = (req, res) => {
 ```
 
 > [!IMPORTANT]
-> Relancez toujours les erreurs que vous ne gérez pas explicitement. Avaler les erreurs silencieusement est la source la plus courante de bugs « impossibles ».
+> Relancez toujours les erreurs que vous ne gérez pas explicitement. Avaler les erreurs silencieusement est la source la plus courante de bugs "impossibles".
 
 ### Cas 2 : vous devez nettoyer un effet de bord
 
@@ -177,7 +177,7 @@ StartER garde volontairement les réponses d'erreur **concises** :
 | 500 | Server Error | Renvoyer un message générique. Ne jamais exposer les stack traces, erreurs SQL ou chemins internes en production |
 
 > [!WARNING]
-> Les messages d'erreur détaillés sont un cadeau pour les attaquants. Une réponse `401` qui dit « Signature JWT invalide » indique à l'attaquant qu'il *a* un JWT et qu'il est presque valide. Un simple `401` ne lui dit rien.
+> Les messages d'erreur détaillés sont un cadeau pour les attaquants. Une réponse `401` qui dit "Signature JWT invalide" indique à l'attaquant qu'il *a* un JWT et qu'il est presque valide. Un simple `401` ne lui dit rien.
 
 ## Gestion des erreurs côté React
 

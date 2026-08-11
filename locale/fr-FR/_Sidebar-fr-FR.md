@@ -48,6 +48,12 @@
 
 &emsp;[[Téléversement de fichiers|téléversement-de-fichiers-fr-FR]]
 
+&emsp;[[Temps réel 1 : long polling|temps-réel-1-long-polling-fr-FR]]
+
+&emsp;[[Temps réel 2 : SSE|temps-réel-2-sse-fr-FR]]
+
+&emsp;[[Temps réel 3 : WebSockets|temps-réel-3-websockets-fr-FR]]
+
 &emsp;[[Mise en forme et CSS|mise-en-forme-et-css-fr-FR]]
 
 &emsp;[[Déploiement|déploiement-fr-FR]]

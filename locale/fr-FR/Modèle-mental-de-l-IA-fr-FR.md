@@ -2,7 +2,7 @@
 
 **Ce que vous apprendrez :**
 - Identifier les principes architecturaux clés qui rendent StartER lisible pour les agents IA
-- Comprendre la philosophie « Zéro-Magie » et ses implications pratiques
+- Comprendre la philosophie "Zéro-Magie" et ses implications pratiques
 - Utiliser les contrats comme spécifications lisibles par l'IA
 
 ## Pourquoi la "Zéro Magie" est cruciale pour l'IA

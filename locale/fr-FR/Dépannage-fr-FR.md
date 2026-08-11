@@ -9,7 +9,7 @@
 
 Avant de déboguer des erreurs opérationnelles, comprendre *pourquoi* StartER est conçu ainsi permet d'éviter les pièges d'architecture les plus fréquents.
 
-### Idée reçue 1 : « Pourquoi ne devrais-je pas écrire mes requêtes SQL et mon `res.json()` directement dans mes routes ? »
+### Idée reçue 1 : Pourquoi ne devrais-je pas écrire mes requêtes SQL et mon `res.json()` directement dans mes routes ?
 
 Dans les tutoriels Express basiques, il est courant d'écrire des requêtes de base de données et `res.json()` directement dans les callbacks de route. StartER sépare intentionnellement les responsabilités en trois couches distinctes :
 
@@ -17,14 +17,14 @@ Dans les tutoriels Express basiques, il est courant d'écrire des requêtes de b
 - Validateurs (`itemValidator.ts`) : nettoyage et validation des données transmises par le client avant tout traitement.
 - Actions (`itemActions.ts`) : fonctions courtes (~5 lignes) responsables du statut HTTP et des en-têtes de réponse.
 
-### Idée reçue 2 : « Pourquoi `make:clone` n'enregistre-t-il pas automatiquement les routes ou ne fusionne-t-il pas les modules clonés dans des helpers génériques ? »
+### Idée reçue 2 : Pourquoi `make:clone` n'enregistre-t-il pas automatiquement les routes ou ne fusionne-t-il pas les modules clonés dans des helpers génériques ?
 
 StartER adhère strictement à une philosophie **Zero-Magic** :
 
 1. **Enregistrement explicite des routes** : Les scripts d'édition automatique de code par expressions régulières sont fragiles et masquent le flux de contrôle de l'application. Exiger des imports explicites dans `src/express/routes.ts` et `src/react/routes.tsx` garantit que vous savez toujours comment le routage est câblé.
 2. **Code vs Intention** : `make:clone` duplique du code, **pas une intention**. Chaque module de domaine cloné (`item`, `task`, `user`) possède son propre cycle de vie métier et ses règles qui évoluent. Forcer une abstraction DRY prématurée sur des modules de domaine distincts crée un couplage fort : modifier un helper générique partagé pour un module risque de casser les autres.
 
-### Idée reçue 3 : « Pourquoi `user_id` n'est-il pas inclus dans le schéma Zod de validation client ? »
+### Idée reçue 3 : Pourquoi `user_id` n'est-il pas inclus dans le schéma Zod de validation client ?
 
 Permettre aux clients de soumettre `user_id` dans le corps des requêtes ouvre la porte à des attaques d'élévation de privilèges (ex: un appelant malveillant forgeant `{ "user_id": 999 }`).
 
@@ -35,7 +35,7 @@ StartER utilise un **pipeline de validation en 3 étapes** :
 
 Le schéma Zod client définit uniquement ce que le client est autorisé à transmettre.
 
-### Idée reçue 4 : « Pourquoi utiliser `node:sqlite` synchrone au lieu de promesses asynchrones ou d'un ORM comme Prisma/TypeORM ? »
+### Idée reçue 4 : Pourquoi utiliser `node:sqlite` synchrone au lieu de promesses asynchrones ou d'un ORM comme Prisma/TypeORM ?
 
 StartER utilise l'API native `node:sqlite` de Node.js 22+ en mode synchrone pour des raisons de clarté pédagogique et de performance :
 
@@ -43,7 +43,7 @@ StartER utilise l'API native `node:sqlite` de Node.js 22+ en mode synchrone pour
 - Les méthodes d'accès aux données se lisent comme de pures fonctions TypeScript synchrones.
 - Empêche les plantages de sérialisation `BigInt` en convertissant les identifiants SQLite en nombres standard (`type RowId = number`).
 
-### Idée reçue 5 : « Pourquoi la protection CSRF renvoie-t-elle `401 Unauthorized` au lieu de `403 Forbidden` ? »
+### Idée reçue 5 : Pourquoi la protection CSRF renvoie-t-elle `401 Unauthorized` au lieu de `403 Forbidden` ?
 
 Lorsqu'un en-tête CSRF est manquant ou ne correspond pas, le middleware `csrf` de StartER renvoie `401 Unauthorized` au lieu de `403 Forbidden`.
 

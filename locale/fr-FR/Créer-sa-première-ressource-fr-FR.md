@@ -187,7 +187,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 
 > [!IMPORTANT]
 > **Comprendre le mur d'authentification**
-> Le fichier `itemRoutes.ts` utilise un pattern appelé « mur d'authentification » : un seul appel `router.use()` qui sépare les routes publiques (au-dessus) des routes authentifiées (en dessous).
+> Le fichier `itemRoutes.ts` utilise un pattern appelé "mur d'authentification" : un seul appel `router.use()` qui sépare les routes publiques (au-dessus) des routes authentifiées (en dessous).
 >
 > ```typescript
 > // Routes publiques : pas d'authentification requise

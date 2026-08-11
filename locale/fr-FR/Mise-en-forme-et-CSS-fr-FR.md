@@ -1,7 +1,7 @@
 **Résumé** : Ce guide explique la stratégie CSS en 3 niveaux de StartER, du style sémantique avec Pico CSS via CDN jusqu'au CSS par composant et à la configuration de frameworks personnalisés.
 
 **Ce que vous apprendrez :**
-- Comprendre la philosophie CSS agnostique et « classless » de StartER
+- Comprendre la philosophie CSS agnostique et "classless" de StartER
 - Personnaliser le thème global via les variables CSS de Pico dans `src/react/index.css`
 - Ajouter des fichiers CSS par composant avec Vite
 - Configurer Tailwind CSS ou un autre framework CSS si désiré
@@ -25,7 +25,7 @@ StartER fait le choix délibéré de rester agnostique en matière de CSS. Au li
 
 ## Niveau 1 : HTML sémantique avec Pico CSS
 
-StartER inclut [Pico CSS](https://picocss.com/) via CDN dans `index.html`. Pico est un **framework CSS « classless »** : il applique automatiquement des styles élégants aux éléments sémantiques HTML5 sans vous obliger à ajouter des classes utilitaires.
+StartER inclut [Pico CSS](https://picocss.com/) via CDN dans `index.html`. Pico est un **framework CSS "classless"** : il applique automatiquement des styles élégants aux éléments sémantiques HTML5 sans vous obliger à ajouter des classes utilitaires.
 
 ### Comment l'utiliser
 
