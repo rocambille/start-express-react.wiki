@@ -44,6 +44,9 @@ const items = use(getOrFetch<Item[]>("/api/items"));
 
 Here, `Item[]` indicates that the `items` variable contains an array of objects conforming to the `Item` type.
 
+> [!TIP]
+> The simple signature `getOrFetch<Item[]>("/api/items")` is shown here for type inference illustration. For paginated resources, see [[Pagination]] for the options-based `getOrFetch` signature.
+
 Similarly, in Express modules, these types are used to ensure consistency. For example, in `src/express/modules/item/itemRepository.ts`:
 
 ```typescript

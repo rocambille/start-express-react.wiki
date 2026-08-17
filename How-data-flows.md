@@ -118,6 +118,9 @@ function ItemList() {
 }
 ```
 
+> [!TIP]
+> The simple signature `getOrFetch<Item[]>("/api/items")` is shown here for clarity. For paginated resources, `getOrFetch` accepts an optional `options` parameter with request headers and custom parsing. See [[Pagination]].
+
 ## Writing data in detail
 
 ### `useMutate()`

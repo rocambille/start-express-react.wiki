@@ -3,7 +3,7 @@
 **Ce que vous apprendrez :**
 - Comprendre pourquoi le SQL est isolé dans les fichiers repository
 - Implémenter des méthodes CRUD avec le parsing de sortie Zod
-- Utiliser la suppression logique et la pagination par offset
+- Utiliser la suppression logique et la pagination par plages HTTP
 
 ## Pourquoi le pattern Repository ?
 
@@ -95,6 +95,9 @@ const browse = (req, res) => {
 
 export default { browse };
 ```
+
+> [!TIP]
+> L'appel `itemRepository.findAll(10, 0)` est simplifié pour l'exemple. Dans le code réel, `browse` utilise la sémantique de plage HTTP (en-tête `Range`). Voir [[Pagination|Pagination-fr-FR]] pour l'implémentation complète.
 
 Toutes les actions des items et le repository complet (lié à la base de données) sont disponibles dans les fichiers suivants :
 

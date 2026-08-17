@@ -120,6 +120,9 @@ function ItemList() {
 }
 ```
 
+> [!TIP]
+> La signature simple `getOrFetch<Item[]>("/api/items")` est présentée ici par souci de clarté. Pour les ressources paginées, `getOrFetch` accepte un paramètre optionnel `options` avec les en-têtes de requête et une analyse personnalisée. Voir [[Pagination|pagination-fr-FR]].
+
 ## Écriture des données en détail
 
 ### `useMutate()`

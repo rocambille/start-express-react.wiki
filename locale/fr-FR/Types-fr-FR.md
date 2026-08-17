@@ -44,6 +44,9 @@ const items = use(getOrFetch<Item[]>("/api/items"));
 
 Ici, `Item[]` indique que la variable `items` contient un tableau d'objets conformes au type `Item`.
 
+> [!TIP]
+> La signature simple `getOrFetch<Item[]>("/api/items")` est utilisée ici à titre d'illustration de l'inférence de type. Pour les ressources paginées, voir [[Pagination|pagination-fr-FR]] pour la signature de `getOrFetch` avec options.
+
 De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
 
 ```typescript

@@ -3,7 +3,7 @@
 **What you'll learn:**
 - Understand why SQL is isolated in repository files
 - Implement CRUD methods with Zod output parsing
-- Use soft delete and offset-based pagination
+- Use soft delete and Range-based pagination
 
 ## Why the Repository pattern?
 
@@ -95,6 +95,9 @@ const browse = (req, res) => {
 
 export default { browse };
 ```
+
+> [!TIP]
+> The call `itemRepository.findAll(10, 0)` is simplified for the example. In the actual code, `browse` uses HTTP range semantics (the `Range` header). See [[Pagination]] for the complete implementation.
 
 All item actions and the complete repository (linked to the database) are available in the following files:
 

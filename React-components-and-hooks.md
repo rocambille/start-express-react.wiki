@@ -35,6 +35,9 @@ function ItemList() {
 }
 ```
 
+> [!TIP]
+> This basic `getOrFetch` call demonstrates component suspension. For paginated resources requiring custom headers and response parsing, see [[Pagination]].
+
 ### Writing: `useMutate()` and reactivity
 
 The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via **DataRefreshContext** and the `useMutate` hook.
