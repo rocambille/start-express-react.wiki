@@ -258,9 +258,6 @@ The `express` and `react` directories are the heart of your StartER application.
 * A **`modules`** (Express) or **`components`** (React) folder contains your business logic and UI.
 * A **`routes`** file centralizes the registration of all endpoints or pages in the application.
 
-> [!TIP]
-> **File Naming Conventions**: StartER presents Express modules using standard camelCase filenames (`itemActions.ts`, `itemRepository.ts`) for simplicity and pedagogical clarity. However, in larger projects, developers may choose dot-notation conventions (`item.actions.ts`, `item.repository.ts`), which enables automatic file nesting in modern IDEs like VS Code.
-
 The `database` directory contains your database schema (`schema.sql`), an optional seeder (`seeder.sql`), optional migration scripts in the `migrations/` subfolder, and the [SQLite](https://www.sqlite.org/index.html) database declaration. The local `database.sqlite` database file generated on the fly will be hosted at the root of the project in the `data/sqlite/` subdirectory.
 
 The `types` directory contains the [TypeScript](https://www.typescriptlang.org/) type definitions shared throughout your StartER application.

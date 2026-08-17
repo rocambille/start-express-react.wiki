@@ -117,6 +117,8 @@ src/express
     └── item
         └── itemRoutes.ts
 ```
+> [!TIP]
+> **Convention de nommage des fichiers** : StartER présente les modules Express avec un nommage en camelCase (`itemActions.ts`, `itemRepository.ts`) par souci de simplicité et de clarté pédagogique. Cependant, sur des projets plus vastes, les développeurs peuvent adopter une convention en notation pointée (`item.actions.ts`, `item.repository.ts`), qui active le regroupement automatique des fichiers dans l'arborescence d'IDE comme VS Code.
 
 Le fichier `itemRoutes.ts` est le point d'entrée du module `item`: il doit déclarer et exporter un *router* isolé pour les routes des "items".
 

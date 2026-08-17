@@ -118,6 +118,9 @@ src/express
         └── itemRoutes.ts
 ```
 
+> [!TIP]
+> **File naming conventions**: StartER presents Express modules using camelCase filenames (`itemActions.ts`, `itemRepository.ts`) for simplicity and pedagogical clarity. However, in larger projects, developers may choose dot-notation conventions (`item.actions.ts`, `item.repository.ts`), which enables automatic file nesting in modern IDEs like VS Code.
+
 The `itemRoutes.ts` file is the entry point for the `item` module: it must declare and export an isolated *router* for "item" routes.
 
 ```typescript
