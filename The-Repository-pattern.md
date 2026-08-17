@@ -117,16 +117,15 @@ The repository provides built-in pagination via `findAll(limit, offset)`:
   }
 ```
 
-The `browse` action in `itemActions.ts` uses an `offset` calculated from the `?start=` query parameter:
+The `browse` action in `itemActions.ts` extracts `start` and `end` from the HTTP `Range: items=start-end` header to compute `limit` and pass `offset` to `findAll()`:
 
 ```typescript
-const offset = Number(req.query.start ?? "0");
-
-const items = itemRepository.findAll(10, offset);
+const limit = end - start + 1;
+const items = itemRepository.findAll(limit, start);
 ```
 
 > [!TIP]
-> This basic pagination mechanism is sufficient to get started. For more advanced use cases, you can add a total count, configurable sorting, or cursor-based pagination.
+> See [[Pagination]] for the complete HTTP Range semantics, total counting with `count()`, and React component integration.
 
 ### Going further: soft delete
 

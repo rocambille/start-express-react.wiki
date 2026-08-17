@@ -126,7 +126,7 @@ StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau 
 | **user** | `GET` | `/api/users/me` | Oui | Non | *Aucun* | `200 OK` | Objet `User` |
 | | `PUT` | `/api/users/me` | Oui | Oui | `{ email: string, name: string }` | `204 No Content` | *Vide* |
 | | `DELETE` | `/api/users/me` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
-| **item** | `GET` | `/api/items` | Oui | Non | *Aucun* | `200 OK` | Tableau `Item[]` |
+| **item** | `GET` | `/api/items` | Non | Non | `Range: items=début-fin` (en-tête) | `206 Partial Content` | Tranche `Item[]` + en-tête `Content-Range` |
 | | `POST` | `/api/items` | Oui | Oui | `{ title: string }` | `201 Created` | `{ insertId: number }` |
 | | `GET` | `/api/items/:itemId` | Oui | Non | *Aucun* | `200 OK` | Objet `Item` |
 | | `PUT` | `/api/items/:itemId` | Oui | Oui | `{ title: string }` | `204 No Content` | *Vide* |

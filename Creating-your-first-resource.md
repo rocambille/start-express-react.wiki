@@ -335,18 +335,37 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 
 Objectives:
 
-* Display the list of items.
+* Display the current page of items.
 * Provide a link to each item's *Show* page.
 * Provide a link to the *Create* page.
 
 ```tsx
 import { use } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
-import { getOrFetch } from "../../helpers/cache";
+import { getOrFetch, parseContentRangeTotal } from "../../helpers/cache";
+import Pagination from "../Pagination";
+
+const PAGE_SIZE = 10;
 
 function ItemList() {
-  const items = use(getOrFetch<Item[]>("/api/items"));
+  const [searchParams] = useSearchParams();
+  const page = Number(searchParams.get("page")) || 1;
+  const start = (page - 1) * PAGE_SIZE;
+  const end = start + PAGE_SIZE - 1;
+
+  const { items, total } = use(
+    getOrFetch<{
+      items: Item[];
+      total: number;
+    }>("/api/items", {
+      headers: { Range: `items=${start}-${end}` },
+      parse: async (res) => ({
+        items: await res.json(),
+        total: parseContentRangeTotal(res.headers.get("Content-Range")),
+      }),
+    }),
+  );
 
   return (
     <>
@@ -359,12 +378,15 @@ function ItemList() {
           </li>
         ))}
       </ul>
+      <Pagination total={total} pageSize={PAGE_SIZE} currentPage={page} />
     </>
   );
 }
 
 export default ItemList;
 ```
+
+> See [[Pagination]] for a detailed explanation of the `Range` / `Content-Range` design and the `getOrFetch` options.
 
 ### Show
 

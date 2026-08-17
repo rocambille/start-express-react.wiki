@@ -54,6 +54,8 @@
 
 &emsp;[[Real-time 3: WebSockets]]
 
+&emsp;[[Pagination]]
+
 &emsp;[[Styling]]
 
 &emsp;[[Deployment]]

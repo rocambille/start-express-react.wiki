@@ -126,7 +126,7 @@ StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The tabl
 | **user** | `GET` | `/api/users/me` | Yes | No | *None* | `200 OK` | `User` object |
 | | `PUT` | `/api/users/me` | Yes | Yes | `{ email: string, name: string }` | `204 No Content` | *Empty* |
 | | `DELETE` | `/api/users/me` | Yes | Yes | *None* | `204 No Content` | *Empty* |
-| **item** | `GET` | `/api/items` | Yes | No | *None* | `200 OK` | `Item[]` array |
+| **item** | `GET` | `/api/items` | No | No | `Range: items=start-end` (header) | `206 Partial Content` | `Item[]` slice + `Content-Range` header |
 | | `POST` | `/api/items` | Yes | Yes | `{ title: string }` | `201 Created` | `{ insertId: number }` |
 | | `GET` | `/api/items/:itemId` | Yes | No | *None* | `200 OK` | `Item` object |
 | | `PUT` | `/api/items/:itemId` | Yes | Yes | `{ title: string }` | `204 No Content` | *Empty* |
