@@ -93,6 +93,7 @@ Thus, each module extends `Request` with what it needs, with a cascading effect 
 3. **Name properties consistently** (like `req.item`, `req.user`...): naming conventions make code easier to read and reduce typos (reliable autocomplete).
 4. **Avoid name collisions between modules**: two modules using the same property name on `Request` would produce a silent type conflict.
 5. **Document why a property is added**: the `declare global` block is invisible in the file that consumes it, so a comment explaining the need helps the next contributor (often yourself).
+6. **Type-check component form schemas with ambient types**: annotate component Zod schemas with `z.ZodType<Pick<Entity, "field">>` to ensure frontend form schemas catch entity property changes at compile-time without importing backend runtime code.
 
 ## See also
 

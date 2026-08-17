@@ -93,6 +93,7 @@ Ainsi, chaque module étend `Request` avec ce dont il a besoin, avec un effet de
 3. **Nommez les propriétés de manière cohérente** (par exemple `req.item`, `req.user`...) : des conventions de nommage facilitent la lecture du code et réduisent les erreurs de saisie (autocomplétion fiable).
 4. **Évitez les collisions de noms entre modules** : deux modules utilisant le même nom de propriété sur `Request` produiraient un conflit de types silencieux.
 5. **Documentez pourquoi une propriété est ajoutée** : le `declare global` est invisible dans le fichier qui l'utilise, donc un commentaire expliquant le besoin aide le futur contributeur (souvent vous-même).
+6. **Typez strictement les schémas de formulaires avec les types ambiants** : annotez les schémas Zod des composants avec `z.ZodType<Pick<Entity, "field">>` pour vous assurer que les formulaires frontend détectent les modifications de propriétés d'entités à la compilation sans importer de code d'exécution backend.
 
 ## Voir aussi
 
