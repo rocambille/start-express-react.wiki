@@ -11,30 +11,29 @@ StartER uses TypeScript to guarantee a strict, shared contract between your data
 
 ## Implementation in StartER
 
-### Shared types: `src/types/index.d.ts`
+### Shared ambient types: `src/types/index.d.ts`
 
-The `src/types/index.d.ts` file is the central point for defining types shared between all parts of the application. It provides a set of types that are accessible globally without the need for explicit imports.
+The `src/types/index.d.ts` ambient file re-exports resource types directly from their Single Source of Truth Zod schema files (`*Schemas.ts`). This makes entity types accessible globally across both backend and frontend without explicit imports or `zod` dependencies in ambient declarations.
 
 ```typescript
-type RowId = number;
-
-type Item = {
-  id: RowId;
-  title: string;
-  user_id: RowId;
-};
-
-type User = {
-  id: RowId;
-  email: string;
-  name: string;
-};
+// src/types/index.d.ts
+type Item = import("../express/modules/item/itemSchemas").Item;
+type User = import("../express/modules/user/userSchemas").User;
 ```
 
-> [!NOTE]
-> **Why `RowId = number`?** Primary keys sent over HTTP APIs must be JSON-serializable. While the native `node:sqlite` module types `lastInsertRowid` as `number | bigint`, `BigInt` values cannot be serialized by `JSON.stringify()` and cause runtime errors in Express responses. By defining `type RowId = number`, TypeScript actively guides developers to explicitly convert `Number(result.lastInsertRowid)` at the repository boundary. This ensures end-to-end type safety between SQLite, Express, Zod, and React.
+In `src/express/modules/item/itemSchemas.ts`, the type is inferred directly from the master Zod schema:
 
-Types defined here are automatically available throughout the code, without import.
+```typescript
+export const ItemSchema = z.object({
+  id: z.number(),
+  title: z.string().max(255),
+  user_id: z.number(),
+});
+
+export type Item = z.infer<typeof ItemSchema>;
+```
+
+Types defined in `src/types/index.d.ts` are automatically available throughout the application.
 
 In React components, these types are used directly. For example, in `src/react/components/item/ItemList.tsx`:
 
@@ -47,25 +46,21 @@ Here, `Item[]` indicates that the `items` variable contains an array of objects 
 > [!TIP]
 > The simple signature `getOrFetch<Item[]>("/api/items")` is shown here for type inference illustration. For paginated resources, see [[Pagination]] for the options-based `getOrFetch` signature.
 
-Similarly, in Express modules, these types are used to ensure consistency. For example, in `src/express/modules/item/itemRepository.ts`:
+Similarly, in Express modules, repositories import master entity schemas to parse database rows safely. For example, in `src/express/modules/item/itemRepository.ts`:
 
 ```typescript
-const itemSchema: z.ZodType<Item> = z.object({
-  id: z.number(),
-  title: z.string(),
-  user_id: z.number(),
-});
+import { ItemSchema } from "./itemSchemas";
 
 // ...
 
 findAll(limit: number, offset: number): Item[] {
   // ...
 
-  return rows.map((row) => itemSchema.parse(row));
+  return rows.map((row) => ItemSchema.parse(row));
 }
 ```
 
-The same `Item` type is used in both Express and React, ensuring perfect consistency between the backend and frontend. The Zod schema bound to `z.ZodType<Item>` guarantees runtime type safety.
+The same `Item` type is shared across Express and React. Parsing SQL rows through `ItemSchema.parse(row)` guarantees runtime type safety.
 
 ### Declaration merging for Express Request interface
 

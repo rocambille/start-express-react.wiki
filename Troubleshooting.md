@@ -14,7 +14,7 @@ Before debugging operational errors, understanding *why* StartER is designed thi
 In basic Express tutorials, it is common to write database queries and `res.json()` directly inside route callbacks. StartER intentionally separates concerns into three distinct layers:
 
 - Repositories (`itemRepository.ts`) handle raw SQL queries and runtime Zod schema parsing (`z.ZodType<Item>`), remaining completely isolated from HTTP requests or routes.
-- Input sanitization lives in Validators (`itemValidator.ts`), validating untrusted client input before it reaches controller code.
+- Input sanitization lives in Validators (`itemValidators.ts`), validating untrusted client input against schemas (`itemSchemas.ts`) before it reaches controller code.
 - Actions (`itemActions.ts`) stay lean (~5 lines), focusing strictly on HTTP status codes and response headers.
 
 ### Misconception 2: "Why doesn't `make:clone` automatically register routes or merge cloned modules into generic helpers?"

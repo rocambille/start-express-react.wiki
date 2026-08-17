@@ -176,7 +176,7 @@ Modify the `NavBar` component to include a link to your new page. Open the `src/
 
 **Step 4: test the Page**
 
-Visit http://localhost:5173/about in your browser. You should see your new page.
+Visit http://localhost:5173/about in your browser (you may need to run `npm run dev` in a terminal if not already running). You should see your new page.
 
 🎉 If the page displays correctly, you have successfully validated client-side routing and the integration of a standalone component.
 
@@ -209,7 +209,7 @@ export default About;
 ```
 
 > [!NOTE]
-> **How `getOrFetch()` works**: `getOrFetch()` is a small helper that fetches an API URL and stores the result in memory. If the same URL is requested again, it returns the stored result instead of making another network call. React's `use()` hook reads the result and suspends the component until the data arrives. You'll find a full explanation in [[How data flows]].
+> **How `getOrFetch()` works**: `getOrFetch()` is a helper that fetches an API URL and stores the result in memory. If the same URL is requested again, it returns the stored result instead of making another network call. React's `use()` hook reads the result and suspends the component until the data arrives. You'll find a full explanation in [[How data flows]].
 
 **Step 2: test the integration**
 
@@ -247,43 +247,33 @@ npm run database:reset
 > [!CAUTION]
 > You will be prompted to confirm the deletion of the database. This command erases all existing data. During prototyping, this is expected and safe.
 
-**Step 2: update the shared type**
+**Step 2: update the Single Source of Truth schema (`itemSchemas.ts`)**
 
-Open `src/types/index.d.ts` and add `description` to the `Item` type:
+Open `src/express/modules/item/itemSchemas.ts` and add `description` to `ItemSchema`:
 
 ```typescript
-type Item = {
-  id: RowId;
-  title: string;
-  description: string;
-  user_id: RowId;
-};
+export const ItemSchema = z.object({
+  id: z.number(),
+  title: z.string().max(255),
+  description: z.string().max(1000).optional().default(""),
+  user_id: z.number(),
+});
 ```
 
-After saving and depending on your editor configuration, TypeScript may report errors wherever `Item` is used without the new field. This is the type system working for you: it acts as a checklist of all the files you need to update.
+Because `Item` is inferred directly from `ItemSchema` (`export type Item = z.infer<typeof ItemSchema>`) and re-exported in `src/types/index.d.ts`, both the ambient global `Item` type and derived `ItemDTOSchema` update automatically!
 
 **Step 3: update the repository**
 
-Open `src/express/modules/item/itemRepository.ts`. You need to update three things:
+Open `src/express/modules/item/itemRepository.ts`. You need to update two things:
 
-1. The Zod output schema:
-    ```typescript
-    const itemSchema: z.ZodType<Item> = z.object({
-      id: z.number(),
-      title: z.string(),
-      description: z.string(),
-      user_id: z.number(),
-    });
-    ```
-
-2. The SQL queries in `find` and `findAll` to include the new column:
+1. The SQL queries in `find` and `findAll` to include the new column:
     ```sql
     select id, title, description, user_id from item where ...
     ```
 
-3. The `create` and `update` methods to handle `description`:
+2. The `create` and `update` methods to handle `description`:
     ```typescript
-    create(item: Omit<Item, "id">): RowId {
+    create(item: ItemDTOWithUserId): Item["id"] {
       const result = database
         .prepare("insert into item (title, description, user_id) values (?, ?, ?)")
         .run(item.title, item.description, item.user_id);
@@ -292,22 +282,23 @@ Open `src/express/modules/item/itemRepository.ts`. You need to update three thin
     }
     ```
 
-**Step 4: update the validator**
+> [!NOTE]
+> `itemRepository.ts` imports `ItemSchema` directly from `./itemSchemas` to parse database rows via `ItemSchema.parse(row)`, so output parsing updates automatically.
 
-Open `src/express/modules/item/itemValidator.ts` and add `description` to the DTO schema:
+**Step 4: update the React form and components**
 
-```typescript
-const itemDTOSchema = z.object({
-  title: z.string().max(255),
-  description: z.string().max(1000).optional().default(""),
-});
-```
+Open `src/react/components/item/ItemForm.tsx` and make the following updates:
 
-**Step 5: update the React form**
+1. Update the client-side Zod validation schema (`itemSchema`) to include `description`.
+2. Declare a unique ID for the input using `useId()` (e.g., `const descriptionId = useId()`).
+3. Add a `<label>` and `<input>` for the `description` field in the form markup.
 
-Open `src/react/components/item/ItemForm.tsx` and add an input for the description. You'll also need to update the Zod schema and the `FormData` extraction in the form's `action`.
+> [!NOTE]
+> `Object.fromEntries(formData.entries())` in the form's `action` automatically captures all input fields by name, so no changes to `FormData` extraction are required!
 
-**Step 6: verify the result**
+Don't forget to update `ItemCreate.tsx` to provide an initial default `description` value in `newItem` (e.g., `description: ""`).
+
+**Step 5: verify the result**
 
 Run the development server (`npm run dev`) and test the full cycle:
 
@@ -343,13 +334,13 @@ export const allItems: Item[] = [
   {
     id: 1,
     title: "Stuff",
-    description: "",
+    description: "This is stuff",
     user_id: fooUser.id,
   },
   {
     id: 2,
     title: "Doodads",
-    description: "",
+    description: "These are doodads",
     user_id: barUser.id,
   },
 ];
@@ -369,8 +360,27 @@ export default (<Contract>{
     path: "/api/items",
     cases: {
       success: {
+        request: { headers: { Range: "items=0-9" } },
+        response: {
+          status: 206,
+          body: allItems,
+          headers: {
+            "content-range": `items 0-${allItems.length - 1}/${allItems.length}`,
+          },
+        },
+      },
+      no_range: {
         request: {},
-        response: { status: 200, body: allItems },
+        response: { status: 400, body: {} },
+      },
+      out_of_range: {
+        specialPath: "/api/items",
+        request: { headers: { Range: "items=9999-9999" } },
+        response: {
+          status: 416,
+          body: {},
+          headers: { "content-range": `items */${allItems.length}` },
+        },
       },
     },
   },
@@ -380,7 +390,7 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "new title", description: "new description" },
+          body: { title: "new title", description: "" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 201, body: { insertId: expect.any(Number) } },
@@ -390,7 +400,10 @@ export default (<Contract>{
         response: { status: 400, body: expect.any(Array) },
       },
       unauthorized: {
-        request: { body: { title: "new title", description: "new description" }, jwtPayload: null },
+        request: {
+          body: { title: "new title", description: "" },
+          jwtPayload: null,
+        },
         response: { status: 401, body: {} },
       },
     },
@@ -424,14 +437,14 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: allItems[0].user_id },
         },
         response: { status: 204, body: {} },
       },
       forbidden: {
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: barUser.id },
         },
         response: { status: 403, body: {} },
@@ -439,7 +452,7 @@ export default (<Contract>{
       not_found: {
         specialPath: `/api/items/${NaN}`,
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 404, body: {} },
@@ -464,7 +477,18 @@ export default (<Contract>{
 });
 ```
 
-**Step 4: run the tests again**
+**Step 4: (Optional) update component unit tests**
+
+If your contract specifies a custom description value (e.g. `description: "new description"` instead of `""`), component tests like `tests/react/components/item/ItemCreate.test.tsx` and `ItemEdit.test.tsx` will need to simulate typing into the new input field:
+
+```typescript
+await user.type(
+  screen.getByLabelText(/description/i),
+  String(requestValue("items", "create", "success", "description")),
+);
+```
+
+**Step 5: run the tests again**
 
 ```bash
 npm run test

@@ -14,7 +14,7 @@ Avant de déboguer des erreurs opérationnelles, comprendre *pourquoi* StartER e
 Dans les tutoriels Express basiques, il est courant d'écrire des requêtes de base de données et `res.json()` directement dans les callbacks de route. StartER sépare intentionnellement les responsabilités en trois couches distinctes :
 
 - Repositories (`itemRepository.ts`) : accès direct à la base de données et validation Zod au runtime (`z.ZodType<Item>`), sans dépendance aux requêtes HTTP.
-- Validateurs (`itemValidator.ts`) : nettoyage et validation des données transmises par le client avant tout traitement.
+- Validateurs (`itemValidators.ts`) : nettoyage et validation des données transmises par le client via les schémas (`itemSchemas.ts`) avant tout traitement.
 - Actions (`itemActions.ts`) : fonctions courtes (~5 lignes) responsables du statut HTTP et des en-têtes de réponse.
 
 ### Idée reçue 2 : Pourquoi `make:clone` n'enregistre-t-il pas automatiquement les routes ou ne fusionne-t-il pas les modules clonés dans des helpers génériques ?

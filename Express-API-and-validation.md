@@ -40,50 +40,68 @@ declare global {
 }
 ```
 
-### Input validation (`createValidator`)
+### Single Source of Truth Schemas & Input validation (`createValidator`)
 
-Before modifying data, StartER uses [Zod](https://zod.dev/) via the `createValidator` factory to validate and sanitize `req.body`.
+StartER centralizes schemas per module in `*Schemas.ts` (Single Source of Truth) and exports middleware handlers in `*Validators.ts`.
 
-Example in `itemValidator.ts`:
+Master entity schemas (e.g. `ItemSchema`) define entity properties and validation rules. Input DTO schemas (`ItemDTOSchema`) are derived using `.omit()`:
+
+Example in `itemSchemas.ts`:
 
 ```typescript
 import { z } from "zod";
-import { createValidator } from "../../helpers/validation";
 
-const itemDTOSchema = z.object({
+export const ItemSchema = z.object({
+  id: z.number(),
   title: z.string().max(255),
+  user_id: z.number(),
 });
 
-export default createValidator(itemDTOSchema, {
-  inject: (req) => ({
-    user_id: req.me.id, // Trusted server-side injection
-  }),
-});
+export const ItemDTOSchema = ItemSchema.omit({ id: true, user_id: true });
+```
+
+Then in `itemValidators.ts`:
+
+```typescript
+import { createValidator } from "../../helpers/validation";
+import { ItemDTOSchema } from "./itemSchemas";
+
+const add = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ user_id: req.me.id }) }
+);
+
+const edit = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ id: req.item.id, user_id: req.me.id }) }
+);
+
+export default { add, edit };
 ```
 
 #### Factory features
 * Input sanitization replaces `req.body` with `schema.parse()` output so unused fields are stripped.
 * Type coercion automatically transforms string parameters where needed.
 * Invalid payloads trigger an immediate `400 Bad Request` containing Zod validation details.
-* The optional `inject` option merges validated client input with trusted server-side properties like `req.me.id`.
+* The optional `inject` option merges validated client input with trusted server-side properties like `req.me.id` (from `req.me` set by `verifyAccessToken`) and `req.item.id` (from `req.item` set by `itemParamConverter`).
 
 > [!NOTE]
 > **Understanding the injection flow**: the optional `inject` option provides an **injection function** that runs *after* Zod validation. The flow is:
 >
 > 1. `schema.safeParse(req.body)` validates the client input (e.g., `{ title: string }`)
-> 2. the parsed result is merged with the output of `inject(req)` (e.g., `{ user_id: req.me.id }`)
-> 3. `req.body` is replaced with the merged result `{ title: "My item", user_id: 42 }`
+> 2. the parsed result is merged with the output of `inject(req)` (e.g., `{ id: req.item.id, user_id: req.me.id }`)
+> 3. `req.body` is replaced with the merged result `{ id: 1, title: "My item", user_id: 42 }`
 >
-> This means the Zod schema defines *only* what the client sends. Trusted server fields like `user_id` are injected safely without polluting the client schema contract.
+> This means the Zod schema defines *only* what the client sends. Trusted server fields like `id` and `user_id` are injected safely without polluting the client schema contract.
 >
 > ```text
 > Client sends:           { title: "My item" } ← client input
 >                                 ↓
 > schema.safeParse():     validates { title: string } ← parsed client input
 >                                 ↓
-> merge with inject(req): { title: "My item", user_id: req.me.id } ← server-side injection
+> merge with inject(req): { id: req.item.id, title: "My item", user_id: req.me.id } ← server-side injection
 >                                 ↓
-> req.body becomes:       { title: "My item", user_id: 42 } ← sanitized & trusted
+> req.body becomes:       { id: 1, title: "My item", user_id: 42 } ← sanitized & trusted
 > ```
 
 ## Usage in routes
@@ -94,18 +112,16 @@ Combining these tools keeps routes and actions clear and readable:
 // src/express/modules/item/itemRoutes.ts
 itemRoutes.param("itemId", itemParamConverter.convert);
 
-itemRoutes.post("/api/items", itemValidator.validate, itemActions.add);
-itemRoutes.put("/api/items/:itemId", itemValidator.validate, itemActions.edit);
+itemRoutes.post("/api/items", itemValidators.add, itemActions.add);
+itemRoutes.put("/api/items/:itemId", itemValidators.edit, itemActions.edit);
 ```
 
-Thanks to this structure, the `edit` action can assume that `req.item` exists and that `req.body` matches expected types:
+Thanks to this structure, the `edit` action receives a complete, trusted `Item` in `req.body`:
 
 ```typescript
 // src/express/modules/item/itemActions.ts
 const edit: RequestHandler = (req, res) => {
-  const item = { ...req.body, id: req.item.id };
-
-  itemRepository.update(item);
+  itemRepository.update(req.body);
 
   res.sendStatus(204);
 };

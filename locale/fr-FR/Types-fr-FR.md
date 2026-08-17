@@ -11,30 +11,29 @@ StartER utilise TypeScript pour garantir un contrat strict et partagé entre vot
 
 ## Implémentation dans StartER
 
-### Types partagés : `src/types/index.d.ts`
+### Types partagés ambiants : `src/types/index.d.ts`
 
-Le fichier `src/types/index.d.ts` constitue le point central de définition des types partagés entre toutes les parties de l'application. Il fournit un ensemble de types qui sont accessibles globalement sans avoir besoin d'imports explicites.
+Le fichier ambiant `src/types/index.d.ts` réexporte les types de ressources directement depuis leurs fichiers de schéma Zod sous forme de source unique de vérité (`*Schemas.ts`). Cela rend les types d'entités accessibles globalement dans le backend et le frontend sans besoin d'importation explicite ni de dépendance directe à `zod` dans les déclarations ambiantes.
 
 ```typescript
-type RowId = number;
-
-type Item = {
-  id: RowId;
-  title: string;
-  user_id: RowId;
-};
-
-type User = {
-  id: RowId;
-  email: string;
-  name: string;
-};
+// src/types/index.d.ts
+type Item = import("../express/modules/item/itemSchemas").Item;
+type User = import("../express/modules/user/userSchemas").User;
 ```
 
-> [!NOTE]
-> **Pourquoi `RowId = number` ?** Les clés primaires transmises via des API HTTP doivent être sérialisables en JSON. Alors que le module natif `node:sqlite` type `lastInsertRowid` en `number | bigint`, les valeurs `BigInt` ne peuvent pas être sérialisées par `JSON.stringify()` et provoquent des erreurs à l'exécution dans Express. En définissant `type RowId = number`, TypeScript guide activement les développeurs pour convertir explicitement `Number(result.lastInsertRowid)` à la frontière du repository. Cela garantit une sécurité de typage de bout en bout entre SQLite, Express, Zod et React.
+Dans `src/express/modules/item/itemSchemas.ts`, le type est inféré directement à partir du schéma Zod maître :
 
-Les types définis ici sont automatiquement disponibles dans tout le code, sans import.
+```typescript
+export const ItemSchema = z.object({
+  id: z.number(),
+  title: z.string().max(255),
+  user_id: z.number(),
+});
+
+export type Item = z.infer<typeof ItemSchema>;
+```
+
+Les types définis dans `src/types/index.d.ts` sont automatiquement disponibles dans l'ensemble de l'application.
 
 Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/ItemList.tsx` :
 
@@ -47,25 +46,21 @@ Ici, `Item[]` indique que la variable `items` contient un tableau d'objets confo
 > [!TIP]
 > La signature simple `getOrFetch<Item[]>("/api/items")` est utilisée ici à titre d'illustration de l'inférence de type. Pour les ressources paginées, voir [[Pagination|pagination-fr-FR]] pour la signature de `getOrFetch` avec options.
 
-De même, dans les modules Express, ces types sont utilisés pour garantir la cohérence. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
+De même, dans les modules Express, les repositories importent directement les schémas maîtres pour valider les lignes SQL en toute sécurité. Par exemple, dans `src/express/modules/item/itemRepository.ts` :
 
 ```typescript
-const itemSchema: z.ZodType<Item> = z.object({
-  id: z.number(),
-  title: z.string(),
-  user_id: z.number(),
-});
+import { ItemSchema } from "./itemSchemas";
 
 // ...
 
 findAll(limit: number, offset: number): Item[] {
   // ...
 
-  return rows.map((row) => itemSchema.parse(row));
+  return rows.map((row) => ItemSchema.parse(row));
 }
 ```
 
-Le même type `Item` est utilisé à la fois dans Express et React, garantissant une cohérence parfaite entre le backend et le frontend. Le schéma Zod lié à `z.ZodType<Item>` garantit la sécurité de typage à l'exécution.
+Le même type `Item` est partagé entre Express et React. Le parsing des lignes SQL via `ItemSchema.parse(row)` garantit la sécurité de typage à l'exécution.
 
 ### Fusion de déclaration pour l'interface Request d'Express
 

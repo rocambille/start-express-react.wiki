@@ -61,97 +61,71 @@ const [errors, setErrors] = useState<ZodIssue[]>([]);
 > [!NOTE]
 > La validation HTML native (ex : `type="email"`, `required`) s'exécute **avant** JavaScript. Si le navigateur rejette la saisie au niveau HTML, le callback `action` ne s'exécute jamais et `<FormError>` ne se déclenche pas. C'est un comportement attendu : les deux couches de validation sont complémentaires, pas redondantes. Zod capture les contraintes que le HTML ne peut pas exprimer (comme `min(1)` sur un champ texte sans `required`).
 
-## Validation côté Express
+## Validation côté Express & Source unique de vérité (`*Schemas.ts`)
 
-Côté backend, les middlewares Express utilisent Zod pour intercepter les requêtes HTTP invalides avant qu'elles n'atteignent vos actions.
+Côté backend, les schémas Zod sont centralisés par ressource dans `*Schemas.ts` comme source unique de vérité.
 
-Dans votre module (par exemple `itemValidator.ts`), ajoutez un schéma métier et créez un middleware de validation. Vous pouvez le faire "à la main" (voir ci-dessous) ou utiliser le helper `createValidator` de `src/express/helpers/validation.ts` (voir le "tip" juste après).
+Dans votre fichier de schéma (par exemple `itemSchemas.ts`), définissez le schéma maître de l'entité (`ItemSchema`) et dérivez le schéma DTO d'entrée (`ItemDTOSchema`) via `.omit()` :
 
 ```typescript
+// src/express/modules/item/itemSchemas.ts
 import { z } from "zod";
-import type { RequestHandler } from "express";
 
-// Définition du schéma métier
-
-const itemSchema = z.object({
+export const ItemSchema = z.object({
+  id: z.number(),
   title: z.string().max(255, "Le titre ne doit pas dépasser 255 caractères"),
+  user_id: z.number(),
 });
 
-// Middleware de validation
+export type Item = z.infer<typeof ItemSchema>;
 
-const validate: RequestHandler = (req, res, next) => {
-  const parsed = itemSchema.safeParse(extract(req));
+export const ItemDTOSchema = ItemSchema.omit({
+  id: true,
+  user_id: true,
+});
 
-  if (!parsed.success) {
-    const { issues } = parsed.error;
-
-    res.status(400).json(issues);
-
-    return;
-  }
-
-  // Injecte les données validées en remplaçant req.body pour l'action suivante
-  req.body = parsed.data;
-
-  next();
-};
-
-export default { validate };
+export type ItemDTO = z.infer<typeof ItemDTOSchema>;
 ```
 
-> [!TIP]
->
-> Vous pouvez aussi utiliser le helper `createValidator` de `src/express/helpers/validation.ts`. Le code :
->
-> ```typescript
-> // Middleware de validation
-> const validate: RequestHandler = (req, res, next) => {
->   const parsed = itemSchema.safeParse(extract(req));
->
->   if (!parsed.success) {
->     const { issues } = parsed.error;
->
->     res.status(400).json(issues);
->
->     return;
->   }
->
->   // Injecte les données validées en remplaçant req.body pour l'action suivante
->   req.body = parsed.data;
->
->   next();
-> };
->
-> export default { validate };
-> ```
-> Devient :
-> ```typescript
-> // Middleware de validation avec le helper
-> import { createValidator } from "../../helpers/validation";
->
-> export default createValidator(itemSchema);
-> ```
->
-> C'est la méthode recommandée dans StartER.
-
-Puis insérez ce middleware dans vos déclarations de routes API (dans `itemRoutes.ts`) :
+Puis, dans votre fichier de validateurs de module (par exemple `itemValidators.ts`), créez les middlewares de validation Express à l'aide de `createValidator` :
 
 ```typescript
-import { validateItem } from "./itemValidator";
-import itemActions from "./itemActions";
+// src/express/modules/item/itemValidators.ts
+import { createValidator } from "../../helpers/validation";
+import { ItemDTOSchema } from "./itemSchemas";
 
-// Le middleware de validation s'exécute AVANT l'action `add`
-router.post("/api/items", validateItem, itemActions.add);
+const add = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ user_id: req.me.id }) }
+);
+
+const edit = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ id: req.item.id, user_id: req.me.id }) }
+);
+
+export default { add, edit };
 ```
 
-## Validation de sortie dans les Repositories
+Insérez ces handlers middlewares dans vos déclarations de routes API (dans `itemRoutes.ts`) :
 
-Alors que les Validators (Schéma d'entrée) appliquent des règles métier sur les données entrantes, les Repositories utilisent Zod pour la **Validation de sortie** (Schéma de sortie).
+```typescript
+import itemValidators from "./itemValidators";
+import itemActions from "./itemActions";
 
-En liant un schéma Zod à un type TypeScript (`z.ZodType<Item>`), nous transtypons en toute sécurité les primitives brutes provenant de SQLite sans utiliser d'assertions `as Type`.
+// Le middleware de validation s'exécute AVANT l'action
+router.post("/api/items", itemValidators.add, itemActions.add);
+router.put("/api/items/:itemId", itemValidators.edit, itemActions.edit);
+```
+
+## Parsing de sortie dans les Repositories
+
+Dans les repositories, Zod est utilisé pour le **Parsing de sortie** via le schéma maître de l'entité (`ItemSchema`).
+
+En analysant les lignes brutes provenant de SQLite avec `ItemSchema.parse(row)`, nous validons en toute sécurité les types issus de SQL sans utiliser d'assertions `as Type`.
 
 > [!IMPORTANT]
-> Gardez vos schémas d'entrée (Validators) et vos schémas de sortie (Repositories) strictement séparés. Le schéma du Repository ne doit PAS appliquer de contraintes comme `.min(1)`, il garantit uniquement que la forme de l'objet correspond au contrat TypeScript.
+> Les schémas maîtres des entités (`ItemSchema` dans `*Schemas.ts`) définissent l'ensemble des types de propriétés et règles de validation. Les schémas DTO d'entrée (`ItemDTOSchema`) en héritent via `.omit()`, garantissant une source unique de vérité à la fois pour le parsing en base de données et la validation des requêtes HTTP.
 
 Pour plus de détails, consultez [[Le pattern Repository|le-pattern-repository-fr-FR]].
 

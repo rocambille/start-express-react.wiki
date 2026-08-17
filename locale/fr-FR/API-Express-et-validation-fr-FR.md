@@ -40,50 +40,68 @@ declare global {
 }
 ```
 
-### Valider les entrées (`createValidator`)
+### Schémas comme source unique de vérité & Validation des entrées (`createValidator`)
 
-Avant de modifier des données, StartER utilise [Zod](https://zod.dev/) via la factory `createValidator` pour valider et assainir `req.body`.
+StartER centralise les schémas par module dans `*Schemas.ts` (source unique de vérité) et exporte les handlers middlewares dans `*Validators.ts`.
 
-Exemple dans `itemValidator.ts` :
+Les schémas maîtres des entités (ex: `ItemSchema`) définissent les propriétés et règles de validation de l'entité. Les schémas DTO d'entrée (ex: `ItemDTOSchema`) en sont dérivés via `.omit()` :
+
+Exemple dans `itemSchemas.ts` :
 
 ```typescript
 import { z } from "zod";
-import { createValidator } from "../../helpers/validation";
 
-const itemDTOSchema = z.object({
+export const ItemSchema = z.object({
+  id: z.number(),
   title: z.string().max(255),
+  user_id: z.number(),
 });
 
-export default createValidator(itemDTOSchema, {
-  inject: (req) => ({
-    user_id: req.me.id, // Injection de données serveur de confiance
-  }),
-});
+export const ItemDTOSchema = ItemSchema.omit({ id: true, user_id: true });
+```
+
+Puis dans `itemValidators.ts` :
+
+```typescript
+import { createValidator } from "../../helpers/validation";
+import { ItemDTOSchema } from "./itemSchemas";
+
+const add = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ user_id: req.me.id }) }
+);
+
+const edit = createValidator(
+  { body: ItemDTOSchema },
+  { inject: (req) => ({ id: req.item.id, user_id: req.me.id }) }
+);
+
+export default { add, edit };
 ```
 
 #### Fonctionnalités de la factory
 * Nettoyage automatique : `req.body` contient le résultat de `schema.parse()`, ce qui élimine les champs non déclarés.
 * Conversion de type : Zod transforme si besoin certains types (comme une chaîne en nombre).
 * Réponse `400 Bad Request` envoyée immédiatement dès qu'une donnée invalide est détectée, avec le détail des erreurs.
-* Injection de contexte : l'option `inject` permet de fusionner les données validées avec des valeurs côté serveur comme `req.me.id`.
+* Injection de contexte : l'option `inject` permet de fusionner les données validées avec des valeurs côté serveur comme `req.me.id` (provenant de `req.me` défini par `verifyAccessToken`) et `req.item.id` (provenant de `req.item` défini par `itemParamConverter`).
 
 > [!NOTE]
 > **Comprendre le flux d'injection** : l'option optionnelle `inject` fournit une **fonction d'injection** qui s'exécute *après* la validation Zod. Le flux est :
 >
 > 1. `schema.safeParse(req.body)` valide les données envoyées par le client (ex : `{ title: string }`)
-> 2. le résultat validé est fusionné avec le résultat de `inject(req)` (ex : `{ user_id: req.me.id }`)
-> 3. `req.body` est remplacé par le résultat de la fusion `{ title: "Mon item", user_id: 42 }`
+> 2. le résultat validé est fusionné avec le résultat de `inject(req)` (ex : `{ id: req.item.id, user_id: req.me.id }`)
+> 3. `req.body` est remplacé par le résultat de la fusion `{ id: 1, title: "Mon item", user_id: 42 }`
 >
-> Le schéma Zod définit ainsi *uniquement* ce que le client transmet. Les champs serveur de confiance comme `user_id` sont injectés en toute sécurité sans polluer le schéma contrat du client.
+> Le schéma Zod définit ainsi *uniquement* ce que le client transmet. Les champs serveur de confiance comme `id` et `user_id` sont injectés en toute sécurité sans polluer le schéma contrat du client.
 >
 > ```text
 > Le client envoie :      { title: "Mon item" } ← entrées client
 >                                 ↓
 > schema.safeParse():     valide { title: string } ← entrées client validées
 >                                 ↓
-> merge avec inject(req): { title: "Mon item", user_id: req.me.id } ← injection serveur
+> merge avec inject(req): { id: req.item.id, title: "Mon item", user_id: req.me.id } ← injection serveur
 >                                 ↓
-> req.body devient :      { title: "Mon item", user_id: 42 } ← assaini & de confiance
+> req.body devient :      { id: 1, title: "Mon item", user_id: 42 } ← assaini & de confiance
 > ```
 
 ## Utilisation dans les routes
@@ -94,18 +112,16 @@ L'association de ces outils permet de garder des routes et des actions lisibles 
 // src/express/modules/item/itemRoutes.ts
 itemRoutes.param("itemId", itemParamConverter.convert);
 
-itemRoutes.post("/api/items", itemValidator.validate, itemActions.add);
-itemRoutes.put("/api/items/:itemId", itemValidator.validate, itemActions.edit);
+itemRoutes.post("/api/items", itemValidators.add, itemActions.add);
+itemRoutes.put("/api/items/:itemId", itemValidators.edit, itemActions.edit);
 ```
 
-Grâce à cette structure, l'action `edit` peut s'appuyer sur la présence de `req.item` et sur un `req.body` correctement typé :
+Grâce à cette structure, l'action `edit` reçoit un objet `Item` complet et de confiance dans `req.body` :
 
 ```typescript
 // src/express/modules/item/itemActions.ts
 const edit: RequestHandler = (req, res) => {
-  const item = { ...req.body, id: req.item.id };
-
-  itemRepository.update(item);
+  itemRepository.update(req.body);
 
   res.sendStatus(204);
 };

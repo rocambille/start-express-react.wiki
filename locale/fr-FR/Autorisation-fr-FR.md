@@ -34,7 +34,7 @@ Pour protéger toutes les méthodes HTTP d'un chemin spécifique, vous pouvez ut
 router
   .route("/api/items/:itemId")
   .all(checkAccess) // S'applique à toutes les méthodes ci-dessous
-  .put(itemValidator.validate, itemActions.edit)
+  .put(itemValidators.edit, itemActions.edit)
   .delete(itemActions.destroy);
 ```
 
@@ -51,7 +51,7 @@ router.get("/api/items/:itemId", itemActions.read);
 router.use("/api/items", authActions.verifyAccessToken);
 
 // Routes protégées (écriture)
-router.post("/api/items", itemValidator.validate, itemActions.add);
+router.post("/api/items", itemValidators.add, itemActions.add);
 ```
 
 ## Bonnes pratiques

@@ -34,7 +34,7 @@ To protect all HTTP methods of a specific path, you can use `.all()`:
 router
   .route("/api/items/:itemId")
   .all(checkAccess) // Applies to all methods below
-  .put(itemValidator.validate, itemActions.edit)
+  .put(itemValidators.edit, itemActions.edit)
   .delete(itemActions.destroy);
 ```
 
@@ -51,7 +51,7 @@ router.get("/api/items/:itemId", itemActions.read);
 router.use("/api/items", authActions.verifyAccessToken);
 
 // Protected routes (writing)
-router.post("/api/items", itemValidator.validate, itemActions.add);
+router.post("/api/items", itemValidators.add, itemActions.add);
 ```
 
 ## Best practices

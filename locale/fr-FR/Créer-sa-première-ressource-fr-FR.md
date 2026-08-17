@@ -155,7 +155,7 @@ src/express
         ├── itemParamConverter.ts
         ├── itemRepository.ts
         ├── itemRoutes.ts
-        └── itemValidator.ts
+        └── itemValidators.ts
 ```
 
 La manière "libre" dépend de vos propres pratiques et habitudes, et un module n'est pas obligé de ressembler à un autre. Quelques habitudes qui peuvent justifier d'ajouter un fichier dans un module (liste non-exhaustive) :
@@ -200,7 +200,7 @@ Ce script duplique tous les fichiers du module et remplace automatiquement les i
 > router.use(BASE_PATH, authActions.verifyAccessToken);
 >
 > // Routes authentifiées : tout ce qui suit nécessite une connexion
-> router.post(BASE_PATH, itemValidator.validate, itemActions.add);
+> router.post(BASE_PATH, itemValidators.add, itemActions.add);
 > ```
 >
 > Quand vous clonez un module, ce mur est peut-être déjà en place. Si vous ajoutez de nouvelles routes, assurez-vous de les placer **au-dessus** du mur (accès public) ou **en dessous** (accès authentifié). Une route placée en dessous du mur et appelée sans token valide pour `verifyAccessToken` renverra `401 Unauthorized`.

@@ -135,11 +135,11 @@ const ITEM_PATH = "/api/items/:itemId";
 router.get(BASE_PATH, itemActions.browse);
 router.get(ITEM_PATH, itemActions.read);
 
-router.post(BASE_PATH, itemValidator.validate, itemActions.add);
+router.post(BASE_PATH, itemValidators.add, itemActions.add);
 
 router.route(ITEM_PATH)
   .all(checkAccess)
-  .put(itemValidator.validate, itemActions.edit)
+  .put(itemValidators.edit, itemActions.edit)
   .delete(itemActions.destroy);
 ```
 

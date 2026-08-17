@@ -176,7 +176,7 @@ Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ou
 
 **Étape 4 : tester la page**
 
-Visitez http://localhost:5173/about dans votre navigateur. Vous devriez voir votre nouvelle page.
+Visitez http://localhost:5173/about dans votre navigateur (vous devrez peut-être lancer `npm run dev` dans un terminal si ce n'est pas déjà fait). Vous devriez voir votre nouvelle page.
 
 🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 
@@ -209,7 +209,7 @@ export default About;
 ```
 
 > [!NOTE]
-> **Comment fonctionne `getOrFetch()`** : `getOrFetch()` est un petit utilitaire qui effectue un appel API et stocke le résultat en mémoire. Si la même URL est demandée à nouveau, il retourne le résultat stocké au lieu de faire un nouvel appel réseau. Le hook `use()` de React lit le résultat et suspend le composant jusqu'à l'arrivée des données. Vous trouverez une explication complète dans [[Comment les données circulent|comment-les-données-circulent-fr-FR]].
+> **Comment fonctionne `getOrFetch()`** : `getOrFetch()` est un utilitaire qui effectue un appel API et stocke le résultat en mémoire. Si la même URL est demandée à nouveau, il retourne le résultat stocké au lieu de faire un nouvel appel réseau. Le hook `use()` de React lit le résultat et suspend le composant jusqu'à l'arrivée des données. Vous trouverez une explication complète dans [[Comment les données circulent|comment-les-données-circulent-fr-FR]].
 
 **Étape 2 : tester l'intégration**
 
@@ -247,43 +247,33 @@ npm run database:reset
 > [!CAUTION]
 > Vous serez invité à confirmer l'écrasement de la base de données. Cette commande efface toutes les données existantes. En phase de prototypage, c'est attendu et sans danger.
 
-**Étape 2 : mettre à jour le type partagé**
+**Étape 2 : mettre à jour le schéma source unique de vérité (`itemSchemas.ts`)**
 
-Ouvrez `src/types/index.d.ts` et ajoutez `description` au type `Item` :
+Ouvrez `src/express/modules/item/itemSchemas.ts` et ajoutez `description` à `ItemSchema` :
 
 ```typescript
-type Item = {
-  id: RowId;
-  title: string;
-  description: string;
-  user_id: RowId;
-};
+export const ItemSchema = z.object({
+  id: z.number(),
+  title: z.string().max(255),
+  description: z.string().max(1000).optional().default(""),
+  user_id: z.number(),
+});
 ```
 
-Après la sauvegarde et selon la configuration de votre éditeur, TypeScript signalera peut-être des erreurs partout où `Item` est utilisé sans le nouveau champ. C'est le système de types qui travaille pour vous : il sert de checklist de tous les fichiers à mettre à jour.
+Puisque `Item` est directement inféré depuis `ItemSchema` (`export type Item = z.infer<typeof ItemSchema>`) et réexporté dans `src/types/index.d.ts`, le type global `Item` et le schéma dérivé `ItemDTOSchema` se mettent à jour automatiquement !
 
 **Étape 3 : mettre à jour le repository**
 
-Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier trois choses :
+Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier deux choses :
 
-1. Le schéma Zod de sortie :
-    ```typescript
-    const itemSchema: z.ZodType<Item> = z.object({
-      id: z.number(),
-      title: z.string(),
-      description: z.string(),
-      user_id: z.number(),
-    });
-    ```
-
-2. Les requêtes SQL dans `find` et `findAll` pour inclure la nouvelle colonne :
+1. Les requêtes SQL dans `find` et `findAll` pour inclure la nouvelle colonne :
     ```sql
     select id, title, description, user_id from item where ...
     ```
 
-3. Les méthodes `create` et `update` pour gérer `description` :
+2. Les méthodes `create` et `update` pour gérer `description` :
     ```typescript
-    create(item: Omit<Item, "id">): RowId {
+    create(item: ItemDTOWithUserId): Item["id"] {
       const result = database
         .prepare("insert into item (title, description, user_id) values (?, ?, ?)")
         .run(item.title, item.description, item.user_id);
@@ -292,22 +282,23 @@ Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier trois c
     }
     ```
 
-**Étape 4 : mettre à jour le validateur**
+> [!NOTE]
+> `itemRepository.ts` importe directement `ItemSchema` depuis `./itemSchemas` pour valider les lignes SQL via `ItemSchema.parse(row)`, la validation de sortie est donc automatiquement mise à jour.
 
-Ouvrez `src/express/modules/item/itemValidator.ts` et ajoutez `description` au schéma DTO :
+**Étape 4 : mettre à jour le formulaire React et les composants**
 
-```typescript
-const itemDTOSchema = z.object({
-  title: z.string().max(255),
-  description: z.string().max(1000).optional().default(""),
-});
-```
+Ouvrez `src/react/components/item/ItemForm.tsx` et effectuez les modifications suivantes :
 
-**Étape 5 : mettre à jour le formulaire React**
+1. Mettez à jour le schéma de validation Zod côté client (`itemSchema`) pour inclure `description`.
+2. Déclarez un ID unique pour le champ en utilisant `useId()` (ex. : `const descriptionId = useId()`).
+3. Ajoutez un `<label>` et un `<input>` pour le champ `description` dans le formulaire.
 
-Ouvrez `src/react/components/item/ItemForm.tsx` et ajoutez un champ pour la description. Vous devrez aussi mettre à jour le schéma Zod et l'extraction du `FormData` dans l'`action` du formulaire.
+> [!NOTE]
+> `Object.fromEntries(formData.entries())` dans l'action du formulaire extrait automatiquement tous les champs du formulaire par leur attribut `name`, donc aucune modification de l'extraction de `FormData` n'est nécessaire !
 
-**Étape 6 : vérifier le résultat**
+N'oubliez pas de mettre à jour `ItemCreate.tsx` pour fournir une valeur initiale par défaut pour `description` dans `newItem` (ex. : `description: ""`).
+
+**Étape 5 : vérifier le résultat**
 
 Lancez le serveur de développement (`npm run dev`) et testez le cycle complet :
 
@@ -369,8 +360,27 @@ export default (<Contract>{
     path: "/api/items",
     cases: {
       success: {
+        request: { headers: { Range: "items=0-9" } },
+        response: {
+          status: 206,
+          body: allItems,
+          headers: {
+            "content-range": `items 0-${allItems.length - 1}/${allItems.length}`,
+          },
+        },
+      },
+      no_range: {
         request: {},
-        response: { status: 200, body: allItems },
+        response: { status: 400, body: {} },
+      },
+      out_of_range: {
+        specialPath: "/api/items",
+        request: { headers: { Range: "items=9999-9999" } },
+        response: {
+          status: 416,
+          body: {},
+          headers: { "content-range": `items */${allItems.length}` },
+        },
       },
     },
   },
@@ -380,7 +390,7 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "new title", description: "new description" },
+          body: { title: "new title", description: "" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 201, body: { insertId: expect.any(Number) } },
@@ -390,7 +400,10 @@ export default (<Contract>{
         response: { status: 400, body: expect.any(Array) },
       },
       unauthorized: {
-        request: { body: { title: "new title", description: "new description" }, jwtPayload: null },
+        request: {
+          body: { title: "new title", description: "" },
+          jwtPayload: null,
+        },
         response: { status: 401, body: {} },
       },
     },
@@ -424,14 +437,14 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: allItems[0].user_id },
         },
         response: { status: 204, body: {} },
       },
       forbidden: {
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: barUser.id },
         },
         response: { status: 403, body: {} },
@@ -439,7 +452,7 @@ export default (<Contract>{
       not_found: {
         specialPath: `/api/items/${NaN}`,
         request: {
-          body: { title: "updated title", description: "updated description" },
+          body: { title: "updated title", description: "" },
           jwtPayload: { sub: fooUser.id },
         },
         response: { status: 404, body: {} },
@@ -464,7 +477,18 @@ export default (<Contract>{
 });
 ```
 
-**Étape 4 : relancer les tests**
+**Étape 4 : (Optionnel) mettre à jour les tests unitaires de composants**
+
+Si votre contrat spécifie une valeur personnalisée pour la description (ex. : `description: "new description"` au lieu de `""`), les tests de composants comme `tests/react/components/item/ItemCreate.test.tsx` et `ItemEdit.test.tsx` devront simuler la saisie utilisateur dans ce nouveau champ :
+
+```typescript
+await user.type(
+  screen.getByLabelText(/description/i),
+  String(requestValue("items", "create", "success", "description")),
+);
+```
+
+**Étape 5 : relancer les tests**
 
 ```bash
 npm run test

@@ -28,7 +28,7 @@ import database from "../../../database";
 
 class ItemRepository {
   // The C of CRUD - Create operation
-  create(item: Omit<Item, "id">): RowId {
+  create(item: ItemDTOWithUserId): Item["id"] {
     const query = database.prepare(
       "insert into item (title, user_id) values (?, ?)",
     );
