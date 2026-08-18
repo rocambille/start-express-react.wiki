@@ -73,6 +73,14 @@ import { postRoutes } from "./components/post";
 > [!IMPORTANT]
 > `make:clone` creates the files but does **not** register them automatically. You must add the import yourself.
 
+### 400 Bad Request on GET collections (missing Range header)
+
+**Symptom**: `GET /api/items` returns `400 Bad Request`.
+
+**Cause**: StartER collection endpoints implement RFC 9110 HTTP Range semantics and require a `Range: <unit>=start-end` header (e.g., `Range: items=0-9`).
+
+**Solution**: Add the `Range` header to your request (e.g. `Range: items=0-9`). In React components, this is handled automatically via `getOrFetch("/api/items", { headers: { Range: "items=0-9" } })`.
+
 ### 401 Unauthorized on POST / PUT / DELETE requests
 
 **Symptom**: your `GET` requests work, but any mutation (POST, PUT, PATCH, DELETE) returns `401`.
@@ -81,12 +89,31 @@ import { postRoutes } from "./components/post";
 
 **Solution for the browser**: this is handled automatically by the `useMutate()` hook in `src/react/helpers/mutate.ts`. If you're making requests manually (e.g., with `fetch`), use the `useMutate` hook instead.
 
-**Solution for Postman / Insomnia**:
+### API Client Quickstart (Postman / Insomnia / Thunder Client / curl)
 
-1. Add a header: `x-csrf-token: test-token`
-2. Add a cookie: `__Host-x-csrf-token=test-token`
+When testing API endpoints directly with tools like Postman, Thunder Client, or `curl`, use the following headers and cookies:
 
-The values must match. Their content doesn't matter for testing.
+| Operation | Method | Endpoint | Required Headers | Required Cookies |
+| :--- | :--- | :--- | :--- | :--- |
+| **Browse items** | `GET` | `/api/items` | `Range: items=0-9` | _None_ |
+| **Read item** | `GET` | `/api/items/1` | _None_ | _None_ |
+| **Create item** | `POST` | `/api/items` | `X-CSRF-Token: test`<br>`Content-Type: application/json` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` (if authenticated) |
+| **Update item** | `PUT` | `/api/items/1` | `X-CSRF-Token: test`<br>`Content-Type: application/json` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` |
+| **Delete item** | `DELETE` | `/api/items/1` | `X-CSRF-Token: test` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` |
+
+#### Ready-to-use curl examples:
+
+```bash
+# 1. Browse items (GET with Range)
+curl -i http://localhost:5173/api/items -H "Range: items=0-9"
+
+# 2. Mutative request (POST with CSRF double-submit token)
+curl -i -X POST http://localhost:5173/api/items \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-Token: test-token" \
+  -b "__Host-x-csrf-token=test-token; __Host-auth=YOUR_JWT_TOKEN" \
+  -d '{"title": "My New Item"}'
+```
 
 ### `req.item` is undefined (param converter not registered)
 

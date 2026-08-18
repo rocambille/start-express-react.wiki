@@ -150,6 +150,8 @@ StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau 
 
 > [!TIP]
 > **Contrats d'API exécutables** : Ce tableau est continuellement vérifié par des tests de contrat automatisés définis dans [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). L'exécution de `npm run test` valide ces contrats pour garantir une synchronisation parfaite entre la documentation et le code.
+>
+> **Tester avec Postman ou curl** : Consultez la page [[Dépannage|dépannage-fr-FR]] pour obtenir un guide récapitulatif des en-têtes requis (`Range`, `X-CSRF-Token`, cookies).
 
 ## Bonnes pratiques
 

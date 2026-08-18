@@ -75,6 +75,14 @@ import { postRoutes } from "./components/post";
 > [!IMPORTANT]
 > `make:clone` crée les fichiers mais ne les enregistre **pas** automatiquement. Vous devez ajouter l'import vous-même.
 
+### 400 Bad Request sur les collections GET (en-tête Range manquant)
+
+**Symptôme** : `GET /api/items` renvoie `400 Bad Request`.
+
+**Cause** : les points de terminaison de collection dans StartER implémentent la sémantique HTTP Range de la RFC 9110 et nécessitent un en-tête `Range: <unité>=début-fin` (ex: `Range: items=0-9`).
+
+**Solution** : ajoutez l'en-tête `Range` à votre requête (ex: `Range: items=0-9`). Dans les composants React, ceci est géré automatiquement via `getOrFetch("/api/items", { headers: { Range: "items=0-9" } })`.
+
 ### 401 Unauthorized sur les requêtes POST / PUT / DELETE
 
 **Symptôme** : vos requêtes `GET` fonctionnent, mais toute mutation (POST, PUT, PATCH, DELETE) renvoie `401`.
@@ -83,12 +91,31 @@ import { postRoutes } from "./components/post";
 
 **Solution pour le navigateur** : c'est géré automatiquement par le hook `useMutate()` dans `src/react/helpers/mutate.ts`. Si vous faites des requêtes manuellement (ex: avec `fetch`), utilisez plutôt le hook `useMutate`.
 
-**Solution pour Postman / Insomnia** :
+### Guide rapide pour clients API (Postman / Insomnia / Thunder Client / curl)
 
-1. Ajoutez un en-tête : `x-csrf-token: test-token`
-2. Ajoutez un cookie : `__Host-x-csrf-token=test-token`
+Lorsque vous testez directement vos endpoints d'API avec des outils comme Postman, Thunder Client ou `curl`, utilisez les en-têtes et cookies suivants :
 
-Les valeurs doivent correspondre. Leur contenu n'a pas d'importance pour les tests.
+| Opération | Méthode | Endpoint | En-têtes requis | Cookies requis |
+| :--- | :--- | :--- | :--- | :--- |
+| **Parcourir les items** | `GET` | `/api/items` | `Range: items=0-9` | _Aucun_ |
+| **Lire un item** | `GET` | `/api/items/1` | _Aucun_ | _Aucun_ |
+| **Créer un item** | `POST` | `/api/items` | `X-CSRF-Token: test`<br>`Content-Type: application/json` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` (si authentifié) |
+| **Modifier un item** | `PUT` | `/api/items/1` | `X-CSRF-Token: test`<br>`Content-Type: application/json` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` |
+| **Supprimer un item** | `DELETE` | `/api/items/1` | `X-CSRF-Token: test` | `__Host-x-csrf-token=test`<br>`__Host-auth=<jwt-token>` |
+
+#### Exemples curl prêts à l'emploi :
+
+```bash
+# 1. Parcourir les items (GET avec Range)
+curl -i http://localhost:5173/api/items -H "Range: items=0-9"
+
+# 2. Requête de mutation (POST avec double-submit CSRF)
+curl -i -X POST http://localhost:5173/api/items \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-Token: test-token" \
+  -b "__Host-x-csrf-token=test-token; __Host-auth=VOTRE_TOKEN_JWT" \
+  -d '{"title": "Mon nouvel item"}'
+```
 
 ### `req.item` est indéfini (convertisseur de paramètre non enregistré)
 

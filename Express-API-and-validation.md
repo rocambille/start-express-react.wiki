@@ -150,6 +150,8 @@ StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The tabl
 
 > [!TIP]
 > **Executable API Contracts**: This table is continuously verified by automated contract tests defined in [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). Running `npm run test` executes these contract tests to guarantee that documentation and implementation remain 100% in sync.
+>
+> **Testing with Postman or curl**: See [[Troubleshooting]] for a complete cheatsheet on required headers (`Range`, `X-CSRF-Token`, cookies).
 
 ## Best practices
 

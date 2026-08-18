@@ -35,6 +35,81 @@ function ItemList() {
 }
 ```
 
+Pourquoi `use(getOrFetch())` plutôt que `useEffect` ou des loaders de route ?
+
+<table>
+<tr>
+<th>React traditionnel (`useEffect`)</th>
+<th>StartER React 19 (`use` + `getOrFetch`)</th>
+<th>React Router (`loader`)</th>
+</tr>
+
+<tr>
+<td>
+
+```tsx
+const [items, setItems] = useState<Item[]>([]);
+
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() => {
+  fetch("/api/items")
+    .then(res => res.json())
+    .then(setItems)
+    .catch(setError)
+    .finally(() => setLoading(false));
+}, []);
+
+if (loading) return <p>Chargement...</p>;
+if (error) return <p>Erreur</p>;
+return <ul>{items.map(...)}</ul>;
+```
+
+</td>
+
+<td>
+
+```tsx
+// 1 seule ligne déclarative
+const items = use(getOrFetch<Item[]>("/api/items"));
+
+// Chargement et erreurs gérés par Suspense & ErrorBoundary
+return <ul>{items.map(...)}</ul>;
+```
+
+</td>
+
+<td>
+
+```tsx
+// src/react/routes.tsx
+const routes: RouteObject[] = [
+  {
+    path: "/",
+    loader: () => fetch("/api/items"),
+    element: <ItemList />,
+  },
+];
+```
+
+```tsx
+// src/react/components/item/ItemList.tsx
+const items = useLoaderData<Item[]>();
+
+return <ul>{items.map(...)}</ul>;
+```
+
+</td>
+</tr>
+</table>
+
+L'approche `use(getOrFetch())` procure les avantages suivants :
+
+* Pas d'états `loading` / `error` dispersés dans chaque composant.
+* La récupération de données est colocalisée dans le composant au lieu d'être externalisée dans un loader de route, rendant les composants autonomes.
+* React 19 Suspense suspend nativement jusqu'à la résolution de la promesse, sans aucune dépendance à une bibliothèque d'état externe.
+
 > [!TIP]
 > Cet appel `getOrFetch` basique illustre la suspension de composant. Pour les ressources paginées nécessitant des en-têtes personnalisés et une analyse de réponse, voir [[Pagination|pagination-fr-FR]].
 
