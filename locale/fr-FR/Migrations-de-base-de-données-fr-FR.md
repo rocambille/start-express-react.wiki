@@ -104,7 +104,7 @@ Les commandes `database:reset` et `database:migrate` maintiennent toutes deux un
 CREATE TABLE _migrations (
   filename TEXT PRIMARY KEY,
   checksum TEXT NOT NULL,
-  applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  applied_at DATETIME DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ'))
 );
 ```
 
