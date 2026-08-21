@@ -294,7 +294,7 @@ Ouvrez `src/react/components/item/ItemForm.tsx` et effectuez les modifications s
 3. Ajoutez un `<label>` et un `<input>` pour le champ `description` dans le formulaire.
 
 > [!NOTE]
-> `Object.fromEntries(formData.entries())` dans l'action du formulaire extrait automatiquement tous les champs du formulaire par leur attribut `name`, donc aucune modification de l'extraction de `FormData` n'est nécessaire !
+> `Object.fromEntries(formData)` dans l'action du formulaire extrait automatiquement tous les champs du formulaire par leur attribut `name`, donc aucune modification de l'extraction de `FormData` n'est nécessaire.
 
 N'oubliez pas de mettre à jour `ItemCreate.tsx` pour fournir une valeur initiale par défaut pour `description` dans `newItem` (ex. : `description: ""`).
 

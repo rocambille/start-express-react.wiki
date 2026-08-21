@@ -294,7 +294,7 @@ Open `src/react/components/item/ItemForm.tsx` and make the following updates:
 3. Add a `<label>` and `<input>` for the `description` field in the form markup.
 
 > [!NOTE]
-> `Object.fromEntries(formData.entries())` in the form's `action` automatically captures all input fields by name, so no changes to `FormData` extraction are required!
+> `Object.fromEntries(formData)` in the form's `action` automatically captures all input fields by name, so no changes to `FormData` extraction are required.
 
 Don't forget to update `ItemCreate.tsx` to provide an initial default `description` value in `newItem` (e.g., `description: ""`).
 
