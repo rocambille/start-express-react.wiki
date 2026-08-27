@@ -176,7 +176,7 @@ StartER uses raw SQL (no ORM), which makes migration straightforward:
 
 * **Never commit** the `.env` file or the `database.sqlite` file (they are excluded by default in the `.gitignore`).
 * In production, always use a strong and unique `APP_SECRET` key.
-* Ensure that the `src/database/data` folder has write permissions for the user who launches the server.
+* Ensure that the `data/sqlite` folder has write permissions for the user who launches the server.
 
 ## See also
 

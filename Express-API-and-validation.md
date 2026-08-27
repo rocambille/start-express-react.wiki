@@ -161,6 +161,6 @@ StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The tabl
 
 ## See also
 
-* [[Creating your first resource]]
 * [[React components and hooks]]
 * [[Creating your first tests]]
+* [[Troubleshooting]]

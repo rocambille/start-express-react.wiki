@@ -32,6 +32,12 @@
 
 &emsp;[[The Repository pattern]]
 
+&emsp;[[How data flows]]
+
+&emsp;[[Using Zod]]
+
+&emsp;[[Types]]
+
 **How-To Guides**
 
 &emsp;[[Authentication]]
@@ -44,19 +50,19 @@
 
 &emsp;[[Contracts and verification]]
 
-&emsp;[[Using Zod]]
-
 &emsp;[[File upload]]
+
+&emsp;[[Pagination]]
+
+&emsp;[[Date management]]
+
+&emsp;[[Styling]]
 
 &emsp;[[Real-time 1: long polling]]
 
 &emsp;[[Real-time 2: SSE]]
 
 &emsp;[[Real-time 3: WebSockets]]
-
-&emsp;[[Pagination]]
-
-&emsp;[[Styling]]
 
 &emsp;[[Deployment]]
 
@@ -67,12 +73,6 @@
 &emsp;[[Express API and validation]]
 
 &emsp;[[React components and hooks]]
-
-&emsp;[[How data flows]]
-
-&emsp;[[Date management]]
-
-&emsp;[[Types]]
 
 &emsp;[[CLI scripts]]
 

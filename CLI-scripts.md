@@ -22,6 +22,7 @@ All the commands listed below can be run directly in your terminal with `npm run
 | `npm run biome:check` | Checks code style and quality with Biome |
 | `npm run biome:fix` | Automatically fixes formatting issues (Biome) |
 | `npm run types:check` | Checks TypeScript typing (`tsc --noEmit`) |
+| `npm run test` | Runs the full test suite with coverage (Vitest) |
 
 ---
 
@@ -39,7 +40,8 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 ```
 
 > [!TIP]
-> Remember to register the new cloned module's routes in `src/express/routes.ts`.
+> **Complete post-clone workflow**
+> Cloning files is only the first step. See [[Creating your first resource#the-complete-post-clone-checklist]] for the full step-by-step checklist to register routes, update the database schema, and verify your new module.
 
 > [!WARNING]
 > **The clone trade-off (WET code)**
@@ -113,6 +115,22 @@ npm run biome:check    # Checks formatting
 npm run biome:fix      # Fixes formatting
 npm run types:check    # Checks typing
 ```
+
+### Testing
+
+Run the full test suite with coverage:
+
+```bash
+npm run test
+```
+
+To run a single test file (fast, no coverage noise):
+
+```bash
+npx vitest run tests/express/health.test.ts
+```
+
+See [[Creating your first tests]] for a step-by-step testing guide.
 
 ## Best practices and use cases
 

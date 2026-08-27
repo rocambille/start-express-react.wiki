@@ -32,6 +32,12 @@
 
 &emsp;[[Le pattern Repository|le-pattern-repository-fr-FR]]
 
+&emsp;[[Comment les données circulent|comment-les-données-circulent-fr-FR]]
+
+&emsp;[[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]
+
+&emsp;[[Types|types-fr-FR]]
+
 **Guides**
 
 &emsp;[[Authentification|authentification-fr-FR]]
@@ -44,19 +50,19 @@
 
 &emsp;[[Contrats et vérification|contrats-et-vérification-fr-FR]]
 
-&emsp;[[Comment utiliser Zod|comment-utiliser-zod-fr-FR]]
-
 &emsp;[[Téléversement de fichiers|téléversement-de-fichiers-fr-FR]]
+
+&emsp;[[Pagination|pagination-fr-FR]]
+
+&emsp;[[Gestion des dates|gestion-des-dates-fr-FR]]
+
+&emsp;[[Mise en forme et CSS|mise-en-forme-et-css-fr-FR]]
 
 &emsp;[[Temps réel 1 : long polling|temps-réel-1-long-polling-fr-FR]]
 
 &emsp;[[Temps réel 2 : SSE|temps-réel-2-sse-fr-FR]]
 
 &emsp;[[Temps réel 3 : WebSockets|temps-réel-3-websockets-fr-FR]]
-
-&emsp;[[Pagination|pagination-fr-FR]]
-
-&emsp;[[Mise en forme et CSS|mise-en-forme-et-css-fr-FR]]
 
 &emsp;[[Déploiement|déploiement-fr-FR]]
 
@@ -67,12 +73,6 @@
 &emsp;[[API Express et validation|api-express-et-validation-fr-FR]]
 
 &emsp;[[Composants et hooks React|composants-et-hooks-react-fr-FR]]
-
-&emsp;[[Comment les données circulent|comment-les-données-circulent-fr-FR]]
-
-&emsp;[[Gestion des dates|gestion-des-dates-fr-FR]]
-
-&emsp;[[Types|types-fr-FR]]
 
 &emsp;[[Scripts CLI|scripts-cli-fr-FR]]
 
@@ -85,3 +85,4 @@
 &emsp;[[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]
 
 &emsp;[[Migrations de base de données|migrations-de-base-de-données-fr-FR]]
+

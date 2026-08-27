@@ -75,7 +75,7 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
 
     ```bash
     $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
-    > Cloning into `Spoon-Knife`...
+    > Cloning into `YOUR-REPOSITORY`...
     > remote: Counting objects: 10, done.
     > remote: Compressing objects: 100% (8/8), done.
     > remove: Total 10 (delta 1), reused 10 (delta 1)
@@ -187,8 +187,10 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 
 ## Voir aussi
 
-Maintenant que vous avez créé votre application StartER, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de consulter la documentation suivante :
+Maintenant que vous avez créé votre application StartER, vous vous demandez peut-être ce que vous devez apprendre ensuite. Nous vous recommandons vivement de consulter la documentation suivante :
 
 * [[Premiers exercices|premiers-exercices-fr-FR]] (pour les novices qui aiment faire)
 * [[Structure des répertoires|structure-des-répertoires-fr-FR]] (pour les novices qui aiment lire)
 * [[Un serveur unique|un-serveur-unique-fr-FR]] (pour les novices avec de l'expérience)
+* [[Dépannage|dépannage-fr-FR]]
+* [[Scripts CLI|scripts-cli-fr-FR]]

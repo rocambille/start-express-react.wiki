@@ -170,3 +170,9 @@ getGroupWithUsers(groupId: number) {
 
 ## Résumé
 En utilisant `BEGIN`, `COMMIT` et `ROLLBACK`, vous vous assurez que les opérations complexes sur plusieurs tables maintiennent une intégrité parfaite des données. Vous avez maintenant les outils pour construire des équipes, des rôles, des projets collaboratifs, ou n'importe quelle autre fonctionnalité many-to-many !
+
+## Voir aussi
+
+* [[Le pattern Repository|le-pattern-repository-fr-FR]]
+* [[Database|database-fr-FR]]
+* [[Gestion des erreurs|gestion-des-erreurs-fr-FR]]

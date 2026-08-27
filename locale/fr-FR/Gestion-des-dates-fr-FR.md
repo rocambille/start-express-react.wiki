@@ -90,6 +90,11 @@ setDisplayOptions({
 const usLabel2 = toDisplayString(event.start_time);
 ```
 
-## Bonnes pratiques
+## Bonnes pratiques et cas d'usage
 - Ne vous fiez pas au fuseau horaire local du navigateur pour les règles métier. Traitez les dates en UTC et appliquez le fuseau horaire du projet pour l'affichage.
 - Le helper `datetime` utilise les API natives `Intl`, ce qui évite d'ajouter des dépendances comme Moment.js ou Luxon.
+
+## Voir aussi
+
+* [[Database|database-fr-FR]]
+* [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]

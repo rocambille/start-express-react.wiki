@@ -19,7 +19,7 @@ Utilisez la CLI pour créer la structure du module.
 * **Pourquoi ?** `make:clone` fournit à l'IA un *modèle maître* fonctionnel de votre style architectural spécifique.
 * **Action** :
     ```bash
-    npm run make:clone -- src/express/modules/item src/express/modules/task item task
+    npm run make:clone -- src/express/modules/item src/express/modules/task Item Task
     ```
 
 ### Étape 3 : prompter l'agent

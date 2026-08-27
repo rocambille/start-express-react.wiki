@@ -518,3 +518,4 @@ Vous avez complété les exercices d'introduction à StartER ! Vous savez :
 
 * [[Structure des répertoires|structure-des-répertoires-fr-FR]]
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+* [[Dépannage|dépannage-fr-FR]]

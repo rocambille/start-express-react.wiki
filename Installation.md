@@ -75,7 +75,7 @@ Now you can [clone your repository](https://docs.github.com/en/repositories/crea
 
     ```bash
     $ git clone git@github.com:YOUR-USERNAME/YOUR-REPOSITORY
-    > Cloning into `Spoon-Knife`...
+    > Cloning into `YOUR-REPOSITORY`...
     > remote: Counting objects: 10, done.
     > remote: Compressing objects: 100% (8/8), done.
     > remove: Total 10 (delta 1), reused 10 (delta 1)
@@ -192,3 +192,5 @@ Now that you've created your StartER application, you might be wondering what yo
 * [[First exercises]] (for beginners who enjoy doing)
 * [[Directory structure]] (for beginners who enjoy reading)
 * [[One server]] (for experienced beginners)
+* [[Troubleshooting]]
+* [[CLI scripts]]

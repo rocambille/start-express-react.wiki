@@ -158,3 +158,4 @@ If `Item` is ever modified (e.g. `title` renamed or new fields added), TypeScrip
 
 * [[Express API and validation]]
 * [[React components and hooks]]
+* [[Types]]

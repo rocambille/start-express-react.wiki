@@ -14,10 +14,10 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 
 - **Co-création IA** : comprendre le [[Modèle mental de l'IA|modèle-mental-de-l-IA-fr-FR]] et le [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
 - **Bien démarrer** : installer le projet, faire vos premiers exercices, créer votre première ressource et vos premiers tests
-- **Explications** : comprendre la structure des dossiers, le cycle de vie d'une requête et le pattern Repository
-- **Guides** : authentification, autorisation, sécurité, téléversement de fichiers, contrats et vérification, mise en forme et CSS, déploiement
-- **Référence** : API, composants, types, scripts CLI et glossaire technique
-- **Aller plus loin** : aller plus loin sur certains choix d'architecture
+- **Explications** : comprendre la structure des dossiers, le cycle requête-réponse, le pattern Repository, la circulation des données, Zod et les types
+- **Guides** : authentification, autorisation, sécurité, gestion des erreurs, contrats, téléversement de fichiers, pagination, gestion des dates, mise en forme, temps réel, déploiement
+- **Référence** : base de données, API, composants, scripts CLI et glossaire technique
+- **Aller plus loin** : serveur unique (SSR), transactions et migrations de base de données
 
 ## Parcours d'apprentissage
 
@@ -34,7 +34,7 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 │  🟡 COMPRENDRE                                                         │
 │                                                                        │
 │  Structure des répertoires  Cycle requête-réponse  Pattern Repository  │
-│  Circulation des données    Types                  Zod                 │
+│  Circulation des données    Zod                    Types               │
 └────────────────────────────────────────────────────────────────────────┘
                     │                              │
                     ▼                              ▼
@@ -43,7 +43,7 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 │                                 │  │                                   │
 │  Authentification > Sécurité    │  │  Un serveur unique (SSR)          │
 │  Autorisation                   │  │  Many-to-many et transactions     │
-│  Contrats et vérification       │  │  Migrations de base de données    │
-│  Mise en forme > Déploiement    │  │  Gestion des dates                │
+│  Contrats > Gestion des dates   │  │  Migrations de base de données    │
+│  Mise en forme > Déploiement    │  │                                   │
 └─────────────────────────────────┘  └───────────────────────────────────┘
 ```

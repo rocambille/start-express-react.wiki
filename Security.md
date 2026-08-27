@@ -290,7 +290,7 @@ Key points:
 * The server does not store session state,
 * Revocation occurs via expiration or an explicit request to the server to delete the cookie (logout).
 
-### Best practices and use cases
+## Best practices and use cases
 
 ### No cross-site cookies
 
@@ -321,7 +321,7 @@ Helmet automatically configures essential security headers. Additionally, the pr
 * Frame embedding is disabled via `X-Frame-Options: DENY`.
 * Information sent via the `Referer` header is restricted using `Referrer-Policy: strict-origin-when-cross-origin`.
 
-## Error handling and security messages
+### Error handling and security messages
 
 Errors returned by the backend are intentionally concise:
 
@@ -333,9 +333,9 @@ Errors returned by the backend are intentionally concise:
 
 The frontend then displays clear messages to the user without revealing sensitive information.
 
-## Additional recommendations
+### Additional recommendations
 
-### Logging
+#### Logging
 
 Server-side logging is recommended for `401`/`403` errors, which include:
 
@@ -343,7 +343,7 @@ Server-side logging is recommended for `401`/`403` errors, which include:
 * Unauthenticated access attempts,
 * Forbidden access.
 
-### Mutation monitoring
+#### Mutation monitoring
 
 Mutative requests (PUT, POST, PATCH, DELETE) should be systematically logged with:
 
@@ -353,7 +353,7 @@ Mutative requests (PUT, POST, PATCH, DELETE) should be systematically logged wit
 
 * endpoint called.
 
-### JWT key rotation
+#### JWT key rotation
 
 A periodic mechanism (monthly/quarterly) is recommended to prevent:
 

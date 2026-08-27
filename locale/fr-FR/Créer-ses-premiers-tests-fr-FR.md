@@ -16,56 +16,67 @@ Lorsque vous construisez vos propres fonctionnalités, la meilleure façon d'app
 
 La façon la plus simple de tester votre API est avec une requête `GET`, car elle ne modifie pas de données et ne nécessite pas de jetons de sécurité.
 
-Créez un fichier juste à côté de votre repository, par exemple `src/express/modules/group/group.test.ts` :
+StartER fournit un endpoint intégré `/api/health` dans `src/express/routes.ts` qui ne nécessite aucune authentification, aucun jeton CSRF et aucune configuration de base de données. Écrivons un test pour celui-ci :
 
 ```typescript
 import express from "express";
 import request from "supertest";
 
-import routes from "../../routes";
+import routes from "../../src/express/routes";
 
 const app = express();
 app.use(routes);
 
-describe("API Group", () => {
-  it("devrait récupérer tous les groupes avec succès", async () => {
+describe("API Health", () => {
+  it("devrait renvoyer hello world", async () => {
     // 1. Arrange & Act : Envoyer une requête GET
-    const response = await request(app).get("/api/groups");
+    const response = await request(app).get("/api/health");
 
     // 2. Assert : Vérifier le code de statut et le corps
     expect(response.status).toBe(200);
-    expect(Array.isArray(response.body)).toBe(true);
+    expect(response.body).toEqual({ hello: "world" });
   });
 });
 ```
 
 > [!TIP]
 > **Où placer vos tests ?**
-> * **Colocalisation** : gardez `group.test.ts` à côté de `groupActions.ts` pour un contexte immédiat.
-> * **Dossier dédié** : déplacez tous vos tests dans un dossier `tests/` central (par exemple `tests/react/components`) pour garder vos dossiers sources propres.
+> * **Dossier dédié** : placez vos tests d'intégration dans un dossier `tests/` central (ex : `tests/express/health.test.ts` ou `tests/react/components/`) pour garder vos dossiers sources propres.
+> * **Colocalisation** : gardez vos tests unitaires directement à côté de vos fichiers sources (ex : `itemActions.test.ts` à côté de `itemActions.ts`) pour un contexte immédiat.
+>
 > Les deux sont de bonnes pratiques ! StartER vous laisse choisir ce qui convient le mieux à votre flux de travail.
+
+> [!TIP]
+> **Comment lancer vos tests ?**
+> Pour exécuter un seul fichier de test sans le bruit de la suite complète et du rapport de couverture :
+> ```bash
+> npx vitest run tests/express/health.test.ts
+> ```
+> Voir [[Lancer vos tests|créer-ses-premiers-tests-fr-FR#lancer-vos-tests]] en bas de cette page pour plus d'options.
 
 ## Niveau 2 : mutation et CSRF (POST)
 
-Lorsque vous essayez de tester une requête `POST`, `PUT` ou `DELETE`, vous rencontrerez probablement une erreur `403 Forbidden`. Pourquoi ? 
+Lorsque vous essayez de tester une requête `POST`, `PUT` ou `DELETE`, vous rencontrerez une erreur `401 Unauthorized` si vous ne fournissez pas de jetons CSRF. Pourquoi ? 
 
 StartER impose une protection CSRF par double-submit cookie sur toutes les routes de mutation pour prévenir les attaques malveillantes. Pour tester une requête `POST`, vous devez simuler manuellement cette protection en envoyant un cookie et une en-tête correspondants.
 
+Puisque `POST /api/health` renvoie le corps de la requête sans exiger d'authentification utilisateur, c'est l'endpoint idéal pour isoler et comprendre les tests CSRF :
+
 ```typescript
-it("devrait créer un groupe avec succès", async () => {
+it("devrait renvoyer la charge utile avec un CSRF valide", async () => {
   // 1. Arrange : Créer un faux jeton CSRF
   const fakeCsrfToken = "test-csrf-token";
 
   // 2. Act : Envoyer la requête POST avec le jeton dans le cookie ET dans l'en-tête
   const response = await request(app)
-    .post("/api/groups")
+    .post("/api/health")
     .set("Cookie", [`__Host-x-csrf-token=${fakeCsrfToken}`])
     .set("X-CSRF-Token", fakeCsrfToken)
-    .send({ name: "Mon Groupe de Test" });
+    .send({ ping: "pong" });
 
   // 3. Assert
-  expect(response.status).toBe(201);
-  expect(response.body).toHaveProperty("insertId");
+  expect(response.status).toBe(200);
+  expect(response.body).toEqual({ ping: "pong" });
 });
 ```
 
@@ -75,9 +86,9 @@ it("devrait créer un groupe avec succès", async () => {
 
 ## Niveau 2.5 : tester l'interface (React)
 
-Tester des composants React implique de rendre le composant et de simuler les interactions de l'utilisateur. Pour les composants qui dépendent du routage (comme les liens ou la navigation), vous devriez utiliser un **Route Stub**.
+Tester des composants React implique de les rendre et de simuler les interactions de l'utilisateur. Pour les composants qui dépendent du routage (comme les liens ou la navigation), vous avez besoin d'un **Route Stub**.
 
-Créez votre fichier de test à côté de votre composant, par exemple `src/react/components/group/GroupCreate.test.tsx` :
+Voici à quoi ressemblerait un test manuel du composant `<ItemCreate />`, sans aucune aide du framework :
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -85,9 +96,9 @@ import userEvent from "@testing-library/user-event";
 import { createRoutesStub } from "react-router"; 
 import { vi } from "vitest";
 
-import GroupCreate from "./GroupCreate";
+import ItemCreate from "../../../../src/react/components/item/ItemCreate";
 
-describe("Composant GroupCreate", () => {
+describe("Composant ItemCreate", () => {
   it("devrait soumettre le formulaire correctement", async () => {
     // 1. Arrange : Mocker manuellement l'API fetch du navigateur
     const fetchMock = vi.spyOn(global, "fetch").mockResolvedValue({
@@ -99,48 +110,63 @@ describe("Composant GroupCreate", () => {
 
     // 2. Act : Créer un "route stub" pour le composant
     const Stub = createRoutesStub([
-      { path: "/groups/new", Component: GroupCreate }
+      { path: "/items/new", Component: ItemCreate }
     ]);
 
-    render(<Stub initialEntries={["/groups/new"]} />);
+    render(<Stub initialEntries={["/items/new"]} />);
 
     // 3. Act : Simuler l'interaction utilisateur
-    await user.type(screen.getByLabelText(/name/i), "Mon Groupe de Test");
-    await user.click(screen.getByRole("button", { name: /submit/i }));
+    await user.type(screen.getByLabelText(/title/i), "My Test Item");
+    await user.click(screen.getByRole("button", { name: /add/i }));
 
     // 4. Assert : Vérifier l'appel fetch
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/groups"),
+      expect.stringContaining("/api/items"),
       expect.objectContaining({ method: "POST" })
     );
   });
 });
 ```
 
+Remarquez l'effort : vous devez mocker manuellement `fetch`, construire un route stub, simuler chaque interaction utilisateur, et vérifier l'appel mocké. Ça fonctionne pour un composant. Mais à mesure que votre application grandit, répéter cela pour chaque composant devient un fardeau considérable.
+
 ## Niveau 3 : le point de bascule (pourquoi les contrats existent)
 
-Maintenant, imaginez que votre route `POST /api/groups` nécessite également que l'utilisateur soit authentifié. 
+Dans les niveaux 1 et 2, tester `/api/health` était direct car il ne nécessite ni authentification ni état de base de données.
 
-Pour tester cela manuellement, vous devriez :
-1. Générer un faux jeton JWT en utilisant `jsonwebtoken`.
-2. Simuler (mock) la base de données pour s'assurer que l'utilisateur existe.
-3. Passer le cookie `__Host-auth=jwt`.
-4. Passer le cookie `__Host-x-csrf-token=abcd`.
-5. Passer l'en-tête `X-CSRF-Token: abcd`.
+Maintenant, imaginez tester une véritable mutation métier comme `POST /api/items`. Comme cette route est protégée à la fois par le mur d'authentification (`verifyAccessToken`) et des contraintes de base de données, la tester manuellement nécessite :
 
-La même chose s'applique à React : à mesure que vos composants font plus d'appels API, simuler `fetch` pour chaque test devient un fardeau considérable.
+1. Générer un faux jeton JWT signé avec `APP_SECRET`
+2. S'assurer que l'utilisateur existe dans SQLite (état de la base de données)
+3. Envoyer le cookie de session `__Host-auth=jwt`
+4. Envoyer le cookie CSRF `__Host-x-csrf-token=token`
+5. Envoyer l'en-tête de requête `X-CSRF-Token: token`
+
+La même chose s'applique à React : à mesure que vos composants se développent et effectuent plusieurs appels API, simuler `fetch` manuellement pour chaque test devient un fardeau considérable.
 
 **C'est exactement pour cela que le système de contrats existe.**
 
-Le système de contrats abstrait la répétition de la mise en place de l'authentification, du CSRF et des états de la base de données. Il vous permet de définir le comportement une seule fois de manière centralisée et de l'utiliser pour vérifier automatiquement votre backend et votre frontend.
+Le système de contrats abstrait cette lourdeur répétitive. Il vous permet de définir le comportement attendu de l'API de manière déclarative une seule fois dans `tests/contracts/`, et vérifie automatiquement votre backend Express et votre frontend React.
+
+Pour plus de détails, consultez la page [[Contrats et vérification|contrats-et-vérification-fr-FR]].
 
 ## Lancer vos tests
 
-Vitest est configuré pour trouver automatiquement tout fichier se terminant par `.test.ts` ou `.test.tsx`. Pour exécuter vos tests, lancez :
+Vitest est configuré pour trouver automatiquement tout fichier se terminant par `.test.ts` ou `.test.tsx`.
+
+Pour exécuter un **seul fichier de test** (rapide, sans bruit de couverture) :
+
+```bash
+npx vitest run tests/express/health.test.ts
+```
+
+Pour exécuter la **suite de tests complète** avec couverture :
 
 ```bash
 npm run test
 ```
+
+Voir [[Scripts CLI|scripts-cli-fr-FR]] pour toutes les commandes `npm run` disponibles.
 
 ## Voir aussi
 * [[Contrats et vérification|contrats-et-vérification-fr-FR]]

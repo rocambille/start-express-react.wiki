@@ -14,10 +14,10 @@ StartER is an open-source Express + React framework designed for the era of agen
 
 - **AI co-creation**: understand the [[AI mental model]] and the [[AI prototyping workflow]]
 - **Getting started**: install the project, run your first exercises, create your first resource, create your first tests
-- **Explanations**: understand the directory structure, the request lifecycle, and the Repository pattern
-- **How-to guides**: authentication, authorization, security, file uploads, contracts and verification, styling, deployment
-- **Reference**: API, components, types, CLI scripts, and a technical glossary
-- **Digging deeper**: go further on specific architectural choices
+- **Explanations**: understand the directory structure, the request lifecycle, the Repository pattern, data flow, validation with Zod, and types
+- **How-to guides**: authentication, authorization, security, error handling, contracts, file uploads, pagination, date management, styling, real-time, deployment
+- **Reference**: database, API, components, CLI scripts, and a technical glossary
+- **Digging deeper**: explore SSR internals, transactions, and database migrations
 
 ## Learning paths
 
@@ -34,7 +34,7 @@ StartER is an open-source Express + React framework designed for the era of agen
 │  🟡 UNDERSTANDING                                                      │
 │                                                                        │
 │  Directory structure    Request lifecycle    The Repository pattern    │
-│  How data flows         Types                Using Zod                 │
+│  How data flows         Using Zod            Types                     │
 └────────────────────────────────────────────────────────────────────────┘
                     │                              │
                     ▼                              ▼
@@ -43,7 +43,7 @@ StartER is an open-source Express + React framework designed for the era of agen
 │                                 │  │                                   │
 │  Authentication > Security      │  │  One server (SSR internals)       │
 │  Authorization                  │  │  Many-to-many and transactions    │
-│  Contracts and verification     │  │  Database migrations              │
-│  Styling > Deployment           │  │  Date management                  │
+│  Contracts > Date management    │  │  Database migrations              │
+│  Styling > Deployment           │  │                                   │
 └─────────────────────────────────┘  └───────────────────────────────────┘
 ```

@@ -102,7 +102,7 @@ For an authenticated mutation request (e.g., `POST /api/items`), the request pas
 
 #### Routing
 
-Routes are organized by modules in the `src/express/modules` folder to be used in `src/express/routes.ts`. This could be:
+Routes are organized by modules in the `src/express/modules` folder to be used in `src/express/routes.ts`. In a fresh installation of StartER, the `src/express/routes.ts` file contains:
 
 ```typescript
 /* ************************************************************************ */
@@ -168,6 +168,9 @@ const read: RequestHandler = (req, res) => {
   res.json(req.item);
 };
 ```
+
+> [!TIP]
+> The `itemRepository` is an instance of the `ItemRepository` class. This type of class follows [[The Repository pattern]], and is responsible for handling all database operations related to items.
 
 Responses to an API request can be:
 
@@ -237,10 +240,13 @@ This hydration uses the data preloaded during the SSR to avoid repeating the ini
 
 ## Best practices and use cases
 
-* Delegate SQL and database operations to repository classes so action functions stay short.
-* Queries executed against SQLite use the synchronous API, so `async`/`await` is not necessary for database calls. Use asynchronous functions only when interacting with external network services or sending emails.
+* **Read the request path to predict the response type**: URLs starting with `/api/` return JSON data. All other URLs return a server-rendered HTML page. This mental model helps when debugging unexpected responses.
+* **Leverage the middleware chain for error handling**: most error cases (400, 401, 403, 404) are already caught by middleware before your action runs. Write actions that focus on the *success path* and let middleware handle the rest. See [[error handling]] for the full strategy.
+* **Keep actions thin**: delegate data operations to [[The Repository pattern]], validation to [[Using Zod]], and access control to route-level middleware. An action should be a short orchestration function, not a monolith.
 
 ## See also
 
-* [[Creating your first resource]]
+* [[The Repository pattern]]
+* [[How data flows]]
 * [[One server]]
+

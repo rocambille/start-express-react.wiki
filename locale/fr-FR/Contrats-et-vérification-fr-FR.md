@@ -64,26 +64,38 @@ StartER utilise SQLite en mémoire (`:memory:`) pour la vérification des tests.
 
 ## Tests React
 
-Les tests React se trouvent dans `tests/react/` et se concentrent sur le comportement utilisateur.
+Les tests React se trouvent dans `tests/react/` et se concentrent sur le comportement utilisateur. Plutôt que de mocker manuellement `fetch` ou de construire des route stubs à la main, StartER fournit des utilitaires dans `tests/react/test-utils.ts` :
 
-* **React Testing Library** : pour interagir avec le DOM de manière sémantique (`getByRole`, `userEvent.click`).
-* **Mocks de données** : le système de cache est simulé à l'aide des données du contrat, permettant de tester l'interface de manière isolée du réseau.
+* **`renderWithStub`** : encapsule le stub de routage de React Router, l'état d'authentification de `MeContext` (`me: fooUser`), et initialise `userEvent`.
+* **`requestValue` / `responseValue`** : extrait directement les données de vos contrats dans `tests/contracts/`, garantissant que les champs du formulaire correspondent aux attentes du contrat.
+* **`expectContractCall`** : vérifie que le composant a déclenché l'appel d'API attendu sans inspection réseau manuelle.
 
-Exemple de test de composant :
+Voici le test basé sur les contrats pour `<ItemCreate />` (`tests/react/components/item/ItemCreate.test.tsx`) :
 
 ```tsx
-it("should display an item", async () => {
-  await renderWithStub({
-    path: "/items/:id",
-    Component: ItemShow,
-    initialEntries: [`/items/${allItems[0].id}`],
+it("should submit form and create an item", async () => {
+  // 1. Arrange : rendre le composant dans un stub configuré avec l'authentification
+  const { user } = await renderWithStub({
+    path: "/items/new",
+    Component: ItemCreate,
+    initialEntries: ["/items/new"],
     me: fooUser,
   });
 
-  await screen.findByRole("heading", { level: 1, name: allItems[0].title });
+  // 2. Act : remplir le formulaire avec les données du contrat et soumettre
+  await user.type(
+    screen.getByLabelText(/title/i),
+    String(requestValue("items", "create", "success", "title")),
+  );
+  await user.click(screen.getByRole("button"));
 
-  // Vérifie que le composant a "appelé" le contrat
-  expectContractCall("items", "read", "success");
+  // 3. Assert : vérifier que le contrat est validé et que l'utilisateur est redirigé
+  expectContractCall("items", "create", "success");
+
+  const navigate = ReactRouter.useNavigate();
+  expect(navigate).toHaveBeenCalledWith(
+    `/items/${responseValue("items", "create", "success", "insertId")}`,
+  );
 });
 ```
 

@@ -173,14 +173,12 @@ export default {
 };
 ```
 
-### Étape 3 : Ajouter les directives dans `src/react/index.css`
+### Étape 3 : Ajouter la directive Tailwind dans `src/react/index.css`
 
-Remplacez le contenu de `src/react/index.css` par :
+Ajoutez cette ligne au début de `src/react/index.css` :
 
 ```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 ```
 
 Vite compilera automatiquement Tailwind CSS lors du développement et lors du build de production.

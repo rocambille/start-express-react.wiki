@@ -64,25 +64,38 @@ StartER uses in-memory SQLite (`:memory:`) for test verification.
 
 ## React tests
 
-React tests are located in `tests/react/` and focus on user behavior.
+React tests are located in `tests/react/` and focus on user behavior. Instead of manually mocking `fetch` or creating route stubs by hand, StartER provides helpers in `tests/react/test-utils.ts`:
 
-* **React Testing Library**: interact with the DOM semantically (`getByRole`, `userEvent.click`).
-* **Data mocks**: the cache system is simulated using contract data, allowing the UI to be tested in isolation from the network.
+* **`renderWithStub`**: bundles React Router's route stubbing, `MeContext` authentication state (`me: fooUser`), and initializes `userEvent`.
+* **`requestValue` / `responseValue`**: retrieves values directly from your contracts in `tests/contracts/`, ensuring form inputs match contract expectations.
+* **`expectContractCall`**: verifies that the component triggered the expected API contract call without manual network inspection.
 
-Example component test:
+Here is the contract-driven test for `<ItemCreate />` (`tests/react/components/item/ItemCreate.test.tsx`):
+
 ```tsx
-it("should display an item", async () => {
-  await renderWithStub({
-    path: "/items/:id",
-    Component: ItemShow,
-    initialEntries: [`/items/${allItems[0].id}`],
+it("should submit form and create an item", async () => {
+  // 1. Arrange: render component inside a configured route stub with auth
+  const { user } = await renderWithStub({
+    path: "/items/new",
+    Component: ItemCreate,
+    initialEntries: ["/items/new"],
     me: fooUser,
   });
 
-  await screen.findByRole("heading", { level: 1, name: allItems[0].title });
+  // 2. Act: fill form using contract input data and submit
+  await user.type(
+    screen.getByLabelText(/title/i),
+    String(requestValue("items", "create", "success", "title")),
+  );
+  await user.click(screen.getByRole("button"));
 
-  // Verifies the component "called" the contract
-  expectContractCall("items", "read", "success");
+  // 3. Assert: verify the contract was satisfied and user was redirected
+  expectContractCall("items", "create", "success");
+
+  const navigate = ReactRouter.useNavigate();
+  expect(navigate).toHaveBeenCalledWith(
+    `/items/${responseValue("items", "create", "success", "insertId")}`,
+  );
 });
 ```
 

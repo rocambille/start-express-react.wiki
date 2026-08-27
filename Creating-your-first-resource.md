@@ -33,7 +33,7 @@ npm run database:reset
 
 ## Part 2: the backend with Express
 
-In StartER, the creation of the [[one server]] (in the `server.ts` file) relies on the definition of routes in the `src/express/routes.ts` file.
+In StartER, the main server (in the `server.ts` file) relies on the definition of routes in the `src/express/routes.ts` file.
 
 ```typescript
 const app = express();
@@ -319,9 +319,7 @@ src/react
 
 This is an example way of doing things: you are free to adapt it or organize your components entirely differently.
 
----
-
-💡 To create a new React module from the `item` module, use the clone script:
+To create a new React module from the `item` module, use the clone script:
 
 ```bash
 npm run make:clone -- src/react/components/item src/react/components/post Item Post
@@ -602,6 +600,38 @@ export default ItemForm;
 
 This pattern makes the code more reusable: a single component handles input and submission, regardless of the page where it is used.
 
+## The complete post-clone checklist
+
+When you clone an existing module to scaffold a new resource (e.g. cloning `item` to `post`), follow this complete checklist to ensure nothing is missed:
+
+```bash
+# 1. Scaffold backend module & frontend components
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
+npm run make:clone -- src/react/components/item src/react/components/post Item Post
+```
+
+1. **Database schema**:
+   - Add the `CREATE TABLE` definition to `src/database/schema.sql` (and optionally sample data to `src/database/seeder.sql`).
+   - Run `npm run database:reset` to apply the changes to your local database.
+2. **Zod schemas & TypeScript types**:
+   - Adjust the entity schema (e.g. `PostSchema` and its inferred `type Post = z.infer<typeof PostSchema>`) in `src/express/modules/post/postSchemas.ts`.
+   - Expose the global type in `src/types/index.d.ts` (`type Post = import("../express/modules/post/postSchemas").Post;`).
+3. **Express routes registration**:
+   - In `src/express/routes.ts`, import your new router (`import postRoutes from "./modules/post/postRoutes";`) and mount it with `router.use(postRoutes);`.
+4. **Backend logic & validation**:
+   - In `src/express/modules/post/postRoutes.ts`, verify the **authentication wall** (`router.use(BASE_PATH, authActions.verifyAccessToken)`): ensure public routes are placed *above* the wall and protected routes *below* it.
+   - In `postValidators.ts`, adjust the validation middleware to match your updated schemas.
+   - In `postRepository.ts`, adjust SQL queries and column names.
+5. **React routes registration**:
+   - In `src/react/routes.tsx`, import your new route array (`import { postRoutes } from "./components/post";`) and spread it into the main routes array (`...postRoutes,`).
+6. **React UI & forms**:
+   - In `PostForm.tsx`, adjust input fields, labels, accessibility attributes (`aria-describedby`, `htmlFor`), and client-side Zod validation schema.
+   - In `PostList.tsx`, `PostShow.tsx`, `PostCreate.tsx`, and `PostEdit.tsx`, adjust rendered fields and API endpoints as needed.
+7. **Verification**:
+   - Run `npm run types:check` to ensure there are no TypeScript errors.
+   - Run `npm run biome:check` (or `npm run biome:fix`) to ensure formatting standards.
+   - Run `npm run test` to verify contracts and application integrity.
+
 ## Best practices and use cases
 
 * **One file = one responsibility**: always separate route declarations from callbacks by isolating your actions.
@@ -613,10 +643,7 @@ This pattern makes the code more reusable: a single component handles input and 
 
 ## See also
 
-* [[AI prototyping workflow]]
-* [[Database]]
-* [[Types]]
-* [[Express API and validation]]
-* [[React components and hooks]]
-* [[Authentication]]
 * [[Creating your first tests]]
+* [[Authentication]]
+* [[Pagination]]
+* [[Many-to-many and transactions]]

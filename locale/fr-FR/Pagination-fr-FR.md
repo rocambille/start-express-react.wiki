@@ -307,6 +307,68 @@ Voici la liste des étapes pour ajouter la pagination à n'importe quelle ressou
    - Définissez `request: { headers: { Range: "products=0-9" } }`.
    - Attendez `response: { status: 206, headers: { "content-range": "products 0-9/total" } }`.
 
+## Endpoints non paginés : l'échappatoire simple
+
+Toutes les ressources de votre application ne nécessitent pas de pagination. Pour les petites collections finies (telles que des tags, catégories, rôles ou options de menus déroulants), vous pouvez tout à fait vous passer des en-têtes `Range` et utiliser des réponses JSON standards avec un statut `200 OK`.
+
+### 1. Backend : renvoyer un tableau direct
+
+```typescript
+// src/express/modules/tag/tagActions.ts
+
+const browse: RequestHandler = (_req, res) => {
+  const tags = tagRepository.findAll();
+
+  res.json(tags); // 200 OK avec le tableau Tag[]
+};
+```
+
+### 2. Frontend : un `getOrFetch` en une seule ligne
+
+Sans en-têtes `Range`, la récupération de données dans React se résume à une seule ligne déclarative :
+
+```tsx
+// src/react/components/tag/TagList.tsx
+
+function TagList() {
+  const tags = use(getOrFetch<Tag[]>("/api/tags"));
+
+  return (
+    <ul>
+      {tags.map((tag) => (
+        <li key={tag.id}>{tag.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+### Optionnel : Support de pagination hybride
+
+Si vous souhaitez qu'un endpoint renvoie l'ensemble de la collection par défaut tout en permettant le découpage par tranches lorsque le client le demande :
+
+```typescript
+const browse: RequestHandler = (req, res) => {
+  res.setHeader("Accept-Ranges", "items");
+
+  // Repli : si aucun en-tête Range n'est envoyé, renvoyer la liste complète (200 OK)
+  if (!req.headers.range) {
+    const items = itemRepository.findAll();
+    res.json(items);
+    return;
+  }
+
+  // Sinon, valider l'en-tête Range et renvoyer un statut 206 Partial Content
+  const match = req.headers.range.match(/^items=(\d+)-(\d+)$/);
+  if (!match) {
+    res.sendStatus(400);
+    return;
+  }
+
+  // [Logique de découpage par Range...]
+};
+```
+
 ## Concepts de pagination avancés
 
 - **En-têtes de réponse Link (RFC 8288)** : des API telles que GitHub utilisent les en-têtes `Link` pour fournir directement les URL `rel="next"` et `rel="prev"`. Lors de l'utilisation de plages d'items gérées par le client, les calculs de décalage s'effectuent directement côté client.

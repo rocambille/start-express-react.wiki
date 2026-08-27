@@ -56,22 +56,13 @@ Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer d
 
 #### Les fichiers `.env`
 
-StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle commun pour partager les variables nécessaires sans exposer d'informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env`.
+StartER utilise un fichier `.env` pour séparer les variables d'environnement du code. Lors d'une nouvelle installation de StartER, le répertoire racine de votre application contiendra un fichier `.env.sample` qui définit les variables d'environnement courantes. Ce fichier sert de modèle pour partager les clés de configuration nécessaires sans exposer d'informations sensibles. Après l'installation de StartER, copiez ce fichier `.env.sample` sous le nom `.env` :
 
 ```bash
 cp .env.sample .env
 ```
 
-Voici les variables recommandées que vous devez renseigner avec vos propres valeurs :
-
-| Variable            | Description                                                            |
-|---------------------|------------------------------------------------------------------------|
-| APP_BASE_URL        | URL de base de l'application (utilisée pour les liens magiques).       |
-| APP_SECRET          | Clé secrète utilisée pour générer la signature pour l'authentification |
-| APP_PORT            | (Optionnel) Port d'écoute du serveur de l'application (5173 par défaut)|
-| SMTP_URL            | (Optionnel) URL SMTP pour l'envoi d'emails (ex: `smtp://mailpit:1025`) |
-
-En développement, une version minimale de votre fichier `.env` pourrait donc ressembler à ceci :
+En développement, une version minimale de votre fichier `.env` ressemble à ceci :
 
 ```ini
 APP_BASE_URL=http://localhost:5173
@@ -79,39 +70,31 @@ APP_SECRET=18a7a18ac0db9b781836f82c080e1c82314b9b56b51f9a914c39cc41113280e8
 ```
 
 > [!NOTE]
-> Grâce à son architecture Zéro-Config avec [SQLite](https://www.sqlite.org/index.html), StartER ne requiert aucune variable de configuration pour la base de données.
+> Grâce à son architecture Zéro-Config avec [SQLite](https://www.sqlite.org/index.html), StartER ne requiert aucune variable de configuration complexe pour la base de données.
 
 > [!TIP]
 > Pour générer un `APP_SECRET` robuste, vous pouvez utiliser la commande suivante dans votre terminal :
 > ```bash
 > openssl rand -hex 32
 > ```
+> Ensuite, copiez le secret généré dans la variable `APP_SECRET` de votre fichier `.env`.
 
-Également dans votre fichier `.env`, vous pouvez ajouter :
-
-* des variables supplémentaires pour des outils tiers que vous avez installés,
-* vos propres variables.
-
-Pour démarrer votre application, StartER utilise [`tsx`](https://tsx.is) (qui utilise la commande `node` sous le capot) avec l'option `--env-file` pour charger votre fichier `.env`. Vos variables sont alors disponibles sur `process.env`.
-
-Vous pouvez éditer les options de la commande `tsx` dans les scripts du fichier `package.json` à la racine du projet.
+Pour démarrer votre application, StartER utilise [`tsx`](https://tsx.is) (qui encapsule Node.js) avec l'option `--env-file` pour charger votre fichier `.env` dans `process.env`.
 
 ```json
 {
   "scripts": {
     "dev": "tsx --env-file=.env server",
-    "start": "tsx --env-file=.env server",
-    ...
-  },
-  ...
+    "start": "tsx --env-file=.env server"
+  }
 }
 ```
 
-Par exemple, vous pouvez passer plusieurs arguments `--env-file` pour construire une configuration plus complexe avec des fichiers `.env` multiples (`.env.local`, `.env.prod`...). Référez-vous à la [documentation de `--env-file`](https://nodejs.org/api/cli.html#--env-fileconfig) pour plus de détails.
+**Validation centralisée avec Zod (`src/env/`)**
 
-StartER centralise la validation des variables d'environnement dans [`src/env`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
+StartER centralise la validation des variables d'environnement dans [`src/env/`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
 
-Il sépare la validation des variables **client** (`clientEnvSchema` analysant `import.meta.env`) et **serveur** (`serverEnvSchema` analysant `process.env`) grâce à Zod :
+Il sépare strictement la validation des variables **client** (`clientEnvSchema` analysant `import.meta.env` dans `src/env/client.ts`) et **serveur** (`serverEnvSchema` analysant `process.env` dans `src/env/server.ts`) grâce à Zod :
 
 ```typescript
 // src/env/client.ts
@@ -144,6 +127,19 @@ export const serverEnvSchema = clientEnvSchema
 
 export const serverEnv = serverEnvSchema.parse(process.env);
 ```
+
+**Référence des variables d'environnement**
+
+| Variable | Portée | Valeur par défaut | Requise en prod | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `APP_SECRET` | Serveur (`process.env`) | _Aucune_ | **Oui** | Clé cryptographique secrète utilisée pour signer les cookies JWT et les jetons de liens magiques. Générez-la avec `openssl rand -hex 32`. |
+| `APP_BASE_URL` | Serveur (`process.env`) | `http://localhost:5173` | **Oui** | URL publique de base de l'application. Utilisée pour générer les liens absolus dans les e-mails d'authentification. |
+| `APP_PORT` | Serveur (`process.env`) | `5173` | Optionnelle | Port sur lequel le serveur Express écoute les requêtes HTTP entrantes. |
+| `VITE_TIMEZONE` | Client & Serveur (`import.meta.env`) | `Europe/Paris` | Optionnelle | Nom de fuseau horaire IANA valide (ex : `America/New_York`, `UTC`) garantissant un formatage de date identique côté client et serveur. |
+| `SMTP_URL` | Serveur (`process.env`) | _Aucune_ | **Oui** | URL de connexion SMTP pour l'envoi d'e-mails (ex : `smtp://mailpit:1025`). En développement, si omise, les liens magiques sont affichés dans le terminal. |
+| `NODE_ENV` | Client & Serveur | `development` | Optionnelle | Mode d'exécution de l'environnement (`development`, `production`, `test`). Contrôle les validations strictes et les optimisations. |
+| `MP_UI_PORT` | Infrastructure (`compose.yaml`) | `8025` | _Dev uniquement_ | Port hôte pour accéder à l'interface web de Mailpit. |
+| `MP_SMTP_PORT` | Infrastructure (`compose.yaml`) | `1025` | _Dev uniquement_ | Port hôte exposé par le serveur SMTP local de Mailpit. |
 
 #### Les fichiers Docker
 

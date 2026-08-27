@@ -306,6 +306,68 @@ Follow this step-by-step checklist to add pagination to any resource in StartER 
    - Define `request: { headers: { Range: "products=0-9" } }`.
    - Expect `response: { status: 206, headers: { "content-range": "products 0-9/total" } }`.
 
+## Non-paginated endpoints: the escape hatch
+
+Not every resource in your application requires pagination. For small, bounded collections (such as tags, categories, roles, or dropdown options), you can completely skip `Range` headers and use standard `200 OK` JSON responses.
+
+### 1. Backend: return a direct array
+
+```typescript
+// src/express/modules/tag/tagActions.ts
+
+const browse: RequestHandler = (_req, res) => {
+  const tags = tagRepository.findAll();
+
+  res.json(tags); // 200 OK with Tag[] array
+};
+```
+
+### 2. Frontend: single-line `getOrFetch`
+
+Without `Range` headers, the React fetching code simplifies to a single declarative line:
+
+```tsx
+// src/react/components/tag/TagList.tsx
+
+function TagList() {
+  const tags = use(getOrFetch<Tag[]>("/api/tags"));
+
+  return (
+    <ul>
+      {tags.map((tag) => (
+        <li key={tag.id}>{tag.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+### Optional: Hybrid pagination support
+
+If you want an endpoint to support both full collection retrieval by default and partial slicing when requested by a client:
+
+```typescript
+const browse: RequestHandler = (req, res) => {
+  res.setHeader("Accept-Ranges", "items");
+
+  // Fallback: if no Range header is sent, return the full list (200 OK)
+  if (!req.headers.range) {
+    const items = itemRepository.findAll();
+    res.json(items);
+    return;
+  }
+
+  // Otherwise, validate the Range header and return 206 Partial Content
+  const match = req.headers.range.match(/^items=(\d+)-(\d+)$/);
+  if (!match) {
+    res.sendStatus(400);
+    return;
+  }
+
+  // [Range slicing logic...]
+};
+```
+
 ## Advanced pagination concepts
 
 - **Link response headers (RFC 8288)**: APIs such as GitHub use `Link` headers to provide direct URLs for `rel="next"` and `rel="prev"`. When using client-managed item ranges, offset calculations happen directly on the client side.

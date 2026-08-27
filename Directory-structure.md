@@ -57,22 +57,13 @@ You can use the `make:clone` script provided with StartER to duplicate part of t
 
 #### The `.env` files
 
-StartER uses a `.env` file to separate environment variables from code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines common environment variables. This file serves as a common template for sharing necessary variables without exposing sensitive information. After installing StartER, copy this `.env.sample` file as `.env`.
+StartER uses a `.env` file to separate environment variables from code. During a fresh installation of StartER, your application's root directory will contain a `.env.sample` file that defines common environment variables. This file serves as a template for sharing necessary configuration keys without exposing sensitive secrets. After installing StartER, copy this `.env.sample` file as `.env`:
 
 ```bash
 cp .env.sample .env
 ```
 
-Here are the recommended variables that you should fill in with your own values:
-
-| Variable            | Description                                                            |
-|---------------------|------------------------------------------------------------------------|
-| APP_BASE_URL        | Base URL of the application (used for magic links).                    |
-| APP_SECRET          | Secret key used to generate the signature for authentication           |
-| APP_PORT            | (Optional) Port for the application server (5173 by default)           |
-| SMTP_URL            | (Optional) SMTP URL for sending emails (e.g., `smtp://mailpit:1025`)   |
-
-A minimal version of your local `.env` file for development could look like this:
+A minimal version of your local `.env` file for development looks like this:
 
 ```ini
 APP_BASE_URL=http://localhost:5173
@@ -80,39 +71,31 @@ APP_SECRET=18a7a18ac0db9b781836f82c080e1c82314b9b56b51f9a914c39cc41113280e8
 ```
 
 > [!NOTE]
-> Thanks to its Zero-Config architecture with [SQLite](https://www.sqlite.org/index.html), StartER does not require any complex configuration variables for the database.
+> Thanks to its Zero-Config architecture with [SQLite](https://www.sqlite.org/index.html), StartER does not require any complex database connection variables.
 
 > [!TIP]
-> To generate a robust `APP_SECRET`, you can use the following command in your terminal:
+> To generate a robust `APP_SECRET`, run this command in your terminal:
 > ```bash
 > openssl rand -hex 32
 > ```
+> Then copy-paste the generated secret into the `APP_SECRET` variable in your `.env` file.
 
-Also in your `.env` file, you can add:
-
-* more variables for third-party tools you have installed,
-* your own variables.
-
-To start your application, StartER uses [`tsx`](https://tsx.is) (which uses the `node` command under the hood) with the `--env-file` option to load your `.env` file. Your variables are then available in `process.env`.
-
-You can edit the `tsx` command options in the scripts in the `package.json` file at the root of the project.
+To start your application, StartER uses [`tsx`](https://tsx.is) (which wraps Node.js) with the `--env-file` option to load your `.env` file into `process.env`.
 
 ```json
 {
   "scripts": {
     "dev": "tsx --env-file=.env server",
-    "start": "tsx --env-file=.env server",
-    ...
-  },
-  ...
+    "start": "tsx --env-file=.env server"
+  }
 }
 ```
 
-For example, you can pass multiple `--env-file` arguments to build a more complex configuration with multiple `.env` files (`.env.local`, `.env.prod`, etc.). Refer to the [`--env-file` documentation](https://nodejs.org/api/cli.html#--env-fileconfig) for more details.
+**Centralized validation with Zod (`src/env/`)**
 
-StartER centralizes environment variable validation into [`src/env`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
+StartER centralizes environment variable validation in [`src/env/`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
 
-It separates **client** (`clientEnvSchema` parsing `import.meta.env`) and **server** (`serverEnvSchema` parsing `process.env`) environment variables using Zod:
+It strictly separates **client** variables (`clientEnvSchema` parsing `import.meta.env` in `src/env/client.ts`) from **server** variables (`serverEnvSchema` parsing `process.env` in `src/env/server.ts`) using Zod:
 
 ```typescript
 // src/env/client.ts
@@ -145,6 +128,19 @@ export const serverEnvSchema = clientEnvSchema
 
 export const serverEnv = serverEnvSchema.parse(process.env);
 ```
+
+**Environment variables reference**
+
+| Variable | Scope | Default | Required in Prod | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `APP_SECRET` | Server (`process.env`) | _None_ | **Yes** | Cryptographic key used to sign JWT session cookies and magic link tokens. Generate with `openssl rand -hex 32`. |
+| `APP_BASE_URL` | Server (`process.env`) | `http://localhost:5173` | **Yes** | Public base URL of the application. Used to generate absolute links in authentication emails. |
+| `APP_PORT` | Server (`process.env`) | `5173` | Optional | Port on which the Express server listens for incoming HTTP connections. |
+| `VITE_TIMEZONE` | Client & Server (`import.meta.env`) | `Europe/Paris` | Optional | Valid IANA timezone name (e.g. `America/New_York`, `UTC`) ensuring consistent date formatting across UI and server. |
+| `SMTP_URL` | Server (`process.env`) | _None_ | **Yes** | SMTP connection URL for outgoing emails (e.g. `smtp://mailpit:1025`). In development, if omitted, magic links are printed to the terminal. |
+| `NODE_ENV` | Client & Server | `development` | Optional | Execution environment mode (`development`, `production`, `test`). Governs strict schema assertions and production optimizations. |
+| `MP_UI_PORT` | Infrastructure (`compose.yaml`) | `8025` | _Dev only_ | Host port to access the local Mailpit web dashboard. |
+| `MP_SMTP_PORT` | Infrastructure (`compose.yaml`) | `1025` | _Dev only_ | Host port exposed by the local Mailpit SMTP server. |
 
 #### Docker files
 
@@ -242,7 +238,7 @@ See also the [[Styling]] page for more details on how to style your application.
 
 #### The `server.ts` file
 
-The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[one server|one-server-en-us]].
+The `server.ts` file is the entry point to the framework. Its code bridges the gap between an Express server and a Vite server to create [[one server]].
 
 ### The `src` directory
 

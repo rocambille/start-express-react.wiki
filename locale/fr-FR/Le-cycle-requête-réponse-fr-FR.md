@@ -103,7 +103,7 @@ Pour une requête mutative authentifiée (par exemple `POST /api/items`), la req
 
 #### Routage
 
-Les routes sont organisées par modules dans le dossier `src/express/modules` pour être utilisées dans `src/express/routes.ts`. Cela pourrait ressembler à :
+Les routes sont organisées par modules dans le dossier `src/express/modules` pour être utilisées dans `src/express/routes.ts`. Dans une application StartER qui vient d'être installée, le fichier `src/express/routes.ts` contient :
 
 ```typescript
 /* ************************************************************************ */
@@ -170,13 +170,16 @@ const read: RequestHandler = (req, res) => {
 };
 ```
 
+> [!TIP]
+> L'objet `itemRepository` est une instance de la classe `ItemRepository`. Ce type de classe suit [[le pattern Repository|le-pattern-repository-fr-FR]], et est responsable de la gestion de toutes les opérations de base de données relatives aux items.
+
 Les réponses à une requête d'API peuvent être :
 
 * Des objets JSON (pour les requêtes GET et POST)
 * Des codes de statut HTTP (pour les requêtes PUT et DELETE)
 * Des codes d'erreur (400, 401, 403, 404...)
 
-### Traitement des requêtes de pages
+### Traitement des requêtes de pages HTML
 
 Pour toutes les autres requêtes (celles qui ne visent pas `/api`), StartER utilise React en mode Server-Side Rendering (SSR) pour générer le HTML initial des pages.
 
@@ -238,10 +241,12 @@ Cette hydratation utilise les données pré-chargées pendant le SSR pour évite
 
 ## Bonnes pratiques et cas d'usage
 
-* Déléguez les opérations SQL aux classes repository afin de garder des fonctions d'action concises.
-* Les requêtes SQLite s'exécutent via l'API synchrone, ce qui rend `async`/`await` inutile pour les appels en base de données. Réservez l'asynchronisme aux opérations réseau externes ou à l'envoi d'emails.
+* **Analysez le chemin de la requête pour anticiper le type de réponse** : les URLs commençant par `/api/` renvoient des données au format JSON. Toutes les autres URLs renvoient une page HTML générée côté serveur (SSR). Ce modèle mental aide grandement lors du débogage de réponses inattendues.
+* **Tirez parti de la chaîne de middlewares pour la gestion des erreurs** : la plupart des cas d'erreur (400, 401, 403, 404) sont interceptés par les middlewares avant même l'exécution de votre action. Concevez des actions concentrées sur le *chemin nominal* (succès) et laissez les middlewares gérer le reste. Consultez [[la gestion des erreurs|gestion-des-erreurs-fr-FR]] pour la stratégie complète.
+* **Gardez des actions légères** : déléguez les opérations sur les données au [[pattern Repository|le-pattern-repository-fr-FR]], la validation aux [[schémas Zod|comment-utiliser-zod-fr-FR]] et le contrôle d'accès aux middlewares de routage. Une action doit être une courte fonction d'orchestration, pas un bloc monolithique.
 
 ## Voir aussi
 
-* [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
+* [[Le pattern Repository|le-pattern-repository-fr-FR]]
+* [[Comment les données circulent|comment-les-données-circulent-fr-FR]]
 * [[Un serveur unique|un-serveur-unique-fr-FR]]

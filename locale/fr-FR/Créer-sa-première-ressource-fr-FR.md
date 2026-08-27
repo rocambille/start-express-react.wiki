@@ -33,7 +33,7 @@ npm run database:reset
 
 ## Partie 2 : le backend avec Express
 
-Dans StartER, la création du [[serveur unique|un-serveur-unique-fr-FR]] (dans le fichier `server.ts`) repose sur la définition des routes dans le fichier `src/express/routes.ts`.
+Dans StartER, le serveur principal (dans le fichier `server.ts`) repose sur la définition des routes dans le fichier `src/express/routes.ts`.
 
 ```typescript
 const app = express();
@@ -318,9 +318,7 @@ src/react
 
 C'est une manière de faire proposée en exemple : vous êtes libres de l'adapter ou d'organiser vos composants d'une manière complètement différente.
 
----
-
-💡 Pour créer un nouveau module React à partir du module `item`, utilisez le script de clonage :
+Pour créer un nouveau module React à partir du module `item`, utilisez le script de clonage :
 
 ```bash
 npm run make:clone -- src/react/components/item src/react/components/post Item Post
@@ -601,6 +599,38 @@ export default ItemForm;
 
 Ce pattern rend le code plus réutilisable : un seul composant gère la saisie et la soumission, quelle que soit la page où il est utilisé.
 
+## La checklist complète post-clone
+
+Lorsque vous clonez un module existant pour créer une nouvelle ressource (par exemple en clonant `item` vers `post`), suivez cette checklist complète pour ne rien oublier :
+
+```bash
+# 1. Cloner le module backend et les composants frontend
+npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
+npm run make:clone -- src/react/components/item src/react/components/post Item Post
+```
+
+1. **Schéma de base de données** :
+   - Ajoutez la définition `CREATE TABLE` dans `src/database/schema.sql` (et éventuellement des données de test dans `src/database/seeder.sql`).
+   - Exécutez `npm run database:reset` pour appliquer les modifications à votre base de données locale.
+2. **Schémas Zod et types TypeScript** :
+   - Adaptez le schéma d'entité (ex : `PostSchema` et son type inféré `type Post = z.infer<typeof PostSchema>`) dans `src/express/modules/post/postSchemas.ts`.
+   - Exposez le type global dans `src/types/index.d.ts` (`type Post = import("../express/modules/post/postSchemas").Post;`).
+3. **Enregistrement des routes Express** :
+   - Dans `src/express/routes.ts`, importez votre nouveau routeur (`import postRoutes from "./modules/post/postRoutes";`) et activez-le avec `router.use(postRoutes);`.
+4. **Logique backend et validation** :
+   - Dans `src/express/modules/post/postRoutes.ts`, vérifiez le **mur d'authentification** (`router.use(BASE_PATH, authActions.verifyAccessToken)`) : assurez-vous que les routes publiques sont placées *au-dessus* du mur et les routes protégées *en dessous*.
+   - Dans `postValidators.ts`, adaptez les middlewares de validation à vos schémas mis à jour.
+   - Dans `postRepository.ts`, adaptez les requêtes SQL et les noms de colonnes.
+5. **Enregistrement des routes React** :
+   - Dans `src/react/routes.tsx`, importez le tableau de routes (`import { postRoutes } from "./components/post";`) et insérez-le dans le tableau principal (`...postRoutes,`).
+6. **Interface et formulaires React** :
+   - Dans `PostForm.tsx`, adaptez les champs de saisie, les labels, les attributs d'accessibilité (`aria-describedby`, `htmlFor`) et le schéma de validation Zod côté client.
+   - Dans `PostList.tsx`, `PostShow.tsx`, `PostCreate.tsx` et `PostEdit.tsx`, adaptez l'affichage des champs et les URLs d'API selon vos besoins.
+7. **Vérification** :
+   - Lancez `npm run types:check` pour vérifier l'absence d'erreurs TypeScript.
+   - Lancez `npm run biome:check` (ou `npm run biome:fix`) pour garantir la conformité du formatage.
+   - Lancez `npm run test` pour valider les contrats et l'intégrité de l'application.
+
 ## Bonnes pratiques et cas d'usage
 
 * **Un fichier = une responsabilité** : séparez toujours les déclarations de routes des callbacks en isolant vos actions.
@@ -612,10 +642,7 @@ Ce pattern rend le code plus réutilisable : un seul composant gère la saisie e
 
 ## Voir aussi
 
-* [[Workflow de prototypage IA|workflow-de-prototypage-ia-fr-FR]]
-* [[Database|database-fr-FR]]
-* [[Types|types-fr-FR]]
-* [[API Express et validation|api-express-et-validation-fr-FR]]
-* [[Composants et hooks React|composants-et-hooks-react-fr-FR]]
-* [[Authentification|authentification-fr-FR]]
 * [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]
+* [[Authentification|authentification-fr-FR]]
+* [[Pagination|pagination-fr-FR]]
+* [[Many-to-many et transactions|many-to-many-et-transactions-fr-FR]]

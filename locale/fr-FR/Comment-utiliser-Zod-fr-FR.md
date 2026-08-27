@@ -158,3 +158,4 @@ Si le type `Item` est modifié (par exemple si `title` est renommé ou de nouvea
 
 * [[API Express et validation|api-express-et-validation-fr-FR]]
 * [[Composants et hooks React|composants-et-hooks-react-fr-FR]]
+* [[Types|types-fr-FR]]

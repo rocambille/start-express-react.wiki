@@ -22,6 +22,7 @@ Toutes les commandes listées ci-dessous peuvent être exécutées directement d
 | `npm run biome:check` | Vérifie le style et la qualité du code avec Biome |
 | `npm run biome:fix` | Corrige automatiquement les problèmes de formatage (Biome) |
 | `npm run types:check` | Vérifie le typage TypeScript (`tsc --noEmit`) |
+| `npm run test` | Lance la suite de tests complète avec couverture (Vitest) |
 
 ---
 
@@ -39,7 +40,8 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 ```
 
 > [!TIP]
-> Pensez à enregistrer les nouvelles routes du module cloné dans `src/express/routes.ts`.
+> **Workflow post-clone complet**
+> Le clonage des fichiers n'est que la première étape. Consultez [[la checklist complète post-clone|créer-sa-première-ressource-fr-FR#la-checklist-post-clone-complète]] pour la checklist pas à pas permettant d'enregistrer les routes, mettre à jour la base de données et vérifier votre nouveau module.
 
 > [!WARNING]
 > **Le compromis du clone (code WET)**
@@ -113,6 +115,22 @@ npm run biome:check    # Vérifie le format
 npm run biome:fix      # Corrige le format
 npm run types:check    # Vérifie le typage
 ```
+
+### Tests
+
+Lancer la suite de tests complète avec couverture :
+
+```bash
+npm run test
+```
+
+Pour exécuter un seul fichier de test (rapide, sans bruit de couverture) :
+
+```bash
+npx vitest run tests/express/health.test.ts
+```
+
+Voir [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]] pour un guide de tests pas à pas.
 
 ## Bonnes pratiques et cas d'usage
 

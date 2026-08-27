@@ -96,8 +96,8 @@ if (transporter) {
   await transporter.sendMail({
     from: "starter@mail.com",
     to: email,
-    subject: "Lien de connexion",
-    html: `<a href="${magicLink}">Cliquez ici pour vous connecter</a>`,
+    subject: "Login link",
+    html: `<a href="${magicLink}">Click here to login</a>`,
   });
 } else {
   // Development fallback: display the link in the console

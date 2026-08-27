@@ -123,7 +123,7 @@ wss.on("connection", (ws, request) => {
   const cookieHeader = request.headers.cookie ?? "";
   const token = cookieHeader
     .split(";")
-    .find((c) => c.trim().startsWith("access_token="))
+    .find((c) => c.trim().startsWith("__Host-auth="))
     ?.split("=")[1];
 
   try {

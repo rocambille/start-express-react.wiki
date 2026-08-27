@@ -161,6 +161,6 @@ StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau 
 
 ## Voir aussi
 
-* [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
 * [[Composants et hooks React|composants-et-hooks-react-fr-FR]]
 * [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]
+* [[Dépannage|dépannage-fr-FR]]

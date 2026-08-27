@@ -146,14 +146,54 @@ Pour que ce système fonctionne, l'application doit être enveloppée dans un `<
 
 Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, tous les composants utilisant des données mises en cache (et invalidées) vont se mettre à jour automatiquement pour afficher la donnée la plus récente.
 
+### Session utilisateur : `useMe()` et `<MeProvider>`
+
+L'état d'authentification de l'utilisateur est centralisé dans `src/react/components/auth/MeContext.tsx`.
+
+Le composant `<MeProvider>` (configuré au niveau de la route racine dans `src/react/routes.tsx`) enveloppe l'application et expose la session utilisateur actuelle ainsi que les actions d'authentification via le hook `useMe()` :
+
+```tsx
+import { useMe } from "../components/auth/MeContext";
+
+function UserNav() {
+  const { user, isAuthenticated, logout } = useMe();
+
+  if (!isAuthenticated) {
+    return <a href="/login">Se connecter</a>;
+  }
+
+  return (
+    <div>
+      <p>hello, {user.name}!</p>
+      <button type="button" onClick={logout}>Se déconnecter</button>
+    </div>
+  );
+}
+```
+
+Le hook `useMe()` expose l'état et les méthodes suivantes :
+
+| Propriété / Méthode | Type | Description |
+| :--- | :--- | :--- |
+| `user` | `User \| null` | L'entité utilisateur connectée (ou `null` si anonyme). |
+| `isAuthenticated` | `boolean` | `true` si une session utilisateur est active (`user != null`). |
+| `sendMagicLink` | `(email: string) => Promise<void>` | Envoie un lien magique de connexion à l'adresse email spécifiée. |
+| `verifyMagicLink` | `(token: string) => Promise<void>` | Valide un jeton de lien magique et établit la session. |
+| `logout` | `() => Promise<void>` | Supprime le cookie de session sur le serveur et réinitialise l'état client. |
+| `updateMe` | `(data) => Promise<void>` | Met à jour les informations du profil utilisateur (pseudonyme, email). |
+| `updateMeAvatar` | `(file \| null) => Promise<void>` | Téléverse un nouvel avatar ou supprime l'avatar actuel. |
+| `deleteMe` | `() => Promise<void>` | Supprime le compte de l'utilisateur connecté et le déconnecte. |
+
 ## Bonnes pratiques
 
 * Gardez les composants UI simples en utilisant `use(getOrFetch(...))` pour la lecture et `useMutate()` pour l'écriture.
 * Fournissez systématiquement le tableau des chemins d'accès impactés à `useMutate()` afin d'invalider le cache après chaque mutation.
+* Accédez à l'état de session de manière déclarative avec `useMe()` plutôt que de faire transiter les informations utilisateur manuellement via les props de vos composants.
 
 ## Voir aussi
 
 * [[Créer sa première ressource|créer-sa-première-ressource-fr-FR]]
 * [[Comment les données circulent|comment-les-données-circulent-fr-FR]]
+* [[Authentification|authentification-fr-FR]]
 * [[API Express et validation|api-express-et-validation-fr-FR]]
 * [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]]

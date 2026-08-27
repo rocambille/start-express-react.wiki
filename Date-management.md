@@ -90,6 +90,11 @@ setDisplayOptions({
 const usLabel2 = toDisplayString(event.start_time);
 ```
 
-## Best practices
+## Best practices and use cases
 - Avoid relying on the browser's local timezone for business rules. Store dates in UTC and format them using the project's configured timezone.
 - The `datetime` helper relies on native `Intl` APIs, avoiding external dependencies like Moment.js or Luxon.
+
+## See also
+
+* [[Database]]
+* [[Creating your first resource]]

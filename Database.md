@@ -182,6 +182,7 @@ foreign key(user_id) references user(id) on delete cascade
 ## See also
 
 * [[The Repository pattern]]
-* [[Creating your first resource]]
 * [[Many-to-many and transactions]]
 * [[Database migrations]]
+* [[Date management]]
+* [[CLI scripts]]

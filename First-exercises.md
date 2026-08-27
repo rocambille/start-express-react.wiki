@@ -518,3 +518,4 @@ You have completed the introductory exercises for StartER! You know how to:
 
 * [[Directory structure]]
 * [[Creating your first resource]]
+* [[Troubleshooting]]
