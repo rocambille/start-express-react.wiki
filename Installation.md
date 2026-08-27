@@ -152,13 +152,13 @@ npm run dev
 
 Once the server is started, your application will be accessible in your web browser at http://localhost:5173.
 
+<img width="927" height="279" alt="login page" src="https://github.com/user-attachments/assets/015e26a7-355a-4bb3-bdfd-e84e632877ea" />
+
 > [!IMPORTANT]
 >
 > By default, the application requires **authentication from the first launch**. StartER uses **Magic Link** authentication instead of passwords. Here's how to log in during development:
 >
 > 1. Click "Account" in the navigation bar, then enter any email address (e.g., `jdoe@mail.com` from the seeder data).
->
-> <img width="927" height="279" alt="Screenshot 2026-07-24 at 15-13-22 Start Express React" src="https://github.com/user-attachments/assets/e8cd715d-4466-411d-92e5-674b413c92d8" />
 >
 > 2. Since no email server is configured yet, the login link will be **printed in your terminal** (the one running `npm run dev`). Look for a line like:
 >    ```
@@ -168,6 +168,8 @@ Once the server is started, your application will be accessible in your web brow
 > 3. Copy and paste this URL into your browser to complete the login.
 >
 > You do not need Docker or any email setup for this to work.
+
+<img width="927" height="291" alt="home page" src="https://github.com/user-attachments/assets/cf38772b-cb06-4fbb-92d1-b9a47efe93cd" />
 
 > [!TIP]
 > To test sending emails locally, you can use [Mailpit](https://mailpit.axllent.org/) with Docker (you must have [Docker Engine](https://docs.docker.com/engine/install/) installed on your machine). Configure the `SMTP_URL` variable in the `.env` file:
