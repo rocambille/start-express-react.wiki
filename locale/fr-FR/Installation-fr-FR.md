@@ -152,12 +152,12 @@ npm run dev
 
 Une fois le serveur démarré, votre application sera accessible dans votre navigateur Web à l'adresse http://localhost:5173.
 
+<img width="927" height="279" alt="login page" src="https://github.com/user-attachments/assets/015e26a7-355a-4bb3-bdfd-e84e632877ea" />
+
 > [!IMPORTANT]
 > Par défaut, l'application demande une **authentification au premier démarrage**. StartER utilise une authentification par **Lien Magique** (Magic Link) au lieu de mots de passe. Voici comment se connecter en développement :
 >
-> 1. Entrez une adresse email dans le formulaire de connexion (par exemple, `jdoe@mail.com`) :
->
-> <img width="927" height="279" alt="Screenshot 2026-07-24 at 15-13-22 Start Express React" src="https://github.com/user-attachments/assets/e8cd715d-4466-411d-92e5-674b413c92d8" />
+> 1. Entrez une adresse email dans le formulaire de connexion (par exemple, `jdoe@mail.com`).
 >
 > 2. Comme aucun serveur email n'est encore configuré, le lien de connexion sera **affiché dans votre terminal** (celui qui exécute `npm run dev`). Cherchez une ligne comme :
 >    ```
@@ -167,6 +167,8 @@ Une fois le serveur démarré, votre application sera accessible dans votre navi
 > 3. Copiez et collez l'URL dans votre navigateur pour finaliser la connexion.
 >
 > Vous n'avez pas besoin de Docker ou d'une configuration email pour que cela fonctionne.
+
+<img width="927" height="291" alt="home page" src="https://github.com/user-attachments/assets/cf38772b-cb06-4fbb-92d1-b9a47efe93cd" />
 
 > [!TIP]
 > Pour tester localement l'envoi d'emails, vous pouvez utiliser [Mailpit](https://mailpit.axllent.org/) avec Docker (vous devez avoir [Docker Engine](https://docs.docker.com/engine/install/) installé sur votre machine). Configurez la variable `SMTP_URL` dans le fichier `.env` :

@@ -54,6 +54,74 @@ Declarative contracts provide a clear structure for automated agents:
 * Contract test failures provide immediate feedback when generated action logic returns an unexpected status code.
 * The test runner (`tests/express/contracts.test.ts`) executes every contract uniformly, preventing test drift.
 
+## Contract execution and failure diagnostics
+
+Contract execution is automated by a single test runner: `tests/express/contracts.test.ts`.
+
+Instead of manually writing tests for each route, the runner imports all contracts from `tests/contracts/`, resets the in-memory database before each case, and calls `check(test, caseName)`:
+
+```bash
+# Run only the API contract suite
+npx vitest run tests/express/contracts.test.ts
+```
+
+When an implementation diverges from the contract, Vitest produces instant, actionable diagnostic feedback:
+
+### Scenario 1: Status code mismatch (e.g. Route error or Auth Wall)
+
+If an action returns `404 Not Found` or `401 Unauthorized` instead of the expected `200 OK`:
+
+```text
+FAIL  tests/express/contracts.test.ts > API Contracts > items > read > success
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected:
+200
++ Received:
+404
+
+ ❯ tests/express/test-utils.ts:247:27
+    245|   const response = await apiCall.set("Cookie", cookies);
+    246| 
+    247|   expect(response.status).toBe(caseDetails.response.status);
+       |                           ^
+```
+
+**Diagnostic**: The route was not registered in `src/express/routes.ts`, or an unexpected middleware (e.g. authentication wall) intercepted the request before reaching the action.
+
+### Scenario 2: Schema & payload drift
+
+If the database query or repository returns unexpected column names (e.g., `name` instead of `title`):
+
+```text
+FAIL  tests/express/contracts.test.ts > API Contracts > items > read > success
+AssertionError: expected { id: 1, name: 'My Item', …(1) } to deeply equal { id: 1, title: 'My Item', …(1) }
+
+- Expected
++ Received
+
+  Object {
+    "id": 1,
+-   "title": "My Item",
++   "name": "My Item",
+    "user_id": 1,
+  }
+
+ ❯ tests/express/test-utils.ts:248:25
+    246| 
+    247|   expect(response.status).toBe(caseDetails.response.status);
+    248|   expect(response.body).toEqual(caseDetails.response.body);
+       |                         ^
+```
+
+**Diagnostic**: The action returned data, but the response schema does not match the contract definition. You immediately know whether to fix the SQL `SELECT` projection in the repository or update the contract.
+
+### The AI correction loop
+
+Because contract failures output exact diffs between expected and received payloads, you can paste the error output directly into your AI prompt:
+
+> 🤖 **Prompt**: *"The contract test failed with this diff: [paste diff]. Fix `src/express/modules/item/itemRepository.ts` to project the columns required by the contract."*
+
 ## Isolation and performance (SQLite)
 
 StartER uses in-memory SQLite (`:memory:`) for test verification.

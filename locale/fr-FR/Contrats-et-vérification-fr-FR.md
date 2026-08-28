@@ -54,6 +54,74 @@ Les contrats déclaratifs fournissent une structure claire aux agents automatis�
 * Les échecs de test de contrat fournissent un retour immédiat si l'action générée retourne un statut inattendu.
 * Le lanceur de tests (`tests/express/contracts.test.ts`) exécute chaque contrat de manière uniforme, évitant ainsi toute dérive dans les tests.
 
+## Exécution des contrats et diagnostic des échecs
+
+L'exécution des contrats est automatisée par un lanceur de tests unique : `tests/express/contracts.test.ts`.
+
+Plutôt que d'écrire manuellement des fichiers de tests pour chaque route, le lanceur importe tous les contrats depuis `tests/contracts/`, réinitialise la base de données en mémoire avant chaque cas de test, et appelle `check(test, caseName)` :
+
+```bash
+# Lancer uniquement la suite de contrats d'API
+npx vitest run tests/express/contracts.test.ts
+```
+
+Lorsqu'une implémentation s'écarte du contrat, Vitest produit un retour diagnostique clair et immédiat :
+
+### Scénario 1 : Différence de code de statut (ex : Erreur de route ou mur d'authentification)
+
+Si une action renvoie `404 Not Found` ou `401 Unauthorized` au lieu du statut `200 OK` attendu :
+
+```text
+FAIL  tests/express/contracts.test.ts > API Contracts > items > read > success
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected:
+200
++ Received:
+404
+
+ ❯ tests/express/test-utils.ts:247:27
+    245|   const response = await apiCall.set("Cookie", cookies);
+    246| 
+    247|   expect(response.status).toBe(caseDetails.response.status);
+       |                           ^
+```
+
+**Diagnostic** : La route n'a pas été déclarée dans `src/express/routes.ts`, ou un middleware (par exemple le mur d'authentification) a intercepté la requête avant d'atteindre l'action.
+
+### Scénario 2 : Dérive de schéma et de données
+
+Si la requête en base de données ou le repository renvoie des noms de colonnes inattendus (ex : `name` au lieu de `title`) :
+
+```text
+FAIL  tests/express/contracts.test.ts > API Contracts > items > read > success
+AssertionError: expected { id: 1, name: 'Mon Item', …(1) } to deeply equal { id: 1, title: 'Mon Item', …(1) }
+
+- Expected
++ Received
+
+  Object {
+    "id": 1,
+-   "title": "Mon Item",
++   "name": "Mon Item",
+    "user_id": 1,
+  }
+
+ ❯ tests/express/test-utils.ts:248:25
+    246| 
+    247|   expect(response.status).toBe(caseDetails.response.status);
+    248|   expect(response.body).toEqual(caseDetails.response.body);
+       |                         ^
+```
+
+**Diagnostic** : L'action a bien renvoyé des données, mais la structure de la réponse ne correspond pas à la définition du contrat. Vous savez immédiatement s'il faut corriger la projection SQL `SELECT` dans le repository ou ajuster le contrat.
+
+### La boucle de correction avec l'IA
+
+Puisque les échecs de contrats affichent la différence exacte entre le résultat attendu et le résultat obtenu, vous pouvez coller directement l'erreur dans votre prompt :
+
+> 🤖 **Prompt** : *"Le test de contrat a échoué avec cette différence : [coller le diff]. Corrige `src/express/modules/item/itemRepository.ts` pour projeter les colonnes requises par le contrat."*
+
 ## Isolation et performance (SQLite)
 
 StartER utilise SQLite en mémoire (`:memory:`) pour la vérification des tests.
