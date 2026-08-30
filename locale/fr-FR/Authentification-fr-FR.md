@@ -135,6 +135,30 @@ SMTP_URL=smtps://utilisateur%40example.com:mot_de_passe_app@smtp.gmail.com:465
 > [!IMPORTANT]
 > **Contrôle d'échec rapide (fail-fast)** : Lorsque `NODE_ENV=production`, `src/env/server.ts` rend `SMTP_URL` obligatoire via le schéma Zod. Si `SMTP_URL` est omise ou invalide en production, le serveur refuse immédiatement de démarrer au lancement pour éviter tout échec silencieux lors de l'envoi des liens magiques.
 
+##### Signature d'emails DKIM pour la délivrabilité
+
+Pour éviter que les liens magiques de connexion ne soient classés dans les courriers indésirables (spams), StartER prend en charge la signature cryptographique [DKIM (DomainKeys Identified Mail)](https://nodemailer.com/dkim/) via Nodemailer.
+
+Configurez DKIM dans votre fichier `.env` :
+
+```bash
+# Chemin vers votre fichier de clé privée PEM OU chaîne PEM directe commençant par -----BEGIN
+DKIM_PRIVATE_KEY=/etc/ssl/dkim/private.key
+
+# Surcharges optionnelles :
+# DKIM_DOMAIN=example.com     # Par défaut : nom d'hôte de SMTP_URL (sans le préfixe mail./smtp.)
+# DKIM_SELECTOR=mail          # Par défaut : "mail"
+```
+
+> [!TIP]
+> **Générer une paire de clés DKIM** :
+> Vous pouvez générer une paire de clés RSA 2048 bits avec OpenSSL :
+> ```bash
+> openssl genrsa -out dkim-private.pem 2048
+> openssl rsa -in dkim-private.pem -pubout -out dkim-public.pem
+> ```
+> Publiez ensuite la clé publique dans les DNS de votre domaine sous forme d'enregistrement `TXT` à l'adresse `<selector>._domainkey.<domaine>` (ex : `mail._domainkey.example.com`).
+
 #### Vérification et session (`verifyMagicLink`)
 
 Lorsque l'utilisateur clique sur le lien :

@@ -193,6 +193,18 @@ SMTP_URL=smtp://user:password@smtp.example.com:587
 
 In development, if `SMTP_URL` is not set, the magic link is printed to the console instead.
 
+### Magic link emails landing in Spam / Junk folder
+
+**Symptom**: authentication emails are sent, but users find them in their spam folder or receiving servers reject them.
+
+**Cause**: major email providers (Google, Yahoo, Microsoft) require cryptographic DKIM signing and SPF/DMARC alignment for transactional emails.
+
+**Solution**:
+1. Generate an RSA 2048-bit DKIM key pair (`openssl genrsa -out dkim-private.pem 2048`).
+2. Configure `DKIM_PRIVATE_KEY` in your `.env` pointing to the private key (or inline PEM string).
+3. Add a DNS `TXT` record at `<selector>._domainkey.<yourdomain.com>` containing the public key.
+4. See [[Authentication#dkim-email-signing-for-deliverability]] for detailed instructions.
+
 ### `ReferenceError: window is not defined` (or `document` / `localStorage`)
 
 **Symptom**: the server crashes on initial request with `ReferenceError: window is not defined` during SSR.

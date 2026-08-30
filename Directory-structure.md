@@ -138,6 +138,9 @@ export const serverEnv = serverEnvSchema.parse(process.env);
 | `APP_PORT` | Server (`process.env`) | `5173` | Optional | Port on which the Express server listens for incoming HTTP connections. |
 | `VITE_TIMEZONE` | Client & Server (`import.meta.env`) | `Europe/Paris` | Optional | Valid IANA timezone name (e.g. `America/New_York`, `UTC`) ensuring consistent date formatting across UI and server. |
 | `SMTP_URL` | Server (`process.env`) | _None_ | **Yes** | SMTP connection URL for outgoing emails (e.g. `smtp://mailpit:1025`). In development, if omitted, magic links are printed to the terminal. |
+| `DKIM_PRIVATE_KEY` | Server (`process.env`) | _None_ | Optional | Path to private key file (e.g. `/etc/ssl/dkim/private.key`) or inline PEM string for cryptographic email signing. |
+| `DKIM_DOMAIN` | Server (`process.env`) | _Auto from SMTP_URL_ | Optional | Domain name used for DKIM signing. Auto-derived from `SMTP_URL` hostname with leading `mail.`/`smtp.` stripped if omitted. |
+| `DKIM_SELECTOR` | Server (`process.env`) | `mail` | Optional | DKIM selector matching your DNS `TXT` record (`<selector>._domainkey.<domain>`). |
 | `NODE_ENV` | Client & Server | `development` | Optional | Execution environment mode (`development`, `production`, `test`). Governs strict schema assertions and production optimizations. |
 | `MP_UI_PORT` | Infrastructure (`compose.yaml`) | `8025` | _Dev only_ | Host port to access the local Mailpit web dashboard. |
 | `MP_SMTP_PORT` | Infrastructure (`compose.yaml`) | `1025` | _Dev only_ | Host port exposed by the local Mailpit SMTP server. |

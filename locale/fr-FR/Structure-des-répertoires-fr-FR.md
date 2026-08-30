@@ -137,6 +137,9 @@ export const serverEnv = serverEnvSchema.parse(process.env);
 | `APP_PORT` | Serveur (`process.env`) | `5173` | Optionnelle | Port sur lequel le serveur Express écoute les requêtes HTTP entrantes. |
 | `VITE_TIMEZONE` | Client & Serveur (`import.meta.env`) | `Europe/Paris` | Optionnelle | Nom de fuseau horaire IANA valide (ex : `America/New_York`, `UTC`) garantissant un formatage de date identique côté client et serveur. |
 | `SMTP_URL` | Serveur (`process.env`) | _Aucune_ | **Oui** | URL de connexion SMTP pour l'envoi d'e-mails (ex : `smtp://mailpit:1025`). En développement, si omise, les liens magiques sont affichés dans le terminal. |
+| `DKIM_PRIVATE_KEY` | Serveur (`process.env`) | _Aucune_ | Optionnelle | Chemin vers le fichier de clé privée (ex : `/etc/ssl/dkim/private.key`) ou chaîne PEM directe pour la signature des e-mails. |
+| `DKIM_DOMAIN` | Serveur (`process.env`) | _Auto depuis SMTP_URL_ | Optionnelle | Domaine utilisé pour la signature DKIM. Dérivé automatiquement de l'hôte `SMTP_URL` (sans préfixe `mail.`/`smtp.`) si omis. |
+| `DKIM_SELECTOR` | Serveur (`process.env`) | `mail` | Optionnelle | Sélecteur DKIM correspondant à l'enregistrement DNS `TXT` (`<selector>._domainkey.<domaine>`). |
 | `NODE_ENV` | Client & Serveur | `development` | Optionnelle | Mode d'exécution de l'environnement (`development`, `production`, `test`). Contrôle les validations strictes et les optimisations. |
 | `MP_UI_PORT` | Infrastructure (`compose.yaml`) | `8025` | _Dev uniquement_ | Port hôte pour accéder à l'interface web de Mailpit. |
 | `MP_SMTP_PORT` | Infrastructure (`compose.yaml`) | `1025` | _Dev uniquement_ | Port hôte exposé par le serveur SMTP local de Mailpit. |

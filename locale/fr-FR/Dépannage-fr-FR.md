@@ -195,6 +195,18 @@ SMTP_URL=smtp://user:password@smtp.example.com:587
 
 En développement, si `SMTP_URL` n'est pas définie, le lien magique est affiché dans la console à la place.
 
+### E-mails de lien magique arrivant dans les courriers indésirables / Spams
+
+**Symptôme** : les e-mails d'authentification sont envoyés, mais les destinataires les trouvent dans leur dossier spam ou les serveurs les rejettent.
+
+**Cause** : les grands fournisseurs de messagerie (Google, Yahoo, Microsoft) exigent une signature cryptographique DKIM et l'alignement SPF/DMARC pour les e-mails transactionnels.
+
+**Solution** :
+1. Générez une paire de clés DKIM RSA 2048 bits (`openssl genrsa -out dkim-private.pem 2048`).
+2. Définissez `DKIM_PRIVATE_KEY` dans votre `.env` pointant vers la clé privée (ou la chaîne PEM directe).
+3. Ajoutez un enregistrement DNS `TXT` à `<selector>._domainkey.<votredomaine.com>` contenant la clé publique.
+4. Consultez [[Authentification-fr-FR#signature-demails-dkim-pour-la-délivrabilité]] pour les instructions détaillées.
+
 ### `ReferenceError: window is not defined` (ou `document` / `localStorage`)
 
 **Symptôme** : le serveur plante lors de la requête initiale avec `ReferenceError: window is not defined` pendant le SSR.

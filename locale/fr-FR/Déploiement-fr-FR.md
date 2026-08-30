@@ -121,6 +121,11 @@ APP_SECRET=YOUR_APP_SECRET_KEY
 
 # The SMTP connection URL used by the application to send emails.
 SMTP_URL=smtps://username:password@smtp.example.com/?pool=true
+
+# Signature DKIM optionnelle (recommandée pour la délivrabilité en production)
+DKIM_PRIVATE_KEY=/etc/ssl/dkim/private.key
+DKIM_DOMAIN=mon-domaine.com
+DKIM_SELECTOR=mail
 ```
 
 ### Déploiement avec Caddy
@@ -177,6 +182,7 @@ StartER utilise du SQL brut (sans ORM), ce qui rend la migration assez directe :
 
 * **Ne commitez jamais** le fichier `.env` ou le fichier `database.sqlite` (ils sont exclus par défaut dans le `.gitignore`).
 * En production, utilisez toujours une clé `APP_SECRET` forte et unique.
+* Configurez `DKIM_PRIVATE_KEY` et les enregistrements DNS `TXT` en production pour garantir que les e-mails d'authentification évitent les filtres anti-spam.
 * Assurez-vous que le dossier `data/sqlite` possède les droits d'écriture pour l'utilisateur qui lance le serveur.
 
 ## Voir aussi
