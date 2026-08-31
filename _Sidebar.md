@@ -58,11 +58,11 @@
 
 &emsp;[[Styling]]
 
-&emsp;[[Real-time 1: long polling]]
+&emsp;[[Real-time 1: long polling|real-time-1-long-polling]]
 
-&emsp;[[Real-time 2: SSE]]
+&emsp;[[Real-time 2: SSE|real-time-2-sse]]
 
-&emsp;[[Real-time 3: WebSockets]]
+&emsp;[[Real-time 3: WebSockets|real-time-3-websockets]]
 
 &emsp;[[Deployment]]
 
