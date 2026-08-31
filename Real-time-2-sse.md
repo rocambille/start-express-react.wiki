@@ -150,7 +150,7 @@ If the client needs to send data at high frequency over the same connection, and
 
 ## See also
 
-* [[Real-time 1: long polling]]: the baseline this technique replaces
-* [[Real-time 3: WebSockets]]: bidirectional communication
+* [[Real-time 1: long polling|real-time-1-long-polling]]: the baseline this technique replaces
+* [[Real-time 3: WebSockets|real-time-3-websockets]]: bidirectional communication
 * [[Express API and validation]]
 * [[Authentication]]

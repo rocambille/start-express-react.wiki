@@ -142,7 +142,7 @@ The connection churn problem is what the next technique eliminates.
 
 ## See also
 
-* [[Real-time 2: SSE]]: one persistent connection, no reconnection overhead
-* [[Real-time 3: WebSockets]]: bidirectional communication
+* [[Real-time 2: SSE|real-time-2-sse]]: one persistent connection, no reconnection overhead
+* [[Real-time 3: WebSockets|real-time-3-websockets]]: bidirectional communication
 * [[Express API and validation]]
 * [[Contracts and verification]]
