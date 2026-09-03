@@ -157,9 +157,15 @@ Cette commande est conçue pour les déploiements en production. Voir [[Migratio
 
 ## Explorer la base de données
 
-La base de données étant un simple fichier (`data/sqlite/database.sqlite`), vous pouvez facilement l'explorer avec des outils dédiés, sans avoir besoin de lancer un serveur ou un conteneur externe.
+La base de données étant un simple fichier (`data/sqlite/database.sqlite`), vous pouvez facilement l'explorer sans avoir besoin de lancer un serveur ou un conteneur externe.
 
-Nous recommandons :
+StartER inclut un REPL SQLite interactif qui vous permet de taper des requêtes SQL et de voir les résultats directement dans votre terminal :
+
+```bash
+npm run database:repl
+```
+
+Pour une interface graphique, nous recommandons :
 - **Si vous utilisez VS Code** : l'extension [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) permet d'ouvrir et de consulter le fichier `.sqlite` directement dans votre éditeur.
 - **Application de bureau** : le logiciel gratuit [DB Browser for SQLite](https://sqlitebrowser.org/) pour visualiser, éditer et exécuter des requêtes SQL sur votre fichier.
 

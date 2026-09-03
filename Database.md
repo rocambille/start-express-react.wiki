@@ -157,9 +157,15 @@ This command is designed for production deployments. See [[Database migrations]]
 
 ## Exploring the database
 
-Since the database is a simple file (`data/sqlite/database.sqlite`), you can easily explore it with dedicated tools, without needing to run a server or external container.
+Since the database is a simple file (`data/sqlite/database.sqlite`), you can easily explore it without needing to run a server or external container.
 
-We recommend:
+StartER includes an interactive SQLite REPL that lets you type SQL queries and see results directly in your terminal:
+
+```bash
+npm run database:repl
+```
+
+For a graphical interface, we recommend:
 - **If you use VS Code**: the [SQLite Viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer) extension allows you to open and view the `.sqlite` file directly in your editor.
 - **Desktop application**: the free software [DB Browser for SQLite](https://sqlitebrowser.org/) for viewing, editing, and executing SQL queries on your file.
 

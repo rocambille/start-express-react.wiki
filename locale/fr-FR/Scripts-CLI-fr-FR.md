@@ -5,6 +5,7 @@
 - Lancer `make:clone` pour créer de nouveaux modules
 - Lancer `database:reset` pour réinitialiser la base de données
 - Lancer `database:migrate` pour migrer la base de données
+- Lancer `database:repl` pour interroger la base de données de manière interactive
 
 ## Automatisation et utilitaires
 
@@ -18,6 +19,7 @@ Toutes les commandes listées ci-dessous peuvent être exécutées directement d
 | `npm run make:purge` | Supprime les modules d'exemple (item, auth, user) |
 | `npm run database:reset` | Supprime toutes les tables et rejoue tous les fichiers SQL (schéma + migrations + seeder) |
 | `npm run database:migrate` | Applique les scripts de migration non appliqués (production : préserve les données) |
+| `npm run database:repl` | Ouvre un REPL SQLite interactif pour interroger la base de données |
 | `npm run install:check` | Vérifie la validité de l'installation et de la base de données |
 | `npm run biome:check` | Vérifie le style et la qualité du code avec Biome |
 | `npm run biome:fix` | Corrige automatiquement les problèmes de formatage (Biome) |
@@ -99,6 +101,33 @@ Cette commande :
 - N'applique PAS `seeder.sql` (les données de test concernent uniquement le développement)
 
 Voir [[Migrations de base de données|migrations-de-base-de-données-fr-FR]] pour plus d'explications.
+
+### `database:repl`
+
+Ouvre un REPL (Read-Eval-Print Loop) interactif pour interroger votre base de données SQLite directement depuis le terminal :
+
+```bash
+npm run database:repl
+```
+
+Tapez n'importe quelle requête SQL et voyez le résultat immédiatement. Utilisez `.exit` pour fermer l'interface.
+
+```
+> select * from user
+┌─────────┬────┬────────────────┬──────────┬────────────┬───────────────────────┬────────────┐
+│ (index) │ id │ email          │ name     │ avatar_url │ created_at            │ deleted_at │
+├─────────┼────┼────────────────┼──────────┼────────────┼───────────────────────┼────────────┤
+│ 0       │ 1  │ 'jdoe@mail.com'│ 'J. Doe' │ null       │ '2026-08-17 13:48:44' │ null       │
+└─────────┴────┴────────────────┴──────────┴────────────┴───────────────────────┴────────────┘
+> PRAGMA table_info(user)
+┌─────────┬─────┬──────────────┬────────────────┬─────────┬────────────┬────┐
+│ (index) │ cid │ name         │ type           │ notnull │ dflt_value │ pk │
+...
+> .exit
+```
+
+> [!TIP]
+> Utile pour inspecter rapidement les données pendant le développement sans avoir besoin d'un outil externe comme DB Browser.
 
 ### `install:check`
 

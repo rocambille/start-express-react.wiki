@@ -5,6 +5,7 @@
 - Run `make:clone` to scaffold new modules
 - Run `database:reset` to reset the database
 - Run `database:migrate` to migrate the database
+- Run `database:repl` to interactively query the database
 
 ## Automation and utilities
 
@@ -18,6 +19,7 @@ All the commands listed below can be run directly in your terminal with `npm run
 | `npm run make:purge` | Removes example modules (item, auth, user) |
 | `npm run database:reset` | Drops all tables and replays all SQL files (schema + migrations + seeder) |
 | `npm run database:migrate` | Applies un-applied migration scripts (production: preserves data) |
+| `npm run database:repl` | Opens an interactive SQLite REPL for querying the database |
 | `npm run install:check` | Verifies the installation and the database file accessibility |
 | `npm run biome:check` | Checks code style and quality with Biome |
 | `npm run biome:fix` | Automatically fixes formatting issues (Biome) |
@@ -99,6 +101,33 @@ This command:
 - Does NOT apply `seeder.sql` (test data is a development concern)
 
 See [[Database migrations]] for the full explanation.
+
+### `database:repl`
+
+Opens an interactive REPL (Read-Eval-Print Loop) for querying your SQLite database directly from the terminal:
+
+```bash
+npm run database:repl
+```
+
+Type any SQL query and see the result immediately. Use `.exit` to close the interface.
+
+```
+> select * from user
+┌─────────┬────┬────────────────┬──────────┬────────────┬───────────────────────┬────────────┐
+│ (index) │ id │ email          │ name     │ avatar_url │ created_at            │ deleted_at │
+├─────────┼────┼────────────────┼──────────┼────────────┼───────────────────────┼────────────┤
+│ 0       │ 1  │ 'jdoe@mail.com'│ 'J. Doe' │ null       │ '2026-08-17 13:48:44' │ null       │
+└─────────┴────┴────────────────┴──────────┴────────────┴───────────────────────┴────────────┘
+> PRAGMA table_info(user)
+┌─────────┬─────┬──────────────┬────────────────┬─────────┬────────────┬────┐
+│ (index) │ cid │ name         │ type           │ notnull │ dflt_value │ pk │
+...
+> .exit
+```
+
+> [!TIP]
+> This is useful for quick data inspection during development without needing an external tool like DB Browser.
 
 ### `install:check`
 
