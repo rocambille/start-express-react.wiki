@@ -35,7 +35,7 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 1. **Database schema**:
-   - Add the `CREATE TABLE` definition to `src/database/schema.sql` (and optionally sample data to `src/database/seeder.sql`).
+   - Add the `CREATE TABLE` definition to `src/database/schema.sql` (and optionally sample development data to `src/database/seeder.sql`).
    - Run `npm run database:reset` to apply the changes to your local database.
 2. **Zod schemas & TypeScript types**:
    - Adjust the entity schema (e.g. `PostSchema` and its inferred `type Post = z.infer<typeof PostSchema>`) in `src/express/modules/post/postSchemas.ts`.
@@ -51,9 +51,10 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 6. **React UI & forms**:
    - In `PostForm.tsx`, adjust input fields, labels, accessibility attributes (`aria-describedby`, `htmlFor`), and client-side Zod validation schema.
    - In `PostList.tsx`, `PostShow.tsx`, `PostCreate.tsx`, and `PostEdit.tsx`, adjust rendered fields and API endpoints as needed.
-7. **Verification**:
+7. **Verification & contracts**:
    - Run `npm run types:check` to ensure there are no TypeScript errors.
    - Run `npm run biome:check` (or `npm run biome:fix`) to ensure formatting standards.
+   - If using contract testing, add your resource fixtures in `tests/fixtures/post.ts`, register `seedPosts` in `tests/fixtures/index.ts`, and define contract cases in `tests/contracts/post.ts`.
    - Run `npm run test` to verify contracts and application integrity.
 
 ## Track 2: Step-by-step tutorial (building from scratch)
@@ -73,7 +74,7 @@ In our Zero-Config architecture with [SQLite](https://www.sqlite.org/index.html)
      foreign key (user_id) references user(id)
    );
    ```
-2. **Data fixtures (optional)**: Add initial test rows to `src/database/seeder.sql`.
+2. **Development seed data (optional)**: Add initial test rows to `src/database/seeder.sql` for your local development database.
 3. **Reset local database**: Run the reset script to recreate your local `database.sqlite` file:
    ```bash
    npm run database:reset
@@ -412,6 +413,9 @@ npm run biome:check
 # Run test suite & API contracts
 npm run test
 ```
+
+> [!TIP]
+> To test your new resource with StartER's contract system, define mock data and a seeder in `tests/fixtures/<resource>.ts`, register it in `tests/fixtures/index.ts`, and create the declarative contract in `tests/contracts/<resource>.ts`. See [[Contracts and verification]] for details.
 
 ## Best practices and use cases
 

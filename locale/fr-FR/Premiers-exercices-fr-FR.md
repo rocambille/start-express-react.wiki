@@ -325,6 +325,9 @@ npm run test
 
 Les erreurs pointent vers les **contrats** (`tests/contracts/items.ts`) et les **fixtures** (`tests/fixtures/items.ts`). Ces fichiers définissent les données de test et les comportements attendus de l'API. Ils ne connaissent pas encore le champ `description`.
 
+> [!NOTE]
+> Dans StartER, les **fixtures** (`tests/fixtures/`) sont des objets TypeScript immuables et figés (`firstItem`, `secondItem`) représentant des entités de test connues. Chaque fichier de fixtures exporte également une fonction de seed (`seedItems`) utilisée par le lanceur de tests pour alimenter une base SQLite propre en mémoire avant d'exécuter les tests de contrat. Comme le schéma de base de données a été modifié à l'exercice 4, les objets fixtures et la requête `INSERT` du seeder doivent tous deux être mis à jour.
+
 **Étape 2 : mettre à jour les fixtures**
 
 Ouvrez `tests/fixtures/items.ts`. Vous devez ajouter le champ `description` à chaque item et mettre à jour la requête d'insertion dans `seedItems` :

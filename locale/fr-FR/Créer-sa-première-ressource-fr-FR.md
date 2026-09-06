@@ -35,7 +35,7 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 ```
 
 1. **Schéma de base de données** :
-   - Ajoutez la définition `CREATE TABLE` dans `src/database/schema.sql` (et optionnellement des données de test dans `src/database/seeder.sql`).
+   - Ajoutez la définition `CREATE TABLE` dans `src/database/schema.sql` (et optionnellement des données de seed de développement dans `src/database/seeder.sql`).
    - Exécutez `npm run database:reset` pour appliquer les changements à votre base de données locale.
 2. **Schémas Zod & Types TypeScript** :
    - Ajustez le schéma d'entité (ex : `PostSchema` et son type inféré `type Post = z.infer<typeof PostSchema>`) dans `src/express/modules/post/postSchemas.ts`.
@@ -51,9 +51,10 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 6. **Interface utilisateur React & Formulaires** :
    - Dans `PostForm.tsx`, ajustez les champs, les libellés, les attributs d'accessibilité (`aria-describedby`, `htmlFor`) et le schéma de validation Zod côté client.
    - Dans `PostList.tsx`, `PostShow.tsx`, `PostCreate.tsx` et `PostEdit.tsx`, ajustez les champs affichés et les endpoints d'API.
-7. **Vérification** :
+7. **Vérification & contrats** :
    - Lancez `npm run types:check` pour vous assurer de l'absence d'erreurs TypeScript.
    - Lancez `npm run biome:check` (ou `npm run biome:fix`) pour valider les règles de formatage.
+   - Si vous utilisez les tests de contrats, ajoutez les fixtures de votre ressource dans `tests/fixtures/post.ts`, enregistrez `seedPosts` dans `tests/fixtures/index.ts`, et définissez les cas de contrat dans `tests/contracts/post.ts`.
    - Lancez `npm run test` pour vérifier les contrats d'API et l'intégrité de l'application.
 
 ## Parcours 2 : Tutoriel pas à pas (création à partir de zéro)
@@ -73,7 +74,7 @@ Dans notre architecture Zéro-Config avec [SQLite](https://www.sqlite.org/index.
      foreign key (user_id) references user(id)
    );
    ```
-2. **Données de test (optionnel)** : Ajoutez des enregistrements initiaux dans `src/database/seeder.sql`.
+2. **Données de seed pour le développement (optionnel)** : Ajoutez des enregistrements initiaux dans `src/database/seeder.sql` pour votre base de données locale.
 3. **Réinitialisation locale** : Exécutez le script de remise à zéro pour régénérer votre fichier `database.sqlite` :
    ```bash
    npm run database:reset
@@ -412,6 +413,9 @@ npm run biome:check
 # Exécution des tests et des contrats d'API
 npm run test
 ```
+
+> [!TIP]
+> Pour tester votre nouvelle ressource avec le système de contrats de StartER, définissez les données simulées et un seeder dans `tests/fixtures/<resource>.ts`, enregistrez-le dans `tests/fixtures/index.ts`, et créez le contrat déclaratif dans `tests/contracts/<resource>.ts`. Consultez [[Contrats et vérification|contrats-et-vérification-fr-FR]] pour plus de détails.
 
 ## Bonnes pratiques et cas d'usage
 

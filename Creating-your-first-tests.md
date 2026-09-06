@@ -137,16 +137,18 @@ In Levels 1 and 2, testing `/api/health` was straightforward because it requires
 Now, imagine testing a real-world resource mutation like `POST /api/items`. Because this route is protected by both the authentication wall (`verifyAccessToken`) and database constraints, testing it manually requires:
 
 1. Generating a valid JWT signed with `APP_SECRET`
-2. Ensuring the user exists in SQLite (database state)
+2. Ensuring the user and related entities exist in SQLite (database state)
 3. Sending the `__Host-auth=jwt` session cookie
 4. Sending the `__Host-x-csrf-token=token` CSRF cookie
 5. Sending the `X-CSRF-Token: token` request header
 
 The same applies to React: as components grow and make multiple API calls, manually mocking `fetch` for every single test becomes a heavy burden.
 
-**This is exactly why the contract system exists.**
+**This is exactly why the contract and fixture system exists.**
 
-The contract system abstracts away this repetitive boilerplate. It allows you to define the expected API behavior declaratively once in `tests/contracts/`, and automatically verifies both your Express backend and your React frontend.
+StartER abstracts away this boilerplate through two complementary mechanisms:
+* **Central fixtures (`tests/fixtures/`)**: Pre-configured mock data and database seeders that automatically populate a fresh in-memory SQLite instance before each test run.
+* **Declarative contracts (`tests/contracts/`)**: A single source of truth defining expected HTTP requests and responses, automatically verified across both Express and React.
 
 For more details, see the [[Contracts and verification]] page.
 

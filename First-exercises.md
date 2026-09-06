@@ -325,6 +325,9 @@ npm run test
 
 The errors point to the **contracts** (`tests/contracts/items.ts`) and the **fixtures** (`tests/fixtures/items.ts`). These files define the test data and expected API behaviors. They don't know about the `description` field yet.
 
+> [!NOTE]
+> In StartER, **fixtures** (`tests/fixtures/`) are immutable, frozen TypeScript objects (`firstItem`, `secondItem`) representing known test entities. Each fixture file also exports a seeder function (`seedItems`) used by the test runner to populate a clean, in-memory SQLite database before running contract tests. Because the database schema changed in Exercise 4, both the fixture objects and the seeder's `INSERT` query must be updated.
+
 **Step 2: update the fixtures**
 
 Open `tests/fixtures/items.ts`. You need to add the `description` field to each item and update the insert query in `seedItems`:

@@ -137,16 +137,18 @@ Dans les niveaux 1 et 2, tester `/api/health` était direct car il ne nécessite
 Maintenant, imaginez tester une véritable mutation métier comme `POST /api/items`. Comme cette route est protégée à la fois par le mur d'authentification (`verifyAccessToken`) et des contraintes de base de données, la tester manuellement nécessite :
 
 1. Générer un faux jeton JWT signé avec `APP_SECRET`
-2. S'assurer que l'utilisateur existe dans SQLite (état de la base de données)
+2. S'assurer que l'utilisateur et les entités liées existent dans SQLite (état de la base de données)
 3. Envoyer le cookie de session `__Host-auth=jwt`
 4. Envoyer le cookie CSRF `__Host-x-csrf-token=token`
 5. Envoyer l'en-tête de requête `X-CSRF-Token: token`
 
 La même chose s'applique à React : à mesure que vos composants se développent et effectuent plusieurs appels API, simuler `fetch` manuellement pour chaque test devient un fardeau considérable.
 
-**C'est exactement pour cela que le système de contrats existe.**
+**C'est exactement pour cela que le système de contrats et de fixtures existe.**
 
-Le système de contrats abstrait cette lourdeur répétitive. Il vous permet de définir le comportement attendu de l'API de manière déclarative une seule fois dans `tests/contracts/`, et vérifie automatiquement votre backend Express et votre frontend React.
+StartER abstrait cette lourdeur répétitive grâce à deux mécanismes complémentaires :
+* **Les fixtures centrales (`tests/fixtures/`)** : Des données simulées préconfigurées et des seeders qui alimentent automatiquement une base SQLite propre en mémoire avant chaque exécution de test.
+* **Les contrats déclaratifs (`tests/contracts/`)** : Une source unique de vérité définissant les requêtes et les réponses HTTP attendues, automatiquement vérifiées sur Express et sur React.
 
 Pour plus de détails, consultez la page [[Contrats et vérification|contrats-et-vérification-fr-FR]].
 

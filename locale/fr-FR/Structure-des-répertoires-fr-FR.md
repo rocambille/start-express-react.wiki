@@ -23,31 +23,41 @@ StartER propose une structure de départ robuste, mais non stricte. L'objectif e
 │   ├── mailpit
 │   └── sqlite
 │       └── database.sqlite
-└── src
-    ├── env
-    │   ├── client.ts
-    │   └── server.ts
-    ├── entry-client.tsx
-    ├── entry-server.tsx
-    ├── database
-    │   ├── schema.sql
-    │   ├── migrations
-    │   │   └── ...
-    │   └── seeder.sql
-    ├── express
-    │   ├── routes.ts
-    │   ├── helpers
-    │   │   └── ...
-    │   └── modules
-    │       └── ...
-    ├── react
-    │   ├── routes.tsx
-    │   ├── helpers
-    │   │   └── ...
-    │   └── components
-    │       └── ...
-    └── types
-        └── index.d.ts
+├── src
+│   ├── env
+│   │   ├── client.ts
+│   │   └── server.ts
+│   ├── entry-client.tsx
+│   ├── entry-server.tsx
+│   ├── database
+│   │   ├── schema.sql
+│   │   ├── migrations
+│   │   │   └── ...
+│   │   └── seeder.sql
+│   ├── express
+│   │   ├── routes.ts
+│   │   ├── helpers
+│   │   │   └── ...
+│   │   └── modules
+│   │       └── ...
+│   ├── react
+│   │   ├── routes.tsx
+│   │   ├── helpers
+│   │   │   └── ...
+│   │   └── components
+│   │       └── ...
+│   └── types
+│       └── index.d.ts
+└── tests
+    ├── contracts
+    │   └── ...
+    ├── fixtures
+    │   ├── index.ts
+    │   └── ...
+    ├── express
+    │   └── ...
+    └── react
+        └── ...
 ```
 
 Vous pouvez utiliser le script `make:clone` fourni avec StartER pour dupliquer des morceaux de cette structure et créer de nouveaux modules ou composants. Ce script n'impose aucun modèle "opinionated" : il vous sert à répliquer vos propres structures et bonnes pratiques.
@@ -261,6 +271,17 @@ Le répertoire `database` contient votre schéma de base de données (`schema.sq
 Le répertoire `types` contient les définitions de types [TypeScript](https://www.typescriptlang.org/) partagées par l'ensemble de votre application StartER.
 
 Ces répertoires constituent la base de votre application StartER.
+
+### Le dossier `tests`
+
+Les tests automatisés dans StartER s'appuient sur [Vitest](https://vitest.dev/) et sont organisés en quatre espaces dédiés sous `tests/` :
+
+* **`contracts/`** : définitions déclaratives des contrats spécifiant la méthode HTTP, le chemin, les attentes de la requête et les schémas de réponse de chaque endpoint API.
+* **`fixtures/`** : données de test immuables et figées (`Object.freeze()`) et seeders de base de données, coordonnés via un registre central (`tests/fixtures/index.ts`).
+* **`express/`** : tests d'intégration backend, comprenant le lanceur de contrats (`contracts.test.ts`) qui valide les routes Express par rapport aux définitions de contrats sur une base SQLite en mémoire.
+* **`react/`** : tests de composants et de pages avec Testing Library, alimentés par les utilitaires de contrats (`renderWithStub`, `requestValue`, `expectContractCall`).
+
+Consultez [[Contrats et vérification|contrats-et-vérification-fr-FR]] pour le guide complet de l'architecture de test de StartER.
 
 ## Bonnes pratiques et cas d'usage
 
