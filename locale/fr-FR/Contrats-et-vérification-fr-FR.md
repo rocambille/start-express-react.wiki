@@ -80,11 +80,12 @@ AssertionError: expected 404 to be 200 // Object.is equality
 + Received:
 404
 
- ❯ tests/express/test-utils.ts:247:27
-    245|   const response = await apiCall.set("Cookie", cookies);
-    246| 
-    247|   expect(response.status).toBe(caseDetails.response.status);
-       |                           ^
+ ❯ tests/express/test-utils.ts:181:27
+    178|   const response = await apiCall.set("Cookie", cookies);
+    179| 
+    180|   try {
+    181|     expect(response.status).toBe(caseDetails.response.status);
+       |                             ^
 ```
 
 **Diagnostic** : La route n'a pas été déclarée dans `src/express/routes.ts`, ou un middleware (par exemple le mur d'authentification) a intercepté la requête avant d'atteindre l'action.
@@ -107,11 +108,11 @@ AssertionError: expected { id: 1, name: 'Mon Item', …(1) } to deeply equal { i
     "user_id": 1,
   }
 
- ❯ tests/express/test-utils.ts:248:25
-    246| 
-    247|   expect(response.status).toBe(caseDetails.response.status);
-    248|   expect(response.body).toEqual(caseDetails.response.body);
-       |                         ^
+ ❯ tests/express/test-utils.ts:182:25
+    180|   try {
+    181|     expect(response.status).toBe(caseDetails.response.status);
+    182|     expect(response.body).toEqual(caseDetails.response.body);
+       |                           ^
 ```
 
 **Diagnostic** : L'action a bien renvoyé des données, mais la structure de la réponse ne correspond pas à la définition du contrat. Vous savez immédiatement s'il faut corriger la projection SQL `SELECT` dans le repository ou ajuster le contrat.
@@ -130,11 +131,50 @@ StartER utilise SQLite en mémoire (`:memory:`) pour la vérification des tests.
 * Le schéma (`schema.sql`) et les migrations dans `src/database/migrations/` sont appliqués avant chaque exécution pour refléter la structure exacte de production.
 * L'exécution en mémoire évite les accès disque, ce qui maintient des temps d'exécution rapides.
 
+## Fixtures de test et registre central
+
+Pour garantir des résultats de tests prévisibles, les données de test sont organisées dans des fixtures immuables et figées (`tests/fixtures/`) et gérées de manière centralisée via `tests/fixtures/index.ts`.
+
+### Nommage sémantique des fixtures
+
+Les fixtures utilisent des noms descriptifs et explicites plutôt que des espaces réservés génériques :
+* **`standardUser`** : un compte utilisateur classique utilisé pour les opérations authentifiées standards.
+* **`userWithAvatar`** : une fixture d'utilisateur disposant d'un avatar préconfiguré.
+* **`consumedTokenUser`** : une fixture d'utilisateur associée à un jeton d'authentification expiré ou déjà consommé.
+* **`firstItem`**, **`secondItem`** : des instances déterministes de ressources liées à des propriétaires spécifiques via des clés étrangères (`user_id: standardUser.id`).
+
+Tous les objets et collections de fixtures sont encapsulés avec `Object.freeze()` afin d'empêcher les tests de muter l'état partagé.
+
+### Registre central des fixtures (`tests/fixtures/index.ts`)
+
+Plutôt que d'avoir une logique de seed codée en dur dans chaque harnais de test, `tests/fixtures/index.ts` expose un registre centralisé :
+
+```typescript
+export * from "./authTokens";
+export * from "./items";
+export * from "./users";
+
+export const seeders: ((database: DatabaseSync) => void)[] = [
+  seedUsers,
+  seedItems,
+  seedAuthTokens,
+];
+
+export const seed = (database: DatabaseSync) => {
+  for (const seeder of seeders) {
+    seeder(database);
+  }
+};
+```
+
+> [!WARNING]
+> Les seeders doivent être enregistrés dans l'ordre strict de dépendance des clés étrangères (ex. `seedUsers` avant `seedItems`).
+
 ## Tests React
 
 Les tests React se trouvent dans `tests/react/` et se concentrent sur le comportement utilisateur. Plutôt que de mocker manuellement `fetch` ou de construire des route stubs à la main, StartER fournit des utilitaires dans `tests/react/test-utils.ts` :
 
-* **`renderWithStub`** : encapsule le stub de routage de React Router, l'état d'authentification de `MeContext` (`me: fooUser`), et initialise `userEvent`.
+* **`renderWithStub`** : encapsule le stub de routage de React Router, l'état d'authentification de `MeContext` (`me: standardUser`), et initialise `userEvent`.
 * **`requestValue` / `responseValue`** : extrait directement les données de vos contrats dans `tests/contracts/`, garantissant que les champs du formulaire correspondent aux attentes du contrat.
 * **`expectContractCall`** : vérifie que le composant a déclenché l'appel d'API attendu sans inspection réseau manuelle.
 
@@ -147,7 +187,7 @@ it("should submit form and create an item", async () => {
     path: "/items/new",
     Component: ItemCreate,
     initialEntries: ["/items/new"],
-    me: fooUser,
+    me: standardUser,
   });
 
   // 2. Act : remplir le formulaire avec les données du contrat et soumettre

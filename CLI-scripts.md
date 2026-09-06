@@ -62,6 +62,8 @@ To keep authentication:
 npm run make:purge -- --keep-auth
 ```
 
+This command deletes the module files, cleans up route imports, and automatically updates the central fixture registry (`tests/fixtures/index.ts`) by removing purged seeders and fixture re-exports.
+
 > [!WARNING]
 > This operation is **reversible** thanks to version control with Git.
 

@@ -240,7 +240,7 @@ upload_me_avatar: {
   cases: {
     as_me: {
       request: {
-        jwtPayload: { sub: fooUser.id },
+        jwtPayload: { sub: standardUser.id },
         attach: {
           name: "avatar",
           file: dummyImageBuffer,
@@ -256,7 +256,7 @@ upload_me_avatar: {
     },
     invalid_file_type: {
       request: {
-        jwtPayload: { sub: fooUser.id },
+        jwtPayload: { sub: standardUser.id },
         attach: {
           name: "avatar",
           file: Buffer.from("plain text"),
@@ -269,7 +269,7 @@ upload_me_avatar: {
       },
     },
     no_attached_file: {
-      request: { jwtPayload: { sub: fooUser.id } },
+      request: { jwtPayload: { sub: standardUser.id } },
       response: {
         status: 400,
         body: { message: expect.stringMatching(/No file attached/i) },
@@ -286,7 +286,7 @@ delete_me_avatar: {
   path: "/api/users/me/avatar",
   cases: {
     as_me: {
-      request: { jwtPayload: { sub: fooUser.id } },
+      request: { jwtPayload: { sub: standardUser.id } },
       response: { status: 204, body: {} },
     },
     unauthorized: {

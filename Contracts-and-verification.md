@@ -80,11 +80,12 @@ AssertionError: expected 404 to be 200 // Object.is equality
 + Received:
 404
 
- ❯ tests/express/test-utils.ts:247:27
-    245|   const response = await apiCall.set("Cookie", cookies);
-    246| 
-    247|   expect(response.status).toBe(caseDetails.response.status);
-       |                           ^
+ ❯ tests/express/test-utils.ts:181:27
+    178|   const response = await apiCall.set("Cookie", cookies);
+    179| 
+    180|   try {
+    181|     expect(response.status).toBe(caseDetails.response.status);
+       |                             ^
 ```
 
 **Diagnostic**: The route was not registered in `src/express/routes.ts`, or an unexpected middleware (e.g. authentication wall) intercepted the request before reaching the action.
@@ -107,11 +108,11 @@ AssertionError: expected { id: 1, name: 'My Item', …(1) } to deeply equal { id
     "user_id": 1,
   }
 
- ❯ tests/express/test-utils.ts:248:25
-    246| 
-    247|   expect(response.status).toBe(caseDetails.response.status);
-    248|   expect(response.body).toEqual(caseDetails.response.body);
-       |                         ^
+ ❯ tests/express/test-utils.ts:182:25
+    180|   try {
+    181|     expect(response.status).toBe(caseDetails.response.status);
+    182|     expect(response.body).toEqual(caseDetails.response.body);
+       |                           ^
 ```
 
 **Diagnostic**: The action returned data, but the response schema does not match the contract definition. You immediately know whether to fix the SQL `SELECT` projection in the repository or update the contract.
@@ -130,11 +131,50 @@ StartER uses in-memory SQLite (`:memory:`) for test verification.
 * The database schema (`schema.sql`) and migration scripts in `src/database/migrations/` are executed before each run to mirror production structure.
 * In-memory operation avoids disk I/O, keeping test suite execution fast.
 
+## Test fixtures and the central registry
+
+To guarantee predictable test results, test data is organized into frozen, immutable fixtures (`tests/fixtures/`) and managed centrally via `tests/fixtures/index.ts`.
+
+### Semantic fixture naming
+
+Fixtures use descriptive, intent-revealing names instead of generic placeholders:
+* **`standardUser`**: a regular user account used for standard authenticated operations.
+* **`userWithAvatar`**: a user fixture with a pre-configured avatar image.
+* **`consumedTokenUser`**: a user fixture associated with an expired/consumed authentication token.
+* **`firstItem`**, **`secondItem`**: deterministic resource instances linked to specific user owners via foreign keys (`user_id: standardUser.id`).
+
+All fixture objects and collections are wrapped in `Object.freeze()` to prevent test cases from mutating shared state.
+
+### Central fixture registry (`tests/fixtures/index.ts`)
+
+Instead of hardcoded seeding logic inside test harnesses, `tests/fixtures/index.ts` exposes a central registry:
+
+```typescript
+export * from "./authTokens";
+export * from "./items";
+export * from "./users";
+
+export const seeders: ((database: DatabaseSync) => void)[] = [
+  seedUsers,
+  seedItems,
+  seedAuthTokens,
+];
+
+export const seed = (database: DatabaseSync) => {
+  for (const seeder of seeders) {
+    seeder(database);
+  }
+};
+```
+
+> [!WARNING]
+> **Seeders must be registered in strict foreign key dependency order (e.g. `seedUsers` before `seedItems`).
+
 ## React tests
 
 React tests are located in `tests/react/` and focus on user behavior. Instead of manually mocking `fetch` or creating route stubs by hand, StartER provides helpers in `tests/react/test-utils.ts`:
 
-* **`renderWithStub`**: bundles React Router's route stubbing, `MeContext` authentication state (`me: fooUser`), and initializes `userEvent`.
+* **`renderWithStub`**: bundles React Router's route stubbing, `MeContext` authentication state (`me: standardUser`), and initializes `userEvent`.
 * **`requestValue` / `responseValue`**: retrieves values directly from your contracts in `tests/contracts/`, ensuring form inputs match contract expectations.
 * **`expectContractCall`**: verifies that the component triggered the expected API contract call without manual network inspection.
 
@@ -147,7 +187,7 @@ it("should submit form and create an item", async () => {
     path: "/items/new",
     Component: ItemCreate,
     initialEntries: ["/items/new"],
-    me: fooUser,
+    me: standardUser,
   });
 
   // 2. Act: fill form using contract input data and submit

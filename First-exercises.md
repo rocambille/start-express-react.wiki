@@ -327,23 +327,36 @@ The errors point to the **contracts** (`tests/contracts/items.ts`) and the **fix
 
 **Step 2: update the fixtures**
 
-Open `tests/fixtures/items.ts` and add the `description` field to each item:
+Open `tests/fixtures/items.ts`. You need to add the `description` field to each item and update the insert query in `seedItems`:
 
 ```typescript
-export const allItems: Item[] = [
-  {
-    id: 1,
-    title: "Stuff",
-    description: "This is stuff",
-    user_id: fooUser.id,
-  },
-  {
-    id: 2,
-    title: "Doodads",
-    description: "These are doodads",
-    user_id: barUser.id,
-  },
-];
+export const firstItem: Item = Object.freeze({
+  id: 1,
+  title: "Stuff",
+  description: "This is stuff",
+  user_id: standardUser.id,
+});
+
+export const secondItem: Item = Object.freeze({
+  id: 2,
+  title: "Doodads",
+  description: "These are doodads",
+  user_id: userWithAvatar.id,
+});
+
+export const allItems: Item[] = Object.freeze([
+  firstItem,
+  secondItem,
+]) as Item[];
+
+export const seedItems = (db: DatabaseSync) => {
+  const insertItem = db.prepare(
+    "insert into item(id, title, description, user_id) values(?, ?, ?, ?)",
+  );
+  for (const item of allItems) {
+    insertItem.run(item.id, item.title, item.description, item.user_id);
+  }
+};
 ```
 
 **Step 3: update the contracts**
@@ -351,8 +364,8 @@ export const allItems: Item[] = [
 Open `tests/contracts/items.ts`. You need to add `description` to the `body` of every request that sends data (`create` and `edit` cases). Here is the complete updated file:
 
 ```typescript
-import { allItems } from "../fixtures/items";
-import { barUser, fooUser } from "../fixtures/users";
+import { allItems, firstItem } from "../fixtures/items";
+import { standardUser, userWithAvatar } from "../fixtures/users";
 
 export default (<Contract>{
   browse: {
@@ -391,12 +404,12 @@ export default (<Contract>{
       success: {
         request: {
           body: { title: "new title", description: "" },
-          jwtPayload: { sub: fooUser.id },
+          jwtPayload: { sub: standardUser.id },
         },
         response: { status: 201, body: { insertId: expect.any(Number) } },
       },
       bad_request: {
-        request: { body: {}, jwtPayload: { sub: fooUser.id } },
+        request: { body: {}, jwtPayload: { sub: standardUser.id } },
         response: { status: 400, body: expect.any(Array) },
       },
       unauthorized: {
@@ -410,10 +423,10 @@ export default (<Contract>{
   },
   delete: {
     method: "delete",
-    path: `/api/items/${allItems[0].id}`,
+    path: `/api/items/${firstItem.id}`,
     cases: {
       success: {
-        request: { jwtPayload: { sub: fooUser.id } },
+        request: { jwtPayload: { sub: standardUser.id } },
         response: { status: 204, body: {} },
       },
       unauthorized: {
@@ -421,31 +434,31 @@ export default (<Contract>{
         response: { status: 401, body: {} },
       },
       forbidden: {
-        request: { jwtPayload: { sub: barUser.id } },
+        request: { jwtPayload: { sub: userWithAvatar.id } },
         response: { status: 403, body: {} },
       },
       not_found: {
         specialPath: `/api/items/${NaN}`,
-        request: { jwtPayload: { sub: fooUser.id } },
+        request: { jwtPayload: { sub: standardUser.id } },
         response: { status: 204, body: {} },
       },
     },
   },
   edit: {
     method: "put",
-    path: `/api/items/${allItems[0].id}`,
+    path: `/api/items/${firstItem.id}`,
     cases: {
       success: {
         request: {
           body: { title: "updated title", description: "" },
-          jwtPayload: { sub: allItems[0].user_id },
+          jwtPayload: { sub: firstItem.user_id },
         },
         response: { status: 204, body: {} },
       },
       forbidden: {
         request: {
           body: { title: "updated title", description: "" },
-          jwtPayload: { sub: barUser.id },
+          jwtPayload: { sub: userWithAvatar.id },
         },
         response: { status: 403, body: {} },
       },
@@ -453,7 +466,7 @@ export default (<Contract>{
         specialPath: `/api/items/${NaN}`,
         request: {
           body: { title: "updated title", description: "" },
-          jwtPayload: { sub: fooUser.id },
+          jwtPayload: { sub: standardUser.id },
         },
         response: { status: 404, body: {} },
       },
@@ -461,11 +474,11 @@ export default (<Contract>{
   },
   read: {
     method: "get",
-    path: `/api/items/${allItems[0].id}`,
+    path: `/api/items/${firstItem.id}`,
     cases: {
       success: {
         request: {},
-        response: { status: 200, body: allItems[0] },
+        response: { status: 200, body: firstItem },
       },
       not_found: {
         specialPath: `/api/items/${NaN}`,
