@@ -104,7 +104,7 @@ const deleteMeAvatar: RequestHandler = (req, res) => {
 > The string passed to `single()` is the expected multipart field name. It must match the key used in `formData.append()` on the client and the `name` attribute on the file input. A mismatch silently leaves `req.file` undefined without throwing an error.
 
 > [!NOTE]
-> CSRF tokens are sent in the `X-CSRF-Token` **header** by `apiMutate()`, not in the form body. The CSRF middleware validates the header before multer processes the multipart body, so upload routes require no special CSRF handling.
+> CSRF tokens are sent in the `X-CSRF-Token` **header** by `mutate()`, not in the form body. The CSRF middleware validates the header before multer processes the multipart body, so upload routes require no special CSRF handling.
 
 ## Static asset serving
 
@@ -218,7 +218,7 @@ function AvatarUploadForm() {
 }
 ```
 
-`apiMutate()` in `src/react/helpers/mutate.ts` detects `FormData` payloads automatically. It omits `Content-Type` so the browser can set the multipart boundary, while still attaching the required `X-CSRF-Token` header.
+`mutate()` in `src/react/helpers/mutate.ts` detects `FormData` payloads automatically. It omits `Content-Type` so the browser can set the multipart boundary, while still attaching the required `X-CSRF-Token` header.
 
 ## Contract tests (`tests/contracts/users.ts`)
 

@@ -87,7 +87,7 @@ import { postRoutes } from "./components/post";
 
 **Cause**: the CSRF token is missing. StartER uses a Client-Side Double-Submit pattern: every mutation request must include both a cookie and a matching header.
 
-**Solution for the browser**: this is handled automatically by the `useMutate()` hook in `src/react/helpers/mutate.ts`. If you're making requests manually (e.g., with `fetch`), use the `useMutate` hook instead.
+**Solution for the browser**: this is handled automatically by the `mutate()` helper in `src/react/helpers/mutate.ts`. If you're making requests manually (e.g., with `fetch`), use the `mutate()` function instead.
 
 ### API Client Quickstart (Postman / Insomnia / Thunder Client / curl)
 

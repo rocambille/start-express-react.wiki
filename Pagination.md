@@ -164,7 +164,7 @@ export const getOrFetch = <T>(
 When `options.headers` is provided, the cache key combines the URL and serialized headers (`url\0headers`). A utility helper extracts the total count from `Content-Range`:
 
 ```typescript
-// src/react/helpers/cache.ts
+// src/react/helpers/pagination.ts
 
 export const parseContentRangeTotal = (header: string | null): number => {
   const match = /\/(\d+)$/.exec(header ?? "");
@@ -172,7 +172,7 @@ export const parseContentRangeTotal = (header: string | null): number => {
 };
 ```
 
-Both `getOrFetch` and `parseContentRangeTotal` are imported and used in component `ItemList` (see below).
+`getOrFetch` is imported from `cache.ts` and `parseContentRangeTotal` is imported from `pagination.ts`. Both are used in component `ItemList` (see below).
 
 ### 2. Displaying paginated items
 
@@ -183,12 +183,15 @@ The `ItemList` component computes item ranges from the `?page=N` URL parameter, 
 
 import { use } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getOrFetch, parseContentRangeTotal } from "../../helpers/cache";
+import { getOrFetch, useRefresh } from "../../helpers/cache";
+import { parseContentRangeTotal } from "../../helpers/pagination";
 import Pagination from "../Pagination";
 
 const PAGE_SIZE = 10;
 
 function ItemList() {
+  useRefresh("/api/items");
+
   const [searchParams] = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const start = (page - 1) * PAGE_SIZE;

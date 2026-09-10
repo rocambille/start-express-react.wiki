@@ -113,7 +113,7 @@ useEffect(() => {
 
 ## CSRF
 
-`EventSource` ne prend pas en charge les en-têtes de requête personnalisés. Le schéma standard avec l'en-tête `X-CSRF-Token` utilisé par `apiMutate()` ne s'applique pas ici.
+`EventSource` ne prend pas en charge les en-têtes de requête personnalisés. Le schéma standard avec l'en-tête `X-CSRF-Token` utilisé par `mutate()` ne s'applique pas ici.
 
 C'est acceptable parce qu'`EventSource` n'émet que des requêtes `GET`, et que le middleware CSRF ignore les méthodes sûres. Les endpoints SSE devraient être par nature en lecture seule et ne devraient jamais muter l'état du serveur. Ils ne devraient donc pas nécessiter de protection CSRF.
 

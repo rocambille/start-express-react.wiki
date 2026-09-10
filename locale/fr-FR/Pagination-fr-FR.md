@@ -165,7 +165,7 @@ export const getOrFetch = <T>(
 Lorsque `options.headers` est fourni, la clé de cache combine l'URL et les en-têtes sérialisés (`url\0headers`). Un helper utilitaire extrait le nombre total depuis `Content-Range` :
 
 ```typescript
-// src/react/helpers/cache.ts
+// src/react/helpers/pagination.ts
 
 export const parseContentRangeTotal = (header: string | null): number => {
   const match = /\/(\d+)$/.exec(header ?? "");
@@ -173,7 +173,7 @@ export const parseContentRangeTotal = (header: string | null): number => {
 };
 ```
 
-Les deux fonctions `getOrFetch` et `parseContentRangeTotal` sont importées et utilisées dans le composant `ItemList` (voir ci-dessous).
+`getOrFetch` est importée depuis `cache.ts` et `parseContentRangeTotal` est importée depuis `pagination.ts`. Les deux fonctions sont utilisées dans le composant `ItemList` (voir ci-dessous).
 
 ### 2. Affichage des items paginés
 
@@ -184,12 +184,15 @@ Le composant `ItemList` calcule les plages d'items à partir du paramètre d'URL
 
 import { use } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getOrFetch, parseContentRangeTotal } from "../../helpers/cache";
+import { getOrFetch, useRefresh } from "../../helpers/cache";
+import { parseContentRangeTotal } from "../../helpers/pagination";
 import Pagination from "../Pagination";
 
 const PAGE_SIZE = 10;
 
 function ItemList() {
+  useRefresh("/api/items");
+
   const [searchParams] = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const start = (page - 1) * PAGE_SIZE;

@@ -21,8 +21,8 @@ Whenever a term seems obscure during a tutorial, feel free to come back and chec
 |------|------------|---------------|
 | **Suspense** | A modern React pattern allowing components to indicate a waiting state. | [[React components and hooks]] |
 | **use() / getOrFetch()** | Primitives for reading promises in components while preventing duplicate API calls. | [[React components and hooks]] |
-| **useMutate** | The standard hook to coordinate a mutation (POST/PUT/DELETE) with a UI update. | [[React components and hooks]] |
-| **RefreshContext** | A global reactive mechanism triggering page data refresh. | [[React components and hooks]] |
+| **mutate()** | The standard helper to coordinate a mutation (POST/PUT/DELETE) with CSRF protection and cache invalidation. | [[React components and hooks]] |
+| **useRefresh()** | A fine-grained reactive hook allowing components to re-suspend when their watched resource path is refreshed. | [[React components and hooks]] |
 
 ## Express
 

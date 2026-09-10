@@ -113,7 +113,7 @@ useEffect(() => {
 
 ## CSRF
 
-`EventSource` does not support custom request headers. The standard `X-CSRF-Token` header pattern used by `apiMutate()` cannot be applied here.
+`EventSource` does not support custom request headers. The standard `X-CSRF-Token` header pattern used by `mutate()` cannot be applied here.
 
 This is acceptable because `EventSource` only issues `GET` requests, and the CSRF middleware skips safe methods. SSE endpoints are inherently read-only and never mutate server state, so they do not require CSRF protection.
 

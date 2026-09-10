@@ -247,18 +247,17 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
 export default ItemForm;
 ```
 
-#### 2. Création et Édition avec `useMutate()`
+#### 2. Création et Édition avec `mutate()`
 
 `ItemCreate` et `ItemEdit` fournissent les données initiales et les fonctions de soumission à `ItemForm` :
 
 ```tsx
 // src/react/components/item/ItemCreate.tsx
 import { useNavigate } from "react-router";
-import { useMutate } from "../../helpers/mutate";
+import { mutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
 function ItemCreate() {
-  const mutate = useMutate();
   const navigate = useNavigate();
 
   const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
@@ -284,12 +283,15 @@ Le composant `ItemList` récupère et affiche les items avec pagination grâce �
 // src/react/components/item/ItemList.tsx
 import { use } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getOrFetch, parseContentRangeTotal } from "../../helpers/cache";
+import { getOrFetch, useRefresh } from "../../helpers/cache";
+import { parseContentRangeTotal } from "../../helpers/pagination";
 import Pagination from "../Pagination";
 
 const PAGE_SIZE = 10;
 
 function ItemList() {
+  useRefresh("/api/items");
+
   const [searchParams] = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const start = (page - 1) * PAGE_SIZE;
@@ -332,11 +334,14 @@ export default ItemList;
 // src/react/components/item/ItemShow.tsx
 import { use } from "react";
 import { Link, useParams } from "react-router";
-import { getOrFetch } from "../../helpers/cache";
+import { getOrFetch, useRefresh } from "../../helpers/cache";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
   const { id } = useParams();
+
+  useRefresh(`/api/items/${id}`);
+
   const item = use(getOrFetch<Item>(`/api/items/${id}`));
 
   return (
@@ -354,10 +359,9 @@ export default ItemShow;
 ```tsx
 // src/react/components/item/ItemDeleteForm.tsx
 import { useNavigate, useParams } from "react-router";
-import { useMutate } from "../../helpers/mutate";
+import { mutate } from "../../helpers/mutate";
 
 function ItemDeleteForm() {
-  const mutate = useMutate();
   const navigate = useNavigate();
   const { id } = useParams();
 

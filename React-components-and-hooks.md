@@ -1,8 +1,8 @@
-**Summary**: This page documents how data reactivity works in StartER, leveraging React's cache system and the standard `useMutate` hook.
+**Summary**: This page documents how data reactivity works in StartER, leveraging React's cache system and the standard `mutate` helper.
 
 **What you'll learn:**
 - Identify the key React components provided by StartER
-- Use the `useMe()` hook and `DataRefreshProvider`
+- Use the `useRefresh()` and `useMe()` hooks
 - Understand how forms and mutations work in StartER
 
 ## Routing, UI, and Styling
@@ -122,38 +122,45 @@ The `use(getOrFetch())` approach provides the following advantages:
 > [!TIP]
 > This basic `getOrFetch` call demonstrates component suspension. For paginated resources requiring custom headers and response parsing, see [[Pagination]].
 
-### Writing: `useMutate()` and reactivity
+### Writing: `mutate()` and reactivity
 
-The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via **DataRefreshContext** and the `useMutate` hook.
+The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via the cache invalidation layer (`src/react/helpers/cache.ts`) and the `mutate()` helper (`src/react/helpers/mutate.ts`).
 
 #### The mutation lifecycle:
-1. **Mutation**: API call (POST/PUT/DELETE) via the `apiMutate()` function.
-2. **Invalidation**: removal of stale data from the cache via `forget()`. You can also clear the entire cache by using `forget("*")`.
-3. **Refresh**: triggering a global refresh via a "tick" (a refresh counter) that forces React to re-suspend components and thus re-fetch fresh data.
+1. **Mutation**: API call (POST/PUT/DELETE) via the `mutate()` function with automatic CSRF token attachment.
+2. **Refresh & Invalidation**: Passing paths (e.g. `["/api/items"]`) to `mutate()` automatically evicts stale data from the cache via `refresh()` and signals subscribed components to re-render.
+3. **Re-rendering**: Components subscribed via `useRefresh(paths)` re-suspend and re-fetch fresh data without re-rendering unrelated parts of the app.
 
-The `useMutate` hook encapsulates these three steps:
+Using `mutate()` in components:
 
 ```tsx
 // src/react/components/item/ItemCreate.tsx
-const mutate = useMutate();
+import { mutate } from "../../helpers/mutate";
 
 const addItem = async (partialItem) => {
   await mutate(
     "/api/items",     // URL
     "post",           // Method
     partialItem,      // Request body
-    ["/api/items"]    // Paths to forget in cache
+    ["/api/items"]    // Paths to invalidate and refresh
   );
 
   // Redirect or success message
 };
 ```
 
-### DataRefreshProvider
+### Fine-grained reactivity: `useRefresh()`
 
-For this system to work, the application must be wrapped in a `<DataRefreshProvider>`. This is already configured in `src/react/routes.tsx`.
+StartER provides a fine-grained, zero-overhead subscription mechanism directly through `useRefresh`:
+- Components subscribe to updates for a specific path, multiple paths, or all paths (defaulting to `"*"`):
+  ```tsx
+  useRefresh("/api/items");
+  // Or multiple paths:
+  useRefresh(["/api/items", "/api/users"]);
 
-It provides a "global signaling" mechanism: as soon as a mutation succeeds, all components using cached (and forgotten) data will automatically update to display the most recent data.
+  const items = use(getOrFetch<Item[]>("/api/items"));
+  ```
+- When a mutation succeeds on `/api/items`, only components watching `/api/items` re-render; unrelated pages, menus, and layouts remain untouched.
 
 ### User session: `useMe()` and `<MeProvider>`
 
@@ -195,8 +202,8 @@ The `useMe()` hook exposes the following state and actions:
 
 ## Best practices and use cases
 
-* Keep UI components pure by using `use(getOrFetch(...))` for data queries and `useMutate()` for modifications.
-* Always supply the array of affected resource paths to `useMutate()` to ensure stale cached entries are cleared after a mutation.
+* Keep UI components pure by using `use(getOrFetch(...))` for data queries and `mutate()` for modifications.
+* Always supply the array of affected resource paths to `mutate()` to ensure stale cached entries are cleared after a mutation.
 * Access user state declaratively with `useMe()` rather than passing user props manually through component hierarchies.
 
 ## See also

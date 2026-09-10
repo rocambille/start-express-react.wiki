@@ -89,7 +89,7 @@ import { postRoutes } from "./components/post";
 
 **Cause** : le jeton CSRF est manquant. StartER utilise un pattern Double-Submit côté client : chaque requête de mutation doit inclure à la fois un cookie et un en-tête correspondant.
 
-**Solution pour le navigateur** : c'est géré automatiquement par le hook `useMutate()` dans `src/react/helpers/mutate.ts`. Si vous faites des requêtes manuellement (ex: avec `fetch`), utilisez plutôt le hook `useMutate`.
+**Solution pour le navigateur** : c'est géré automatiquement par la fonction `mutate()` dans `src/react/helpers/mutate.ts`. Si vous faites des requêtes manuellement (ex: avec `fetch`), utilisez plutôt la fonction `mutate()`.
 
 ### Guide rapide pour clients API (Postman / Insomnia / Thunder Client / curl)
 

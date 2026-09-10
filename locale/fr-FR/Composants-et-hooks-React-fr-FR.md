@@ -1,8 +1,8 @@
-**Résumé** : Cette page documente le fonctionnement de la réactivité des données dans StartER, s'appuyant sur le système de cache de React et le hook `useMutate`.
+**Résumé** : Cette page documente le fonctionnement de la réactivité des données dans StartER, s'appuyant sur le système de cache de React et la fonction `mutate`.
 
 **Ce que vous apprendrez :**
 - Identifier les composants React clés fournis par StartER
-- Utiliser le hook `useMe()` et le `DataRefreshProvider`
+- Utiliser les hooks `useRefresh()` et `useMe()`
 - Comprendre comment les formulaires et les mutations fonctionnent dans StartER
 
 ## Routage, UI et mise en forme
@@ -113,38 +113,45 @@ L'approche `use(getOrFetch())` procure les avantages suivants :
 > [!TIP]
 > Cet appel `getOrFetch` basique illustre la suspension de composant. Pour les ressources paginées nécessitant des en-têtes personnalisés et une analyse de réponse, voir [[Pagination|pagination-fr-FR]].
 
-### Écriture : `useMutate()` et réactivité
+### Écriture : `mutate()` et réactivité
 
-Le challenge des applications React "data-driven" est de mettre à jour l'interface après une modification (mutation). StartER résout cela via le **DataRefreshContext** et le hook `useMutate`.
+Le challenge des applications React "data-driven" est de mettre à jour l'interface après une modification (mutation). StartER résout cela via la couche d'invalidation du cache (`src/react/helpers/cache.ts`) et la fonction `mutate()` (`src/react/helpers/mutate.ts`).
 
 #### Le cycle de vie d'une mutation :
-1. **Mutation** : appel API (POST/PUT/DELETE) via la fonction `apiMutate()`.
-2. **Invalidation** : suppression des données périmées du cache via `forget()`. Il est également possible de vider intégralement le cache en utilisant `forget("*")`.
-3. **Refresh** : déclenchement d'un rafraîchissement global via un "tick" (`refreshCounter`) qui force React à re-suspendre les composants et donc à re-fetcher la donnée fraîche.
+1. **Mutation** : appel API (POST/PUT/DELETE) via la fonction `mutate()` avec attachement automatique du jeton CSRF.
+2. **Rafraîchissement & Invalidation** : passer des chemins (ex. `["/api/items"]`) à `mutate()` supprime automatiquement les données périmées du cache via `refresh()` et alerte les composants abonnés.
+3. **Re-render ciblé** : les composants abonnés via `useRefresh(paths)` se re-suspendent et re-fetchent la donnée fraîche sans forcer le re-render des composants non concernés.
 
-Le hook `useMutate` encapsule ces trois étapes :
+Utilisation de `mutate()` dans un composant :
 
 ```tsx
 // src/react/components/item/ItemCreate.tsx
-const mutate = useMutate();
+import { mutate } from "../../helpers/mutate";
 
 const addItem = async (partialItem) => {
   await mutate(
     "/api/items",     // URL
     "post",           // Méthode
     partialItem,      // Corps de la requête
-    ["/api/items"]    // Chemins à oublier dans le cache
+    ["/api/items"]    // Chemins à invalider et rafraîchir
   );
 
   // Redirection ou message de succès
 };
 ```
 
-### DataRefreshProvider
+### Réactivité ciblée : `useRefresh()`
 
-Pour que ce système fonctionne, l'application doit être enveloppée dans un `<DataRefreshProvider>`. Ce dernier est déjà configuré dans `src/react/routes.tsx`.
+StartER fournit un mécanisme d'abonnement granulaire, direct et sans overhead de contexte :
+- Les composants s'abonnent aux mises à jour d'un chemin, de plusieurs chemins ou de tous les chemins (par défaut `"*"`):
+  ```tsx
+  useRefresh("/api/items");
+  // Ou avec plusieurs chemins :
+  useRefresh(["/api/items", "/api/users"]);
 
-Il fournit un mécanisme de "global signaling" : dès qu'une mutation réussit, tous les composants utilisant des données mises en cache (et invalidées) vont se mettre à jour automatiquement pour afficher la donnée la plus récente.
+  const items = use(getOrFetch<Item[]>("/api/items"));
+  ```
+- Dès qu'une mutation réussit sur `/api/items`, seuls les composants observant `/api/items` se re-rendent ; les autres pages, menus et layouts restent inchangés.
 
 ### Session utilisateur : `useMe()` et `<MeProvider>`
 
@@ -186,8 +193,8 @@ Le hook `useMe()` expose l'état et les méthodes suivantes :
 
 ## Bonnes pratiques
 
-* Gardez les composants UI simples en utilisant `use(getOrFetch(...))` pour la lecture et `useMutate()` pour l'écriture.
-* Fournissez systématiquement le tableau des chemins d'accès impactés à `useMutate()` afin d'invalider le cache après chaque mutation.
+* Gardez les composants UI simples en utilisant `use(getOrFetch(...))` pour la lecture et `mutate()` pour l'écriture.
+* Fournissez systématiquement le tableau des chemins d'accès impactés à `mutate()` afin d'invalider le cache après chaque mutation.
 * Accédez à l'état de session de manière déclarative avec `useMe()` plutôt que de faire transiter les informations utilisateur manuellement via les props de vos composants.
 
 ## Voir aussi

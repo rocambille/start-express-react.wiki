@@ -57,9 +57,7 @@ const handleSubmit = (formData) => {
   const iso = fromInputParts(formData.date, formData.time).toISOString();
   
   // Envoi sous forme de chaîne ISO à l'API
-  await apiMutate("/api/events", "post", {
-    start_time: iso
-  });
+  await mutate("/api/events", "post", { start_time: iso });
 };
 ```
 
