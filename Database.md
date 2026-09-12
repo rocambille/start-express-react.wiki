@@ -1,6 +1,7 @@
 **Summary**: StartER relies on a native [SQLite](https://www.sqlite.org/index.html) database for persistent storage. This page details its configuration, usage, and best practices for extending it to suit your needs.
 
 **What you'll learn:**
+- Understand why StartER uses SQLite and raw SQL instead of an ORM
 - Create and modify database tables using `schema.sql`
 - Write seed data for development and testing
 - Reset and rebuild the database with CLI commands
@@ -15,6 +16,22 @@ The choice of SQLite for StartER is based on several criteria that simplify deve
 
 > [!NOTE]
 > Up to Node.js v25.7.0, the `node:sqlite` module is marked as experimental. A warning is displayed in the terminal at server startup: it is expected and does not prevent the framework from working correctly.
+
+## Why raw SQL instead of an ORM?
+
+In many modern web frameworks, an Object-Relational Mapper (ORM) like Prisma, TypeORM, or Drizzle abstracts the database behind a TypeScript DSL. StartER intentionally chooses **not** to use an ORM, favoring explicit, raw SQL queries within [[The Repository pattern]].
+
+This architectural choice delivers key benefits:
+
+* **Zero magic & complete transparency**: with an ORM, simple queries can hide N+1 select bottlenecks, unexpected joins, or eager loading overhead. With raw SQL, what you write is exactly what runs on the database engine.
+* **Deterministic, synchronous execution**: because SQLite operates locally via Node.js C bindings, queries execute synchronously without async/await overhead or promise race conditions in your data layer.
+* **Optimal AI context efficiency**: AI models understand standard ANSI SQL universally. Heavy ORMs require feeding large schema definitions and specific API signatures into the model's context window. Raw SQL statements are concise, predictable, and leave maximum context space for application business logic.
+* **Transferable developer skills**: learning SQL translates across every database and framework in the industry.
+
+> [!IMPORTANT]
+> **Zero magic doesn't mean zero safety.**
+>
+> StartER isolates every database query inside dedicated repository modules (such as `src/express/modules/item/itemRepository.ts`). Furthermore, database outputs are parsed and typed at runtime through Zod schemas (see [[AI mental model#output-parsing-vs-type-assertions]]), ensuring type safety without an ORM layer.
 
 ## Implementation in StartER
 
@@ -73,6 +90,25 @@ const insertQuery = database.prepare("insert into item (title, user_id) values (
 const result = insertQuery.run("New title", 42);
 console.log("New ID:", result.lastInsertRowid);
 ```
+
+### Quick SQL primer for repository writers
+
+Every repository in StartER follows standard SQL patterns. Here is a quick reference for common repository operations:
+
+| Operation | SQL Pattern | Node:SQLite Method |
+| :--- | :--- | :--- |
+| **Read collection** | `SELECT * FROM item WHERE user_id = ?` | `database.prepare(...).all(userId)` |
+| **Read single record** | `SELECT * FROM item WHERE id = ?` | `database.prepare(...).get(id)` |
+| **Insert record** | `INSERT INTO item (title, user_id) VALUES (?, ?)` | `database.prepare(...).run(title, userId).lastInsertRowid` |
+| **Update record** | `UPDATE item SET title = ? WHERE id = ?` | `database.prepare(...).run(title, id).changes > 0` |
+| **Soft delete** | `UPDATE item SET deleted_at = datetime('now') WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+| **Restore (undelete)** | `UPDATE item SET deleted_at = NULL WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+| **Hard delete** | `DELETE FROM item WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+
+> [!IMPORTANT]
+> **Always use prepared statement placeholders (`?`).**
+>
+> Never concatenate or interpolate values directly into your SQL strings (such as `` `SELECT * FROM item WHERE id = ${id}` ``). Using `?` positional placeholders lets SQLite safely escape and bind parameters, neutralizing SQL injection vulnerabilities.
 
 ## Build the database
 

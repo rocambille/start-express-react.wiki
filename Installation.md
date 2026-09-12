@@ -23,7 +23,22 @@ StartER combines common packages in the JS ecosystem to provide a predictable en
 
 ### Requirements
 
-Before creating your first StartER application, make sure you have [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/en/download) installed on your local machine. Additionally, you need a [GitHub](https://github.com/) account to use the StartER repository as a template.
+Before creating your first StartER application, make sure you have:
+- **[Node.js](https://nodejs.org/en/download) version 22.5.0 or higher** (required for native `node:sqlite` support; check your version with `node -v`).
+- **[Git](https://git-scm.com/downloads)** installed on your local machine.
+- A **[GitHub](https://github.com/) account** to clone or use the repository template.
+
+### Recommended background & mental models
+
+StartER is deliberately designed with a "zero-magic" philosophy: there are no black-box ORMs, no hidden compilation steps, and no heavy client-side state managers. Because StartER keeps mechanisms transparent, you will get up to speed much faster if you are comfortable with:
+
+* **Modern JavaScript & TypeScript**: native ECMAScript Modules (`import`/`export`), [Promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises), `async`/`await`, and [TypeScript interfaces/generics](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html).
+* **React fundamentals & the React 19 shift**: components, JSX, and props (see [React documentation](https://react.dev/learn)). If you are used to "traditional React" (pre-React 19) setups, note that StartER does not fetch data inside `useEffect`: it uses React 19's native [`use()`](https://react.dev/reference/react/use) and [`<Suspense>`](https://react.dev/reference/react/Suspense) boundaries.
+* **HTTP & Web standards**: standard [HTTP methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods) (GET, POST, PUT, DELETE), common [status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status) (200, 201, 204, 206, 400, 401, 403, 404), headers, and cookies.
+* **Basic SQL**: tables, primary keys, foreign keys, and basic CRUD statements (`SELECT`, `INSERT`, `UPDATE`, `DELETE`). StartER does not use an ORM, so you will write explicit prepared SQL statements (`database.prepare(...)`) — see the [SQLite tutorial](https://www.sqlitetutorial.net/) if you need a refresher.
+
+> [!TIP]
+> If any of these concepts are new to you, don't worry! StartER is designed as a learning tool. Each concept is explained in detail throughout this wiki (for example, see [[The Repository pattern]] for SQL data access and [[React components and hooks]] for data fetching).
 
 ### Creating an application from the template
 

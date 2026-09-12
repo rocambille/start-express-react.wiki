@@ -1,6 +1,7 @@
 **Résumé** : StartER repose sur une base de données [SQLite](https://www.sqlite.org/index.html) native pour assurer le stockage persistant des données de l'application. Cette page détaille sa configuration, son utilisation et les bonnes pratiques pour l'étendre selon vos besoins.
 
 **Ce que vous apprendrez :**
+- Comprendre pourquoi StartER utilise SQLite et du SQL brut plutôt qu'un ORM
 - Créer et modifier des tables avec `schema.sql`
 - Écrire des données de seed pour le développement et les tests
 - Réinitialiser et reconstruire la base de données avec les commandes CLI
@@ -15,6 +16,22 @@ Le choix de SQLite pour StartER repose sur plusieurs critères qui simplifie le 
 
 > [!NOTE]
 > Jusqu'à Node.js v25.7.0, le module `node:sqlite` est marqué comme expérimental. Un avertissement (Warning) s'affiche dans le terminal au démarrage du serveur : il est attendu et n'empêche pas le bon fonctionnement du framework.
+
+## Pourquoi du SQL brut plutôt qu'un ORM ?
+
+Dans de nombreux frameworks web modernes, un ORM (Object-Relational Mapper) tel que Prisma, TypeORM ou Drizzle masque la base de données derrière un DSL TypeScript. StartER fait délibérément le choix de **ne pas utiliser d'ORM**, privilégiant des requêtes SQL brutes et explicites au sein du [[Le pattern Repository|le-pattern-repository-fr-FR]].
+
+Ce choix architectural apporte des avantages majeurs :
+
+* **Zéro magie et transparence totale** : avec un ORM, des requêtes apparemment simples peuvent masquer des requêtes N+1 inattendues, des jointures superflues ou un chargement impatient (eager loading) lourd. Avec du SQL brut, ce que vous écrivez est exactement ce que le moteur de base de données exécute.
+* **Exécution déterministe et synchrone** : comme SQLite s'exécute localement via les liaisons C natives de Node.js, les requêtes s'exécutent de façon synchrone, sans complexité asynchrone (`async`/`await`) ni conditions de course (race conditions) dans la couche de données.
+* **Efficacité optimale pour l'IA** : les modèles d'IA comprennent universellement le SQL standard ANSI. Les ORMs lourds obligent à charger des définitions de schémas volumineuses et des APIs fluctuantes dans la fenêtre de contexte. Le SQL brut est concis, prévisible et préserve le contexte pour la logique métier.
+* **Compétences transférables** : maîtriser le SQL est une compétence durable et universelle, réutilisable sur n'importe quel SGBD et environnement technologique.
+
+> [!IMPORTANT]
+> **Zéro magie ne signifie pas zéro sécurité.**
+>
+> StartER centralise chaque requête en base dans des modules repository dédiés (comme `src/express/modules/item/itemRepository.ts`). De plus, les données retournées par la base sont validées et typées à l'exécution via des schémas Zod (voir [[Modèle mental de l'IA#parsing-de-sortie-vs-assertions-de-type|modèle-mental-de-l-ia-fr-FR]]), garantissant la sécurité des types sans couche d'abstraction supplémentaire.
 
 ## Implémentation dans StartER
 
@@ -73,6 +90,25 @@ const insertQuery = database.prepare("insert into item (title, user_id) values (
 const result = insertQuery.run("Nouveau titre", 42);
 console.log("Nouvel ID:", result.lastInsertRowid);
 ```
+
+### Guide SQL rapide pour la rédaction des repositories
+
+Chaque repository dans StartER s'appuie sur des motifs SQL éprouvés. Voici un aide-mémoire des opérations courantes :
+
+| Opération | Motif SQL | Méthode Node:SQLite |
+| :--- | :--- | :--- |
+| **Lire une collection** | `SELECT * FROM item WHERE user_id = ?` | `database.prepare(...).all(userId)` |
+| **Lire un enregistrement** | `SELECT * FROM item WHERE id = ?` | `database.prepare(...).get(id)` |
+| **Insérer un enregistrement** | `INSERT INTO item (title, user_id) VALUES (?, ?)` | `database.prepare(...).run(title, userId).lastInsertRowid` |
+| **Mettre à jour** | `UPDATE item SET title = ? WHERE id = ?` | `database.prepare(...).run(title, id).changes > 0` |
+| **Suppression douce (soft delete)** | `UPDATE item SET deleted_at = datetime('now') WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+| **Restauration (undelete)** | `UPDATE item SET deleted_at = NULL WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+| **Suppression définitive** | `DELETE FROM item WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+
+> [!IMPORTANT]
+> **Utilisez systématiquement les marqueurs de paramètres (`?`).**
+>
+> Ne concaténez ou n'interpolez jamais de variables directement dans vos chaînes SQL (ex. `` `SELECT * FROM item WHERE id = ${id}` ``). L'utilisation de marqueurs `?` garantit la liaison sécurisée des paramètres par SQLite et élimine tout risque d'injection SQL.
 
 ## Construire la base de données
 

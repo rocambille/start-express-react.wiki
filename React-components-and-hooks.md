@@ -122,6 +122,24 @@ The `use(getOrFetch())` approach provides the following advantages:
 > [!TIP]
 > This basic `getOrFetch` call demonstrates component suspension. For paginated resources requiring custom headers and response parsing, see [[Pagination]].
 
+#### The React 19 Suspense mental model
+
+If you are used to fetching data inside `useEffect` or with third-party libraries, React 19's `use()` primitive represents an important mental model shift:
+
+1. When `use(promise)` encounters a pending promise, it immediately halts the component's execution and unwinds up the React tree to find the nearest `<Suspense fallback={<Loading />}>`. React displays the fallback while the promise remains unsettled.
+2. Once the promise resolves, React re-renders the component from the top. The second time `use()` runs, the data is immediately available and rendering completes.
+3. If the promise rejects (for example, a 500 server error), the rejection bubbles up to the nearest `<ErrorBoundary>`. In StartER, `<Suspense>` handles the *pending* state, while `<ErrorBoundary>` handles the *error* state.
+
+> [!IMPORTANT]
+> **The Golden Rule: keep render idempotent.**
+>
+> Because a suspended component function will execute multiple times (once while pending, again when resolved), **never perform side-effects, state mutations, or external subscriptions before or around `use()`**. Keep your component body pure: place side-effects strictly inside event handlers, form actions, or `useEffect`.
+
+> [!IMPORTANT]
+> **Why `getOrFetch()` is essential?**
+>
+> Calling `use(fetch("/api/items"))` directly would create a brand-new Promise on every single render pass, triggering an infinite loop of suspensions. `getOrFetch()` memoizes the in-flight and resolved promises in an in-memory registry (`promisesByUrl`). All concurrent render passes share the exact same Promise instance, deduplicating network calls automatically.
+
 ### Writing: `mutate()` and reactivity
 
 The challenge for "data-driven" React applications is updating the interface after a modification (mutation). StartER solves this via the cache invalidation layer (`src/react/helpers/cache.ts`) and the `mutate()` helper (`src/react/helpers/mutate.ts`).

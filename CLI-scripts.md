@@ -41,12 +41,27 @@ For example, to create a `post` module from the `item` module:
 npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
+> [!IMPORTANT]
+> **Why no automatic route or schema injection?**
+>
+> Unlike tools such as Rails (`rails g scaffold`) or the NestJS CLI, `make:clone` deliberately avoids modifying your central route files (`src/express/routes.ts`, `src/react/routes.tsx`) or database schema via automated AST transforms.
+>
+> Automated code injection creates hidden side effects, can fail silently or mangle file formatting, and obscures how layers connect. Requiring explicit manual imports keeps your application's architecture intentional, transparent, and easy to parse for both human developers and AI coding agents.
+
 > [!TIP]
-> **Complete post-clone workflow**
-> Cloning files is only the first step. See [[Creating your first resource#the-complete-post-clone-checklist]] for the full step-by-step checklist to register routes, update the database schema, and verify your new module.
+> **The 4-step post-clone integration checklist:**
+>
+> After cloning a module, complete these manual steps:
+> 1. **Database schema**: declare the table in `src/database/schema.sql`, then rebuild with `npm run database:reset`.
+> 2. **Backend routes**: mount the new router in `src/express/routes.ts` (e.g. `router.use("/api/posts", postRoutes)`).
+> 3. **Frontend routes**: register page components and navigation links in `src/react/routes.tsx`.
+> 4. **Automated verification**: run `npm run test` to verify the cloned contracts and unit tests.
+>
+> See [[Creating your first resource#the-complete-post-clone-checklist]] for the detailed walkthrough.
 
 > [!WARNING]
 > **The clone trade-off (WET code)**
+>
 > While `make:clone` is fantastic for rapid, isolated prototyping, it favors a WET (Write Everything Twice) approach. If you find yourself repeatedly adding the same logic (like identical validation rules, formatting, or auth checks) across multiple cloned modules, it might be a good time to extract that shared logic into the `src/express/helpers/` or `src/react/helpers/` directories.
 
 ### `make:purge`

@@ -41,12 +41,27 @@ Par exemple, pour créer un module `post` à partir du module `item` :
 npm run make:clone -- src/express/modules/item src/express/modules/post Item Post
 ```
 
+> [!IMPORTANT]
+> **Pourquoi aucun enregistrement automatique des routes ou du schéma ?**
+>
+> Contrairement à des outils comme Rails (`rails g scaffold`) ou le CLI NestJS, `make:clone` évite délibérément de modifier vos fichiers centraux de routage (`src/express/routes.ts`, `src/react/routes.tsx`) ou le schéma de base de données par injection magique d'AST.
+>
+> L'injection automatique de code génère des effets de bord imprévus, peut échouer silencieusement ou corrompre la mise en page, et masque les connexions réelles entre les couches. L'obligation d'effectuer des imports manuels et explicites préserve une architecture intentionnelle, transparente et facile à appréhender, aussi bien pour le développeur que pour un agent d'IA en binôme.
+
 > [!TIP]
-> **Workflow post-clone complet**
-> Le clonage des fichiers n'est que la première étape. Consultez [[la checklist complète post-clone|créer-sa-première-ressource-fr-FR#la-checklist-post-clone-complète]] pour la checklist pas à pas permettant d'enregistrer les routes, mettre à jour la base de données et vérifier votre nouveau module.
+> **La checklist d'intégration post-clone en 4 étapes :**
+>
+> Après avoir cloné un module, finalisez son raccordement manuel :
+> 1. **Schéma de base de données** : déclarez la table dans `src/database/schema.sql`, puis reconstruisez la base avec `npm run database:reset`.
+> 2. **Routes backend** : montez le nouveau routeur dans `src/express/routes.ts` (ex. `router.use("/api/posts", postRoutes)`).
+> 3. **Routes frontend** : déclarez les composants de page et les liens de navigation dans `src/react/routes.tsx`.
+> 4. **Vérification automatisée** : lancez `npm run test` pour exécuter les contrats et tests unitaires du nouveau module.
+>
+> Consultez [[la checklist complète post-clone|créer-sa-première-ressource-fr-FR#la-checklist-post-clone-complète]] pour le guide pas à pas détaillé.
 
 > [!WARNING]
 > **Le compromis du clone (code WET)**
+>
 > Bien que `make:clone` soit pratique pour un prototypage rapide, il favorise une approche WET (Write Everything Twice). Si vous vous retrouvez à ajouter de manière répétée la même logique (comme des règles de validation identiques, du formatage ou des vérifications d'authentification) à travers plusieurs modules clonés, il est peut-être temps d'extraire cette logique partagée dans les dossiers `src/express/helpers/` ou `src/react/helpers/`.
 
 ### `make:purge`

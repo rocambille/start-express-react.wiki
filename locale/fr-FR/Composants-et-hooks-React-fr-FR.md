@@ -113,6 +113,24 @@ L'approche `use(getOrFetch())` procure les avantages suivants :
 > [!TIP]
 > Cet appel `getOrFetch` basique illustre la suspension de composant. Pour les ressources paginées nécessitant des en-têtes personnalisés et une analyse de réponse, voir [[Pagination|pagination-fr-FR]].
 
+#### Le modèle mental de React 19 et Suspense
+
+Si vous aviez l'habitude de charger vos données dans un hook `useEffect` ou via des bibliothèques tierces, la primitive `use()` de React 19 introduit un changement de modèle mental essentiel :
+
+1. Lorsque `use(promise)` lit une promesse non encore résolue, elle interrompt immédiatement l'exécution du composant et remonte dans l'arbre React jusqu'à la balise `<Suspense fallback={<Chargement />}>` la plus proche. React affiche le composant de repli (fallback) tant que la promesse est en cours.
+2. Dès que la promesse se résout, React relance le rendu du composant depuis le début. Cette fois, `use()` dispose immédiatement des données et le composant termine son affichage.
+3. Si la promesse est rejetée (par exemple une erreur serveur 500), le rejet remonte jusqu'à l'`<ErrorBoundary>` la plus proche. Dans StartER, `<Suspense>` prend en charge l'état *en attente*, tandis que `<ErrorBoundary>` prend en charge l'état *en erreur*.
+
+> [!IMPORTANT]
+> **La règle d'or : un rendu idempotent.**
+>
+> Comme la fonction du composant s'exécute plusieurs fois (une première fois lors de la suspension, puis à nouveau après résolution), **n'effectuez aucun effet de bord, mutation d'état ou souscription avant ou autour de `use()`**. Le corps du composant doit rester pur : les effets de bord appartiennent exclusivement aux gestionnaires d'événements, aux actions de formulaires ou à `useEffect`.
+
+> [!IMPORTANT]
+> **Pourquoi `getOrFetch()` est indispensable ?**
+>
+> Écrire `use(fetch("/api/items"))` directement créerait une nouvelle promesse à chaque tentative de rendu, provoquant une boucle infinie de suspensions. `getOrFetch()` mémorise les promesses en cours et résolues dans un registre en mémoire (`promisesByUrl`). Tous les rendus concurrents partagent ainsi la même instance de promesse, dédoublonnant automatiquement les requêtes réseau.
+
 ### Écriture : `mutate()` et réactivité
 
 Le challenge des applications React "data-driven" est de mettre à jour l'interface après une modification (mutation). StartER résout cela via la couche d'invalidation du cache (`src/react/helpers/cache.ts`) et la fonction `mutate()` (`src/react/helpers/mutate.ts`).

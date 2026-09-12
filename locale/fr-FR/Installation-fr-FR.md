@@ -21,9 +21,24 @@ StartER combine des packages courants de l'écosystème JS pour fournir un envir
 
 ## Installation pas à pas
 
-### Pré-requis
+### Pré-requis système
 
-Avant de créer votre première application StartER, assurez-vous que [Git](https://git-scm.com/downloads) et [Node.js](https://nodejs.org/fr/download) sont installés sur votre machine locale. De plus, vous devez posséder un compte [GitHub](https://github.com/) afin de pouvoir utiliser le dépôt StartER comme modèle (template).
+Avant de créer votre première application StartER, assurez-vous de disposer de :
+- **[Node.js](https://nodejs.org/fr/download) version 22.5.0 ou supérieure** (requis pour le support natif de `node:sqlite` ; vérifiez votre version avec `node -v`).
+- **[Git](https://git-scm.com/downloads)** installé sur votre machine locale.
+- Un **compte [GitHub](https://github.com/)** pour cloner ou utiliser le dépôt comme modèle (template).
+
+### Pré-requis conceptuels et modèle mental
+
+StartER adopte délibérément une philosophie « Zéro Magie » : aucun ORM boîte noire, aucune étape de compilation masquée, aucun gestionnaire d'état lourd côté client. Parce que StartER rend tous les mécanismes transparents, vous serez beaucoup plus à l'aise si vous avez des bases sur :
+
+* **JavaScript moderne et TypeScript** : modules ECMAScript natifs (`import`/`export`), [Promesses](https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Using_promises), `async`/`await`, et typage [TypeScript](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) (interfaces, génériques).
+* **Bases de React et transition React 19** : composants, JSX et props (voir la [documentation React](https://fr.react.dev/learn)). Si vous venez de configurations React "traditionnelles" (antérieures à React 19), notez que StartER n'effectue pas ses appels réseau dans `useEffect` : il s'appuie sur la primitive native [`use()`](https://react.dev/reference/react/use) de React 19 et sur [`<Suspense>`](https://fr.react.dev/reference/react/Suspense).
+* **Standards du Web et HTTP** : [méthodes HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Methods) (GET, POST, PUT, DELETE), [codes de statut courants](https://developer.mozilla.org/fr/docs/Web/HTTP/Status) (200, 201, 204, 206, 400, 401, 403, 404), en-têtes et cookies.
+* **Bases du langage SQL** : tables, clés primaires, clés étrangères et requêtes CRUD de base (`SELECT`, `INSERT`, `UPDATE`, `DELETE`). StartER n'utilise pas d'ORM : vous écrirez des requêtes SQL préparées explicites (`database.prepare(...)`) — voir par exemple ce [tutoriel SQLite](https://www.sqlitetutorial.net/) en cas de besoin.
+
+> [!TIP]
+> Si certains de ces concepts sont nouveaux pour vous, pas d'inquiétude ! StartER a été pensé comme un support pédagogique. Chaque notion est détaillée au fil de ce wiki (par exemple, consultez [[Le pattern Repository]] pour l'accès aux données en SQL et [[Composants et hooks React]] pour le chargement de données).
 
 ### Créer une application depuis le modèle
 
