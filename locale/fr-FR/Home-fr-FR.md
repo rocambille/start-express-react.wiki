@@ -17,7 +17,7 @@ StartER est un framework open-source Express + React conçu pour l'ère du codag
 - **Explications** : comprendre la structure des dossiers, le cycle requête-réponse, le pattern Repository, la circulation des données, Zod et les types
 - **Guides** : authentification, autorisation, sécurité, gestion des erreurs, contrats, téléversement de fichiers, pagination, gestion des dates, mise en forme, temps réel, déploiement
 - **Référence** : base de données, API, composants, scripts CLI et glossaire technique
-- **Aller plus loin** : serveur unique (SSR), transactions et migrations de base de données
+- **Aller plus loin** : serveur unique (SSR), transactions, migrations de base de données et migration PostgreSQL
 
 ## Parcours d'apprentissage
 

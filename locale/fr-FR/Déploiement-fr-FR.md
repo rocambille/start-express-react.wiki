@@ -171,9 +171,11 @@ SQLite est un moteur de base de données remarquable qui gère bien plus de traf
 
 StartER utilise du SQL brut (sans ORM), ce qui rend la migration assez directe :
 
-1. **Schéma** : votre `schema.sql` est du SQL standard. La plupart des instructions fonctionnent telles quelles dans PostgreSQL (ajustements mineurs pour `INTEGER PRIMARY KEY` → `SERIAL`).
+1. **Schéma** : votre `schema.sql` est du SQL standard. La plupart des instructions fonctionnent telles quelles dans PostgreSQL (ajustements mineurs pour `INTEGER PRIMARY KEY` → `GENERATED ALWAYS AS IDENTITY`).
 2. **Repositories** : remplacez l'import `database` par un client PostgreSQL (ex. : `pg`). Puisque les repositories utilisent des requêtes préparées avec des marqueurs `?`, vous devez principalement passer à la syntaxe `$1, $2`.
-3. **Synchrone → Asynchrone** : les appels synchrones `database.prepare().run()` doivent devenir `await client.query()`. C'est le changement le plus important, mais TypeScript vous guidera à travers chaque fichier à mettre à jour.
+3. **Synchrone → Asynchrone** : les appels synchrones `database.prepare().run()` doivent devenir `await pool.query()`.
+
+Pour un tutoriel pas à pas complet, incluant le pool de connexions avec `pg.Pool`, la conversion du DDL et les scripts de transfert de données, consultez le guide dédié : **[[Migration PostgreSQL|migration-postgresql-fr-FR]]**.
 
 > [!TIP]
 > Une bonne règle : **commencez avec SQLite, migrez quand vous avez une raison spécifique de le faire**. Une migration prématurée vers PostgreSQL ajoute de la complexité de configuration (Docker, pool de connexions, migrations) qui ralentit le prototypage, exactement ce que StartER est conçu pour accélérer.
@@ -190,3 +192,4 @@ StartER utilise du SQL brut (sans ORM), ce qui rend la migration assez directe :
 * [[Un serveur unique|un-serveur-unique-fr-FR]]
 * [[Installation|installation-fr-FR]]
 * [[Migrations de base de données|migrations-de-base-de-données-fr-FR]]
+* [[Migration PostgreSQL|migration-postgresql-fr-FR]]

@@ -17,7 +17,7 @@ StartER is an open-source Express + React framework designed for the era of agen
 - **Explanations**: understand the directory structure, the request lifecycle, the Repository pattern, data flow, validation with Zod, and types
 - **How-to guides**: authentication, authorization, security, error handling, contracts, file uploads, pagination, date management, styling, real-time, deployment
 - **Reference**: database, API, components, CLI scripts, and a technical glossary
-- **Digging deeper**: explore SSR internals, transactions, and database migrations
+- **Digging deeper**: explore SSR internals, transactions, database migrations, and horizontal scaling with PostgreSQL
 
 ## Learning paths
 
