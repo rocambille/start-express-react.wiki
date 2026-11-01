@@ -17,7 +17,7 @@ StartER separates data retrieval (Reading) from data modification (Writing).
 
 To fetch data, we advise to use React's `use` function with the `getOrFetch` utility function of StartER. These functions ensure that the same request is not sent repeatedly during re-renders.
 
-Example in `ItemList.tsx`:
+Simplified example, based on `ItemList.tsx`:
 
 ```tsx
 import { use } from "react";
@@ -187,13 +187,14 @@ User authentication state is centralized in `src/react/components/auth/MeContext
 The `<MeProvider>` component (configured at the root route in `src/react/routes.tsx`) wraps the application and exposes the current user session and authentication actions through the `useMe()` hook:
 
 ```tsx
+import MagicLinkForm from "../components/auth/MagicLinkForm";
 import { useMe } from "../components/auth/MeContext";
 
 function UserNav() {
   const { user, isAuthenticated, logout } = useMe();
 
   if (!isAuthenticated) {
-    return <a href="/login">Log in</a>;
+    return <MagicLinkForm />;
   }
 
   return (
@@ -214,7 +215,7 @@ The `useMe()` hook exposes the following state and actions:
 | `sendMagicLink` | `(email: string) => Promise<void>` | Sends a magic login link to the given email address. |
 | `verifyMagicLink` | `(token: string) => Promise<void>` | Verifies a magic link token and establishes the session. |
 | `logout` | `() => Promise<void>` | Clears the session cookie on the server and resets client user state. |
-| `updateMe` | `(data) => Promise<void>` | Updates current user profile details (nickname, email). |
+| `updateMe` | `(data) => Promise<void>` | Updates current user profile details (name, email). |
 | `updateMeAvatar` | `(file \| null) => Promise<void>` | Uploads a new avatar image or deletes the current one. |
 | `deleteMe` | `() => Promise<void>` | Deletes the current user account and logs out. |
 

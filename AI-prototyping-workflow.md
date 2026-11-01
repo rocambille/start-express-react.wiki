@@ -12,7 +12,7 @@ To move from an idea to a working feature in minutes, follow this structured loo
 ### Step 1: define the contract
 Before writing any logic, define the API behavior in `tests/contracts/`.
 * **Why?** This provides a declarative *source of truth* that the AI can parse.
-* **Action**: add your new resource and its scenarios (success, bad_request, etc.) to the `contracts` object.
+* **Action**: create a contract file for your new resource in `tests/contracts/` (e.g. `tasks.ts`), with its scenarios (success, bad_request, etc.). Contract files are discovered automatically.
 
 ### Step 2: clone the pattern
 Use the CLI to create the module structure.

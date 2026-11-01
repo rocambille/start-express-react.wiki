@@ -25,6 +25,7 @@ A sample implementation is provided in `src/express/modules/item/itemRepository.
 
 ```typescript
 import database from "../../../database";
+import { type ItemDTOWithUserId, ItemSchema } from "./itemSchemas";
 
 class ItemRepository {
   // The C of CRUD - Create operation
@@ -46,7 +47,7 @@ class ItemRepository {
 
     const row = query.get(id);
 
-    return row ? itemSchema.parse(row) : null;
+    return row ? ItemSchema.parse(row) : null;
   }
 
   // ...
@@ -63,23 +64,23 @@ SQLite does not return strict TypeScript types, but basic SQL values (`string | 
 Instead of using TypeScript type assertions (like `as Item` which would hide potential errors at compile-time without protecting execution), **StartER uses Zod for explicit runtime output parsing**:
 
 ```typescript
-import { z } from "zod";
-
-const itemSchema: z.ZodType<Item> = z.object({
+// src/express/modules/item/itemSchemas.ts
+export const ItemSchema = z.object({
   id: z.number(),
-  title: z.string(),
-  user_id: z.number()
+  title: z.string().max(255),
+  user_id: z.number(),
 });
 
-// ...
+export type Item = z.infer<typeof ItemSchema>;
 
-return itemSchema.parse(row);
+// src/express/modules/item/itemRepository.ts
+return ItemSchema.parse(row);
 ```
 
-By binding the Zod schema to the TypeScript type (`z.ZodType<Item>`), this approach guarantees that the returned object matches exactly the contract expected by the rest of the application. If the database returns unexpected data, Zod prevents unpredictable behaviors (silent bugs) by throwing a clear error.
+Because the `Item` type is inferred from this schema, this approach guarantees that the returned object matches exactly the contract expected by the rest of the application. If the database returns unexpected data, Zod prevents unpredictable behaviors (silent bugs) by throwing a clear error.
 
 > [!IMPORTANT]
-> The Output Schema in the Repository serves a completely different purpose than the Input Schema in the Validator. The Repository schema only casts raw primitives to match the TypeScript type. It does NOT enforce business constraints (like `.min(1)` or `.email()`) which belong in the Validator.
+> One schema serves both directions: `ItemSchema` parses database rows, and `ItemDTOSchema`, derived from it with `.omit()`, validates client input in the Validator. Its rules therefore also apply to stored data: a row that breaks them makes `.parse()` throw.
 
 ### Usage in Express (Actions)
 
@@ -116,7 +117,7 @@ The repository provides built-in pagination via `findAll(limit, offset)`:
     
     const rows = query.all(limit, offset);
 
-    return rows.map((row) => itemSchema.parse(row));
+    return rows.map((row) => ItemSchema.parse(row));
   }
 ```
 
@@ -138,14 +139,14 @@ The repository provides three complementary methods:
 
 | Method          | Behavior                                                        |
 |-----------------|-----------------------------------------------------------------|
-| `softDelete`    | Marks the record as deleted (`deleted_at = datetime('now')`)    |
+| `softDelete`    | Marks the record as deleted (`deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`)    |
 | `softUndelete`  | Restores a deleted record (`deleted_at = null`)                 |
 | `hardDelete`    | **Permanently** removes the record from the database            |
 
 ```typescript
   softDelete(id: number): boolean {
     const query = database.prepare(
-      "update item set deleted_at = datetime('now') where id = ?",
+      "update item set deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') where id = ?",
     );
     const result = query.run(id);
 

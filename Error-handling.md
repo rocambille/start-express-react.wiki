@@ -16,9 +16,9 @@ When something goes wrong during a request, StartER follows a clear chain:
 ┌──────────────────────────────────────────────────────────────┐
 │                    Middleware chain                          │
 │                                                              │
-│  cookieParser → csrf → json → validator → paramConverter     │
-│       │           │             │              │             │
-│       │           │        400 (bad body)  404 (not found)   │
+│  cookieParser → csrf → json → paramConverter → validator     │
+│       │           │                 │              │         │
+│       │           │        404 (not found)  400 (bad body)   │
 │       │      401 (missing                                    │
 │       │       CSRF token)                                    │
 │       ▼                                                      │
@@ -37,7 +37,7 @@ When something goes wrong during a request, StartER follows a clear chain:
                                                      │
                                                      ▼
                                              ┌────────────────┐
-                                             │ sendErrors     │
+                                             │ errorResponse  │
                                              │ (JSON response)│
                                              └────────────────┘
 ```
@@ -57,12 +57,15 @@ StartER uses `res.sendStatus()` for lightweight status handling (which sends sta
 
 | Status Code | Status Name | Express Method | Trigger / Raised By | Response Body Format |
 | :---: | :--- | :--- | :--- | :--- |
-| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (Zod validation failure) | `{ issues: ZodIssue[] }` (JSON object) |
+| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (Zod validation failure) | `ZodIssue[]` (JSON array) |
 | **`401`** | Unauthorized | `res.sendStatus(401)` | `verifyAccessToken` or `csrf` middleware | `"Unauthorized"` (plain text) |
-| **`404`** | Not Found | `res.sendStatus(404)` *(or `204` on DELETE)* | `createParamConverter` or unknown API route | `"Not Found"` (plain text) *(or empty body for 204)* |
+| **`404`** | Not Found | `res.sendStatus(404)` *(or `204` on DELETE)* | `createParamConverter` | `"Not Found"` (plain text) *(or empty body for 204)* |
 | **`409`** *(Optional)* | Conflict | `res.sendStatus(409)` | Custom action (e.g. email collision handling) | `"Conflict"` (plain text) |
 | **`422`** *(Optional)* | Unprocessable Entity | `res.status(422).json(...)` | Optional custom domain rule in your module | Custom JSON / plain text |
-| **`500`** | Internal Server Error | `sendErrors` middleware | Global error handler in `server.ts` | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+| **`500`** | Internal Server Error | `createErrorResponse` middleware | Global error handler (`src/express/helpers/errorResponse.ts`) | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+
+> [!NOTE]
+> An unknown path, even under `/api/`, is not handled by the API: it reaches the SSR catch-all, which answers with the React 404 page in HTML.
 
 ## The global error handlers
 
@@ -73,21 +76,40 @@ At the bottom of `server.ts`, two error-handling middlewares catch anything that
 const logErrors: ErrorRequestHandler = (err, req, _res, next) => {
   console.error(err);
   console.error("on req:", req.method, req.path);
+
   next(err);
 };
+app.use(logErrors);
 
 // 2. Send a structured JSON response
-const sendErrors: ErrorRequestHandler = (err, _req, res, _next) => {
-  const status = err.status ?? err.statusCode ?? 500;
-  res.status(status).json({
-    message: err.message ?? "Internal Server Error",
-    // Stack trace is only exposed in development
-    ...(isProduction ? {} : { stack: err.stack }),
-  });
-};
+app.use(createErrorResponse(isProduction));
 ```
 
-This means any uncaught error in your action will automatically result in a `500 Internal Server Error` JSON response. In development, the stack trace is included for debugging. In production, it is hidden.
+`createErrorResponse` is defined in `src/express/helpers/errorResponse.ts`:
+
+```typescript
+export const createErrorResponse =
+  (isProduction: boolean): ErrorRequestHandler =>
+  (err, _req, res, _next) => {
+    if (err instanceof MulterError && err.code === "LIMIT_FILE_SIZE") {
+      res.sendStatus(400);
+      return;
+    }
+
+    const status = err.status ?? err.statusCode ?? 500;
+    const isServerError = status >= 500;
+
+    res.status(status).json({
+      message:
+        isProduction && isServerError
+          ? "Internal Server Error"
+          : (err.message ?? "Internal Server Error"),
+      ...(isProduction ? {} : { stack: err.stack }),
+    });
+  };
+```
+
+This means any uncaught error in your action will automatically result in a `500 Internal Server Error` JSON response. In development, the message and the stack trace are included for debugging. In production, the stack trace is hidden, and so is the message of every 5xx error, which may reveal SQL queries, SMTP hosts or file paths. The message of a 4xx error is kept: it is meant for the user. A file over the upload size limit gets a plain `400`.
 
 ## When to catch errors in your actions
 
@@ -148,7 +170,7 @@ Express 5 supports the `err.status` convention. You can create errors with speci
 
 ```typescript
 const edit: RequestHandler = (req, res) => {
-  const updated = itemRepository.update(req.item.id, req.body);
+  const updated = itemRepository.update(req.body);
 
   if (!updated) {
     // The row existed when the param converter ran,
@@ -162,7 +184,7 @@ const edit: RequestHandler = (req, res) => {
 };
 ```
 
-The global `sendErrors` handler will read `err.status` and use it as the HTTP status code.
+The global `createErrorResponse` handler will read `err.status` and use it as the HTTP status code. In production, the error message only reaches the client for statuses below 500.
 
 ## Error responses and security
 

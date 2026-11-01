@@ -24,7 +24,7 @@ StartER combine des packages courants de l'écosystème JS pour fournir un envir
 ### Pré-requis système
 
 Avant de créer votre première application StartER, assurez-vous de disposer de :
-- **[Node.js](https://nodejs.org/fr/download) version 22.5.0 ou supérieure** (requis pour le support natif de `node:sqlite` ; vérifiez votre version avec `node -v`).
+- **[Node.js](https://nodejs.org/fr/download) version 22.22.2 ou supérieure en 22.x, 24.15.0 ou supérieure en 24.x, ou 26 et au-delà** (requis par `node:sqlite` et les dépendances du projet ; vérifiez votre version avec `node -v`).
 - **[Git](https://git-scm.com/downloads)** installé sur votre machine locale.
 - Un **compte [GitHub](https://github.com/)** pour cloner ou utiliser le dépôt comme modèle (template).
 
@@ -93,7 +93,7 @@ Maintenant, vous pouvez [cloner votre dépôt](https://docs.github.com/en/reposi
     > Cloning into `YOUR-REPOSITORY`...
     > remote: Counting objects: 10, done.
     > remote: Compressing objects: 100% (8/8), done.
-    > remove: Total 10 (delta 1), reused 10 (delta 1)
+    > remote: Total 10 (delta 1), reused 10 (delta 1)
     > Unpacking objects: 100% (10/10), done.
     ```
 

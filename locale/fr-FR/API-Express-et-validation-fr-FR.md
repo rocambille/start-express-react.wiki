@@ -136,20 +136,23 @@ StartER fournit 4 modules natifs (`health`, `auth`, `user`, `item`). Le tableau 
 | **health** | `GET` | `/api/health` | Non | Non | *Aucun* | `200 OK` | `{ hello: "world" }` |
 | | `POST` | `/api/health` | Non | Oui | `{ ...customJson }` | `200 OK` | Miroir du JSON d'entrée |
 | | `DELETE` | `/api/health` | Non | Oui | *Aucun* | `204 No Content` | *Vide* |
-| **auth** | `POST` | `/api/auth/magic_link` | Non | Oui | `{ email: string }` | `204 No Content` | *Vide* + Envoi email |
+| **auth** | `POST` | `/api/auth/magic-link` | Non | Oui | `{ email: string }` | `204 No Content` | *Vide* + Envoi email |
 | | `POST` | `/api/auth/verify` | Non | Oui | `{ token: string }` | `201 Created` | Objet `User` + Cookie |
-| | `POST` | `/api/auth/logout` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* + Cookie effacé |
+| | `POST` | `/api/auth/logout` | Non | Oui | *Aucun* | `204 No Content` | *Vide* + Cookie effacé |
 | **user** | `GET` | `/api/users/me` | Oui | Non | *Aucun* | `200 OK` | Objet `User` |
 | | `PUT` | `/api/users/me` | Oui | Oui | `{ email: string, name: string }` | `204 No Content` | *Vide* |
 | | `DELETE` | `/api/users/me` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
-| **item** | `GET` | `/api/items` | Non | Non | `Range: items=début-fin` (en-tête) | `206 Partial Content` | Tranche `Item[]` + en-tête `Content-Range` |
+| | `POST` | `/api/users/me/avatar` | Oui | Oui | `multipart/form-data` (champ `avatar`) | `201 Created` | `{ avatar_url: string }` |
+| | `DELETE` | `/api/users/me/avatar` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
+| | `GET` | `/uploads/avatars/:filename` | Oui | Non | *Aucun* | `200 OK` | Fichier image |
+| **item** | `GET` | `/api/items` | Non | Non | `Range: items=début-fin` (en-tête) | `206 Partial Content` (`200 OK` avec `[]` si la collection est vide) | Tranche `Item[]` + en-tête `Content-Range` |
 | | `POST` | `/api/items` | Oui | Oui | `{ title: string }` | `201 Created` | `{ insertId: number }` |
-| | `GET` | `/api/items/:itemId` | Oui | Non | *Aucun* | `200 OK` | Objet `Item` |
+| | `GET` | `/api/items/:itemId` | Non | Non | *Aucun* | `200 OK` | Objet `Item` |
 | | `PUT` | `/api/items/:itemId` | Oui | Oui | `{ title: string }` | `204 No Content` | *Vide* |
 | | `DELETE` | `/api/items/:itemId` | Oui | Oui | *Aucun* | `204 No Content` | *Vide* |
 
 > [!TIP]
-> **Contrats d'API exécutables** : Ce tableau est continuellement vérifié par des tests de contrat automatisés définis dans [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). L'exécution de `npm run test` valide ces contrats pour garantir une synchronisation parfaite entre la documentation et le code.
+> **Contrats d'API exécutables** : Le comportement décrit dans ce tableau est contrôlé par des tests de contrat automatisés définis dans [`tests/contracts/`](https://github.com/rocambille/start-express-react/tree/main/tests/contracts). L'exécution de `npm run test` lance ces contrats sur l'implémentation.
 >
 > **Tester avec Postman ou curl** : Consultez la page [[Dépannage|dépannage-fr-FR]] pour obtenir un guide récapitulatif des en-têtes requis (`Range`, `X-CSRF-Token`, cookies).
 

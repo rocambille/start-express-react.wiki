@@ -71,6 +71,8 @@ Le helper `getOrFetch` dans `src/react/helpers/cache.ts` stocke les réponses AP
 1. **Cache hit** : retourne immédiatement la Promesse stockée (aucun appel réseau).
 2. **Cache miss** : crée une Promesse `fetch()`, la stocke dans la Map, et la retourne.
 
+Voici le cœur de la logique, simplifié. Consultez `cache.ts` pour le paramètre `options`, le TTL et le cache réservé au navigateur (côté serveur, chaque appel lance un fetch) :
+
 ```typescript
 export const getOrFetch = <T>(url: string): Promise<T> => {
   const cachedPromise = promisesByUrl.get(url);
@@ -199,7 +201,7 @@ La fonction `refresh` prend en charge à la fois l'invalidation du cache et les 
 
 * **Préfixe de chemin** : `refresh("/api/items")` supprime toutes les entrées dont la clé commence par `"/api/items"` (incluant `"/api/items/1"`, `"/api/items/2"`, etc.) et notifie les composants abonnés.
 * **Plusieurs chemins** : `refresh(["/api/items", "/api/users"])` supprime les entrées correspondantes et notifie les composants pour plusieurs chemins.
-* **Wildcard / Valeur par défaut** : `refresh("*")` ou appeler `refresh()` sans argument vide l'intégralité du cache et notifie les abonnés globaux.
+* **Wildcard / Valeur par défaut** : `refresh("*")` ou appeler `refresh()` sans argument vide l'intégralité du cache et notifie tous les abonnés.
 
 ## Bonnes pratiques
 

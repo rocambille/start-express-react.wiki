@@ -16,9 +16,9 @@ Quand quelque chose échoue pendant une requête, StartER suit une chaîne clair
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Chaîne de middlewares                        │
 │                                                                 │
-│  cookieParser → csrf → json → validateur → paramConverter       │
-│       │           │             │              │                │
-│       │           │        400 (body invalide) 404 (introuvable)|
+│  cookieParser → csrf → json → paramConverter → validateur       │
+│       │           │                 │              │            │
+│       │           │        404 (introuvable) 400 (body invalide)│
 │       │      401 (jeton                                         │
 │       │       CSRF absent)                                      │
 │       ▼                                                         │
@@ -37,7 +37,7 @@ Quand quelque chose échoue pendant une requête, StartER suit une chaîne clair
                                                  │
                                                  ▼
                                          ┌────────────────┐
-                                         │ sendErrors     │
+                                         │ errorResponse  │
                                          │ (réponse JSON) │
                                          └────────────────┘
 ```
@@ -57,12 +57,15 @@ StartER utilise `res.sendStatus()` pour la gestion légère des statuts (qui env
 
 | Code de statut | Nom du statut | Méthode Express | Déclencheur / Middleware | Format du corps de réponse |
 | :---: | :--- | :--- | :--- | :--- |
-| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (échec de validation Zod) | `{ issues: ZodIssue[] }` (objet JSON) |
+| **`400`** | Bad Request | `res.status(400).json(...)` | `createValidator` (échec de validation Zod) | `ZodIssue[]` (tableau JSON) |
 | **`401`** | Unauthorized | `res.sendStatus(401)` | Middleware `verifyAccessToken` ou `csrf` | `"Unauthorized"` (texte brut) |
-| **`404`** | Not Found | `res.sendStatus(404)` *(ou `204` sur DELETE)* | `createParamConverter` ou route API inconnue | `"Not Found"` (texte brut) *(ou corps vide pour 204)* |
+| **`404`** | Not Found | `res.sendStatus(404)` *(ou `204` sur DELETE)* | `createParamConverter` | `"Not Found"` (texte brut) *(ou corps vide pour 204)* |
 | **`409`** *(Optionnel)* | Conflict | `res.sendStatus(409)` | Action personnalisée (ex: gestion de doublon d'email) | `"Conflict"` (texte brut) |
 | **`422`** *(Optionnel)* | Unprocessable Entity | `res.status(422).json(...)` | Règle métier optionnelle dans votre module | JSON ou texte brut personnalisé |
-| **`500`** | Internal Server Error | Middleware `sendErrors` | Gestionnaire d'erreurs global dans `server.ts` | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+| **`500`** | Internal Server Error | Middleware `createErrorResponse` | Gestionnaire d'erreurs global (`src/express/helpers/errorResponse.ts`) | Dev: `{ message, stack }`<br>Prod: `{ message: "Internal Server Error" }` |
+
+> [!NOTE]
+> Un chemin inconnu, même sous `/api/`, n'est pas traité par l'API : il atteint le catch-all SSR, qui répond avec la page 404 de React en HTML.
 
 ## Les gestionnaires d'erreurs globaux
 
@@ -73,21 +76,40 @@ En bas de `server.ts`, deux middlewares de gestion d'erreurs interceptent tout c
 const logErrors: ErrorRequestHandler = (err, req, _res, next) => {
   console.error(err);
   console.error("on req:", req.method, req.path);
+
   next(err);
 };
+app.use(logErrors);
 
 // 2. Envoyer une réponse JSON structurée
-const sendErrors: ErrorRequestHandler = (err, _req, res, _next) => {
-  const status = err.status ?? err.statusCode ?? 500;
-  res.status(status).json({
-    message: err.message ?? "Internal Server Error",
-    // La stack trace n'est exposée qu'en développement
-    ...(isProduction ? {} : { stack: err.stack }),
-  });
-};
+app.use(createErrorResponse(isProduction));
 ```
 
-Cela signifie que toute erreur non interceptée dans votre action produira automatiquement une réponse `500 Internal Server Error` en JSON. En développement, la stack trace est incluse pour faciliter le débogage. En production, elle est masquée.
+`createErrorResponse` est défini dans `src/express/helpers/errorResponse.ts` :
+
+```typescript
+export const createErrorResponse =
+  (isProduction: boolean): ErrorRequestHandler =>
+  (err, _req, res, _next) => {
+    if (err instanceof MulterError && err.code === "LIMIT_FILE_SIZE") {
+      res.sendStatus(400);
+      return;
+    }
+
+    const status = err.status ?? err.statusCode ?? 500;
+    const isServerError = status >= 500;
+
+    res.status(status).json({
+      message:
+        isProduction && isServerError
+          ? "Internal Server Error"
+          : (err.message ?? "Internal Server Error"),
+      ...(isProduction ? {} : { stack: err.stack }),
+    });
+  };
+```
+
+Cela signifie que toute erreur non interceptée dans votre action produira automatiquement une réponse `500 Internal Server Error` en JSON. En développement, le message et la stack trace sont inclus pour faciliter le débogage. En production, la stack trace est masquée, tout comme le message de chaque erreur 5xx, qui pourrait révéler des requêtes SQL, des hôtes SMTP ou des chemins de fichiers. Le message d'une erreur 4xx est conservé : il est destiné à l'utilisateur. Un fichier dépassant la limite de téléversement reçoit un simple `400`.
 
 ## Quand intercepter les erreurs dans vos actions
 
@@ -148,7 +170,7 @@ Express 5 supporte la convention `err.status`. Vous pouvez créer des erreurs av
 
 ```typescript
 const edit: RequestHandler = (req, res) => {
-  const updated = itemRepository.update(req.item.id, req.body);
+  const updated = itemRepository.update(req.body);
 
   if (!updated) {
     // La ligne existait quand le param converter a tourné,
@@ -162,7 +184,7 @@ const edit: RequestHandler = (req, res) => {
 };
 ```
 
-Le gestionnaire global `sendErrors` lira `err.status` et l'utilisera comme code de statut HTTP.
+Le gestionnaire global `createErrorResponse` lira `err.status` et l'utilisera comme code de statut HTTP. En production, le message d'erreur n'atteint le client que pour les statuts inférieurs à 500.
 
 ## Réponses d'erreur et sécurité
 

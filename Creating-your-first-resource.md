@@ -54,7 +54,7 @@ npm run make:clone -- src/react/components/item src/react/components/post Item P
 7. **Verification & contracts**:
    - Run `npm run types:check` to ensure there are no TypeScript errors.
    - Run `npm run biome:check` (or `npm run biome:fix`) to ensure formatting standards.
-   - If using contract testing, add your resource fixtures in `tests/fixtures/post.ts`, register `seedPosts` in `tests/fixtures/index.ts`, and define contract cases in `tests/contracts/post.ts`.
+   - If using contract testing, add your resource fixtures in `tests/fixtures/posts.ts`, register `seedPosts` in `tests/fixtures/index.ts`, and define contract cases in `tests/contracts/posts.ts`.
    - Run `npm run test` to verify contracts and application integrity.
 
 ## Track 2: Step-by-step tutorial (building from scratch)
@@ -66,12 +66,12 @@ In our Zero-Config architecture with [SQLite](https://www.sqlite.org/index.html)
 1. **Schema update**: Open `src/database/schema.sql` and add the `CREATE TABLE` declaration. Something like this:
    ```sql
    create table item (
-     id integer primary key autoincrement,
-     title text not null,
+     id integer primary key not null,
+     title varchar(255) not null,
+     created_at datetime default (strftime('%Y-%m-%dT%H:%M:%SZ')),
+     deleted_at datetime default null,
      user_id integer not null,
-     created_at text not null default (datetime('now')),
-     deleted_at text,
-     foreign key (user_id) references user(id)
+     foreign key(user_id) references user(id) on delete cascade
    );
    ```
 2. **Development seed data (optional)**: Add initial test rows to `src/database/seeder.sql` for your local development database.
@@ -103,20 +103,283 @@ src/express
         └── itemValidators.ts     # Input validation middleware
 ```
 
-#### 1. Route definitions & The Authentication Wall
+#### 1. Schemas and shared type
+
+The module starts with `itemSchemas.ts`, its single source of truth: `ItemSchema` parses database rows, and `ItemDTOSchema`, derived from it, validates client input:
+
+```typescript
+// src/express/modules/item/itemSchemas.ts
+import { z } from "zod";
+
+export const ItemSchema = z.object({
+  id: z.number(),
+  title: z.string().max(255),
+  user_id: z.number(),
+});
+
+export type Item = z.infer<typeof ItemSchema>;
+
+export const ItemDTOSchema = ItemSchema.omit({
+  id: true,
+  user_id: true,
+});
+
+export type ItemDTO = z.infer<typeof ItemDTOSchema>;
+
+export type ItemDTOWithUserId = ItemDTO & {
+  user_id: User["id"];
+};
+```
+
+Declare the ambient `Item` type in `src/types/index.d.ts`, so that Express and React can both use it:
+
+```typescript
+// src/types/index.d.ts
+type Item = import("../express/modules/item/itemSchemas").Item;
+```
+
+#### 2. Repository queries
+
+The repository holds all the SQL of the resource. Read queries ignore soft-deleted rows and parse results through `ItemSchema`:
+
+```typescript
+// src/express/modules/item/itemRepository.ts
+import database from "../../../database";
+import { type ItemDTOWithUserId, ItemSchema } from "./itemSchemas";
+
+class ItemRepository {
+  create(item: ItemDTOWithUserId): Item["id"] {
+    const result = database
+      .prepare("insert into item (title, user_id) values (?, ?)")
+      .run(item.title, item.user_id);
+
+    return Number(result.lastInsertRowid);
+  }
+
+  find(id: Item["id"]): Item | null {
+    const row = database
+      .prepare(
+        "select id, title, user_id from item where id = ? and deleted_at is null",
+      )
+      .get(id);
+
+    return row ? ItemSchema.parse(row) : null;
+  }
+
+  findAll(limit: number, offset: number): Item[] {
+    const rows = database
+      .prepare(
+        "select id, title, user_id from item where deleted_at is null limit ? offset ?",
+      )
+      .all(limit, offset);
+
+    return rows.map((row) => ItemSchema.parse(row));
+  }
+
+  count(): number {
+    const row = database
+      .prepare("select count(*) as total from item where deleted_at is null")
+      .get();
+
+    return Number(row?.total);
+  }
+
+  update(item: Item): boolean {
+    const result = database
+      .prepare(
+        "update item set title = ?, user_id = ? where id = ? and deleted_at is null",
+      )
+      .run(item.title, item.user_id, item.id);
+
+    return result.changes > 0;
+  }
+
+  softDelete(id: Item["id"]): boolean {
+    const result = database
+      .prepare(
+        "update item set deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') where id = ?",
+      )
+      .run(id);
+
+    return result.changes > 0;
+  }
+
+  softUndelete(id: Item["id"]): boolean {
+    const result = database
+      .prepare("update item set deleted_at = null where id = ?")
+      .run(id);
+
+    return result.changes > 0;
+  }
+
+  hardDelete(id: Item["id"]): boolean {
+    const result = database.prepare("delete from item where id = ?").run(id);
+
+    return result.changes > 0;
+  }
+}
+
+export default new ItemRepository();
+```
+
+#### 3. Param converter and validators
+
+The param converter loads the item named in the URL into `req.item`, and answers `404` (or `204` on `DELETE`) if it does not exist:
+
+```typescript
+// src/express/modules/item/itemParamConverter.ts
+declare global {
+  namespace Express {
+    interface Request {
+      item: Item;
+    }
+  }
+}
+
+import { createParamConverter } from "../../helpers/paramConverter";
+import itemRepository from "./itemRepository";
+
+export default createParamConverter(itemRepository, "item");
+```
+
+Validators check client input, then inject trusted values on the server side:
+
+```typescript
+// src/express/modules/item/itemValidators.ts
+import { createValidator } from "../../helpers/validation";
+import { ItemDTOSchema } from "./itemSchemas";
+
+const add = createValidator(
+  { body: ItemDTOSchema },
+  {
+    inject: (req) => ({
+      user_id: req.me.id, // Trusted from auth middleware
+    }),
+  },
+);
+
+const edit = createValidator(
+  { body: ItemDTOSchema },
+  {
+    inject: (req) => ({
+      id: req.item.id, // Trusted from param converter
+      user_id: req.me.id, // Trusted from auth middleware
+    }),
+  },
+);
+
+export default {
+  add,
+  edit,
+};
+```
+
+#### 4. Actions
+
+Actions handle HTTP mechanics while delegating database queries to the repository. `browse` implements HTTP Range semantics (see [[Pagination]] for the details):
+
+```typescript
+// src/express/modules/item/itemActions.ts
+import type { RequestHandler } from "express";
+
+import itemRepository from "./itemRepository";
+
+const browse: RequestHandler = (req, res) => {
+  res.setHeader("Accept-Ranges", "items");
+
+  const match = req.headers.range?.match(/^items=(\d+)-(\d+)$/);
+
+  if (!match) {
+    res.sendStatus(400);
+    return;
+  }
+
+  const [start, end] = [Number(match[1]), Number(match[2])];
+
+  const total = itemRepository.count();
+
+  if (total === 0) {
+    res.setHeader("Content-Range", "items */0");
+    res.status(200).json([]);
+
+    return;
+  }
+
+  if (start < 0 || start > end || start >= total) {
+    res.setHeader("Content-Range", `items */${total}`);
+    res.sendStatus(416);
+
+    return;
+  }
+
+  const limit = end - start + 1;
+  const items = itemRepository.findAll(limit, start);
+
+  res.setHeader(
+    "Content-Range",
+    `items ${start}-${Math.min(end, total - 1)}/${total}`,
+  );
+  res.status(206).json(items);
+};
+
+const read: RequestHandler = (req, res) => {
+  res.json(req.item);
+};
+
+const edit: RequestHandler = (req, res) => {
+  itemRepository.update(req.body);
+
+  res.sendStatus(204);
+};
+
+const add: RequestHandler = (req, res) => {
+  const insertId = itemRepository.create(req.body);
+
+  res.status(201).json({ insertId });
+};
+
+const destroy: RequestHandler = (req, res) => {
+  itemRepository.softDelete(req.item.id);
+
+  res.sendStatus(204);
+};
+
+export default {
+  browse,
+  read,
+  edit,
+  add,
+  destroy,
+};
+```
+
+#### 5. Route definitions & The Authentication Wall
 
 The module entry point (`itemRoutes.ts`) creates an isolated router instance. StartER utilizes an **Authentication Wall** to cleanly separate public endpoints from protected ones:
 
 ```typescript
 // src/express/modules/item/itemRoutes.ts
-import { Router } from "express";
+import { type RequestHandler, Router } from "express";
 import authActions from "../auth/authActions";
 import itemActions from "./itemActions";
+import itemParamConverter from "./itemParamConverter";
 import itemValidators from "./itemValidators";
 
 const router = Router();
 const BASE_PATH = "/api/items";
-const ITEM_PATH = "/api/items/:id";
+const ITEM_PATH = "/api/items/:itemId";
+
+// Resolve :itemId into req.item (404 if missing, 204 on DELETE)
+router.param("itemId", itemParamConverter.convert);
+
+// Only the owner can change an item
+const checkAccess: RequestHandler = (req, res, next) => {
+  if (req.item.user_id === req.me.id) {
+    next();
+  } else {
+    res.sendStatus(403);
+  }
+};
 
 // ── 1. Public routes (no authentication required) ───────────────
 router.get(BASE_PATH, itemActions.browse);
@@ -127,43 +390,25 @@ router.use(BASE_PATH, authActions.verifyAccessToken);
 
 // ── 3. Authenticated routes (everything below requires login) ───
 router.post(BASE_PATH, itemValidators.add, itemActions.add);
-router.put(ITEM_PATH, itemValidators.edit, itemActions.edit);
-router.delete(ITEM_PATH, itemActions.destroy);
+
+router
+  .route(ITEM_PATH)
+  .all(checkAccess)
+  .put(itemValidators.edit, itemActions.edit)
+  .delete(itemActions.destroy);
 
 export default router;
 ```
 
-#### 2. Registering module routes
+#### 6. Registering module routes
 
 Mount your module router in the root `src/express/routes.ts`:
 
 ```typescript
 // src/express/routes.ts
-import { Router } from "express";
 import itemRoutes from "./modules/item/itemRoutes";
 
-const router = Router();
-
 router.use(itemRoutes);
-
-export default router;
-```
-
-#### 3. Isolating actions and repository queries
-
-Actions handle HTTP mechanics while delegating database queries to the repository:
-
-```typescript
-// src/express/modules/item/itemActions.ts
-import type { RequestHandler } from "express";
-import itemRepository from "./itemRepository";
-
-const browse: RequestHandler = (_req, res) => {
-  const items = itemRepository.findAll();
-  res.json(items);
-};
-
-export default { browse /*, read, edit, add, destroy */ };
 ```
 
 > [!TIP]
@@ -198,8 +443,10 @@ import { z } from "zod";
 import type { $ZodIssue as ZodIssue } from "zod/v4/core";
 import { FormError, hasError } from "../FormError";
 
-const itemSchema = z.object({
-  title: z.string().min(1, "The title is required"),
+type ItemFormValues = Pick<Item, "title">;
+
+const ItemFormSchema: z.ZodType<ItemFormValues> = z.object({
+  title: z.string().min(1, "Title is required"),
 });
 
 interface ItemFormProps extends PropsWithChildren {
@@ -215,7 +462,7 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
     <form
       aria-label="item form"
       action={(formData) => {
-        const parsed = itemSchema.safeParse(Object.fromEntries(formData));
+        const parsed = ItemFormSchema.safeParse(Object.fromEntries(formData));
 
         if (!parsed.success) {
           setErrors(parsed.error.issues);
@@ -238,7 +485,6 @@ function ItemForm({ children, defaultValue, action }: ItemFormProps) {
         />
         <FormError issues={errors} name="title" id={`${titleId}-error`} />
       </p>
-
       {children}
     </form>
   );
@@ -253,20 +499,34 @@ export default ItemForm;
 
 ```tsx
 // src/react/components/item/ItemCreate.tsx
+import { useCallback } from "react";
 import { useNavigate } from "react-router";
+
 import { mutate } from "../../helpers/mutate";
 import ItemForm from "./ItemForm";
 
 function ItemCreate() {
   const navigate = useNavigate();
 
-  const addItem = async (partialItem: Omit<Item, "id" | "user_id">) => {
-    await mutate("/api/items", "post", partialItem, ["/api/items"]);
-    navigate("/items");
+  const addItem = useCallback(
+    async (partialItem: Omit<Item, "id" | "user_id">) => {
+      const response = await mutate("/api/items", "post", partialItem, [
+        "/api/items",
+      ]);
+
+      const { insertId } = await response.json();
+
+      navigate(`/items/${insertId}`);
+    },
+    [navigate],
+  );
+
+  const newItem = {
+    title: "",
   };
 
   return (
-    <ItemForm defaultValue={{ title: "" }} action={addItem}>
+    <ItemForm defaultValue={newItem} action={addItem}>
       <button type="submit">Add</button>
     </ItemForm>
   );
@@ -275,9 +535,47 @@ function ItemCreate() {
 export default ItemCreate;
 ```
 
+```tsx
+// src/react/components/item/ItemEdit.tsx
+import { use, useCallback } from "react";
+import { useNavigate, useParams } from "react-router";
+import { getOrFetch, useRefresh } from "../../helpers/cache";
+import { mutate } from "../../helpers/mutate";
+import ItemForm from "./ItemForm";
+
+function ItemEdit() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+
+  useRefresh(`/api/items/${id}`);
+
+  const editItem = useCallback(
+    async (partialItem: Omit<Item, "id" | "user_id">) => {
+      await mutate(`/api/items/${id}`, "put", partialItem, [
+        "/api/items",
+        `/api/items/${id}`,
+      ]);
+
+      navigate(`/items/${id}`);
+    },
+    [id, navigate],
+  );
+
+  const item = use(getOrFetch<Item>(`/api/items/${id}`));
+
+  return (
+    <ItemForm defaultValue={item} action={editItem}>
+      <button type="submit">Edit</button>
+    </ItemForm>
+  );
+}
+
+export default ItemEdit;
+```
+
 #### 3. Browsing items (`ItemList.tsx`)
 
-The `ItemList` component retrieves and displays items with pagination using `use(getOrFetch(...))`:
+The `ItemList` component retrieves and displays items with pagination using `use(getOrFetch(...))`. The link to create an item is only shown to authenticated users:
 
 ```tsx
 // src/react/components/item/ItemList.tsx
@@ -285,12 +583,15 @@ import { use } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getOrFetch, useRefresh } from "../../helpers/cache";
 import { parseContentRangeTotal } from "../../helpers/pagination";
+import { useMe } from "../auth/MeContext";
 import Pagination from "../Pagination";
 
 const PAGE_SIZE = 10;
 
 function ItemList() {
   useRefresh("/api/items");
+
+  const { isAuthenticated } = useMe();
 
   const [searchParams] = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
@@ -310,7 +611,12 @@ function ItemList() {
   return (
     <>
       <h1>Items</h1>
-      <Link to="/items/new">Add</Link>
+      {isAuthenticated && (
+        <Link to="/items/new" data-testid="items-new">
+          Add
+        </Link>
+      )}
+
       <ul>
         {items.map((item) => (
           <li key={item.id}>
@@ -328,16 +634,18 @@ export default ItemList;
 
 #### 4. Details and Deletion (`ItemShow.tsx` & `ItemDeleteForm.tsx`)
 
-`ItemShow` displays a single item and embeds `ItemDeleteForm` for removal:
+`ItemShow` displays a single item and, for its owner only, the edit link and `ItemDeleteForm`:
 
 ```tsx
 // src/react/components/item/ItemShow.tsx
 import { use } from "react";
 import { Link, useParams } from "react-router";
 import { getOrFetch, useRefresh } from "../../helpers/cache";
+import { useMe } from "../auth/MeContext";
 import ItemDeleteForm from "./ItemDeleteForm";
 
 function ItemShow() {
+  const { user } = useMe();
   const { id } = useParams();
 
   useRefresh(`/api/items/${id}`);
@@ -347,8 +655,17 @@ function ItemShow() {
   return (
     <>
       <h1>{item.title}</h1>
-      <Link to={`/items/${item.id}/edit`}>Edit</Link>
-      <ItemDeleteForm />
+      {user?.id === item.user_id && (
+        <>
+          <Link
+            to={`/items/${item.id}/edit`}
+            data-testid={`items-edit-${item.id}`}
+          >
+            Edit
+          </Link>
+          <ItemDeleteForm />
+        </>
+      )}
     </>
   );
 }
@@ -358,20 +675,23 @@ export default ItemShow;
 
 ```tsx
 // src/react/components/item/ItemDeleteForm.tsx
+import { useCallback } from "react";
 import { useNavigate, useParams } from "react-router";
+
 import { mutate } from "../../helpers/mutate";
 
 function ItemDeleteForm() {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const deleteItem = async () => {
+  const deleteItem = useCallback(async () => {
     await mutate(`/api/items/${id}`, "delete", null, [
       "/api/items",
       `/api/items/${id}`,
     ]);
+
     navigate("/items");
-  };
+  }, [id, navigate]);
 
   return (
     <form action={deleteItem}>
@@ -390,17 +710,47 @@ Export route definitions from `src/react/components/item/index.tsx` and register
 ```tsx
 // src/react/components/item/index.tsx
 import type { RouteObject } from "react-router";
+
 import ItemCreate from "./ItemCreate";
 import ItemEdit from "./ItemEdit";
 import ItemList from "./ItemList";
 import ItemShow from "./ItemShow";
 
 export const itemRoutes: RouteObject[] = [
-  { path: "/items/new", element: <ItemCreate /> },
-  { path: "/items/:id/edit", element: <ItemEdit /> },
-  { path: "/items", element: <ItemList /> },
-  { path: "/items/:id", element: <ItemShow /> },
+  {
+    path: "/items/new",
+    element: <ItemCreate />,
+  },
+  {
+    path: "/items/:id/edit",
+    element: <ItemEdit />,
+  },
+  {
+    path: "/items",
+    element: <ItemList />,
+  },
+  {
+    path: "/items/:id",
+    element: <ItemShow />,
+  },
 ];
+```
+
+```tsx
+// src/react/routes.tsx
+import { itemRoutes } from "./components/item/index";
+
+// ...
+
+children: [
+  {
+    errorElement: <ErrorPage />,
+    children: [
+      // ...
+      ...itemRoutes,
+    ],
+  },
+],
 ```
 
 ### Step 4: Verification

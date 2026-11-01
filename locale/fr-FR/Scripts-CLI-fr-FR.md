@@ -53,11 +53,11 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 >
 > Après avoir cloné un module, finalisez son raccordement manuel :
 > 1. **Schéma de base de données** : déclarez la table dans `src/database/schema.sql`, puis reconstruisez la base avec `npm run database:reset`.
-> 2. **Routes backend** : montez le nouveau routeur dans `src/express/routes.ts` (ex. `router.use("/api/posts", postRoutes)`).
+> 2. **Routes backend** : montez le nouveau routeur dans `src/express/routes.ts` (ex. `router.use(postRoutes)` : les routes du module déclarent déjà leurs chemins complets).
 > 3. **Routes frontend** : déclarez les composants de page et les liens de navigation dans `src/react/routes.tsx`.
 > 4. **Vérification automatisée** : lancez `npm run test` pour exécuter les contrats et tests unitaires du nouveau module.
 >
-> Consultez [[la checklist complète post-clone|créer-sa-première-ressource-fr-FR#la-checklist-post-clone-complète]] pour le guide pas à pas détaillé.
+> Consultez [[la checklist complète post-clone|créer-sa-première-ressource-fr-FR#parcours-1--la-checklist-complète-post-clone]] pour le guide pas à pas détaillé.
 
 > [!WARNING]
 > **Le compromis du clone (code WET)**
@@ -77,7 +77,12 @@ Pour conserver l'authentification :
 npm run make:purge -- --keep-auth
 ```
 
-Cette commande supprime les fichiers des modules, nettoie les imports de routes, et met automatiquement à jour le registre central des fixtures (`tests/fixtures/index.ts`) en retirant les seeders et les ré-exports associés aux modules purgés.
+Pour ignorer l'invite de confirmation (utile en CI/CD) :
+```bash
+npm run make:purge -- -n
+```
+
+Cette commande supprime les fichiers des modules et leurs tests, nettoie les imports de routes, les tables et données de la base (`schema.sql`, `seeder.sql`), les types partagés (`src/types/index.d.ts`) et les liens de navigation, et met automatiquement à jour le registre central des fixtures (`tests/fixtures/index.ts`) en retirant les seeders et les ré-exports associés aux modules purgés.
 
 > [!WARNING]
 > Cette opération est **réversible** grâce au suivi des versions avec Git.
@@ -131,11 +136,11 @@ Tapez n'importe quelle requête SQL et voyez le résultat immédiatement. Utilis
 
 ```
 > select * from user
-┌─────────┬────┬────────────────┬──────────┬────────────┬───────────────────────┬────────────┐
-│ (index) │ id │ email          │ name     │ avatar_url │ created_at            │ deleted_at │
-├─────────┼────┼────────────────┼──────────┼────────────┼───────────────────────┼────────────┤
-│ 0       │ 1  │ 'jdoe@mail.com'│ 'J. Doe' │ null       │ '2026-08-17 13:48:44' │ null       │
-└─────────┴────┴────────────────┴──────────┴────────────┴───────────────────────┴────────────┘
+┌─────────┬────┬─────────────────┬──────────┬────────────┬────────────────────────┬────────────┐
+│ (index) │ id │ email           │ name     │ avatar_url │ created_at             │ deleted_at │
+├─────────┼────┼─────────────────┼──────────┼────────────┼────────────────────────┼────────────┤
+│ 0       │ 1  │ 'jdoe@mail.com' │ 'J. Doe' │ null       │ '2026-08-17T13:48:44Z' │ null       │
+└─────────┴────┴─────────────────┴──────────┴────────────┴────────────────────────┴────────────┘
 > PRAGMA table_info(user)
 ┌─────────┬─────┬──────────────┬────────────────┬─────────┬────────────┬────┐
 │ (index) │ cid │ name         │ type           │ notnull │ dflt_value │ pk │
@@ -173,7 +178,7 @@ npm run test
 Pour exécuter un seul fichier de test (rapide, sans bruit de couverture) :
 
 ```bash
-npx vitest run tests/express/health.test.ts
+npx vitest run tests/express/contracts.test.ts
 ```
 
 Voir [[Créer ses premiers tests|créer-ses-premiers-tests-fr-FR]] pour un guide de tests pas à pas.

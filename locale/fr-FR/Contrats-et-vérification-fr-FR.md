@@ -24,26 +24,24 @@ Au lieu d'écrire des fichiers de test impératifs, StartER utilise une approche
 Ces fichiers sont la **source unique de vérité** pour votre API. Puisqu'ils exportent un objet TypeScript structuré, les agents IA peuvent les analyser pour comprendre exactement ce qu'ils doivent construire.
 
 ```typescript
-// Exemple de contrat pour la lecture d'un item
-const contracts = {
-  items: {
-    read: {
-      method: "get",
-      path: "/api/items/1",
-      cases: {
-        success: {
-          request: {},
-          response: { status: 200, body: { id: 1, title: "Mon Item", user_id: 1 } },
-        },
-        not_found: {
-          specialPath: "/api/items/NaN",
-          request: {},
-          response: { status: 404, body: {} },
-        },
-      }
-    }
-  }
-};
+// tests/contracts/items.ts: each file in tests/contracts/ is one contract
+export default (<Contract>{
+  read: {
+    method: "get",
+    path: "/api/items/1",
+    cases: {
+      success: {
+        request: {},
+        response: { status: 200, body: { id: 1, title: "Mon Item", user_id: 1 } },
+      },
+      not_found: {
+        specialPath: "/api/items/NaN",
+        request: {},
+        response: { status: 404, body: {} },
+      },
+    },
+  },
+});
 ```
 
 ### Avantages pour le workflow IA
@@ -80,11 +78,10 @@ AssertionError: expected 404 to be 200 // Object.is equality
 + Received:
 404
 
- ❯ tests/express/test-utils.ts:181:27
-    178|   const response = await apiCall.set("Cookie", cookies);
-    179| 
-    180|   try {
-    181|     expect(response.status).toBe(caseDetails.response.status);
+ ❯ tests/express/test-utils.ts:193:29
+    191|     response = await apiCall;
+    192|
+    193|     expect(response.status).toBe(caseDetails.response.status);
        |                             ^
 ```
 
@@ -108,10 +105,10 @@ AssertionError: expected { id: 1, name: 'Mon Item', …(1) } to deeply equal { i
     "user_id": 1,
   }
 
- ❯ tests/express/test-utils.ts:182:25
-    180|   try {
-    181|     expect(response.status).toBe(caseDetails.response.status);
-    182|     expect(response.body).toEqual(caseDetails.response.body);
+ ❯ tests/express/test-utils.ts:194:27
+    192|
+    193|     expect(response.status).toBe(caseDetails.response.status);
+    194|     expect(response.body).toEqual(caseDetails.response.body);
        |                           ^
 ```
 
@@ -150,21 +147,22 @@ Tous les objets et collections de fixtures sont encapsulés avec `Object.freeze(
 Plutôt que d'avoir une logique de seed codée en dur dans chaque harnais de test, `tests/fixtures/index.ts` expose un registre centralisé :
 
 ```typescript
-export * from "./authTokens";
-export * from "./items";
-export * from "./users";
+import type { DatabaseSync } from "node:sqlite";
+import { seedAuthTokens } from "./auth";
+import { seedItems } from "./items";
+import { seedUsers } from "./users";
 
-export const seeders: ((database: DatabaseSync) => void)[] = [
+export type Seeder = (db: DatabaseSync) => void;
+
+export const seeders: readonly Seeder[] = Object.freeze([
   seedUsers,
   seedItems,
   seedAuthTokens,
-];
+]);
 
-export const seed = (database: DatabaseSync) => {
-  for (const seeder of seeders) {
-    seeder(database);
-  }
-};
+export * from "./auth";
+export * from "./items";
+export * from "./users";
 ```
 
 > [!WARNING]
@@ -172,7 +170,7 @@ export const seed = (database: DatabaseSync) => {
 
 ## Tests React
 
-Les tests React se trouvent dans `tests/react/` et se concentrent sur le comportement utilisateur. Plutôt que de mocker manuellement `fetch` ou de construire des route stubs à la main, StartER fournit des utilitaires dans `tests/react/test-utils.ts` :
+Les tests React se trouvent dans `tests/react/` et se concentrent sur le comportement utilisateur. Plutôt que de mocker manuellement `fetch` ou de construire des route stubs à la main, StartER fournit des utilitaires dans `tests/react/test-utils.tsx` :
 
 * **`renderWithStub`** : encapsule le stub de routage de React Router, l'état d'authentification de `MeContext` (`me: standardUser`), et initialise `userEvent`.
 * **`requestValue` / `responseValue`** : extrait directement les données de vos contrats dans `tests/contracts/`, garantissant que les champs du formulaire correspondent aux attentes du contrat.

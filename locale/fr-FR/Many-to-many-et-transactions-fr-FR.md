@@ -109,7 +109,7 @@ Créer des enregistrements en toute sécurité n'est que la moitié de la batail
 Lorsque vous souhaitez récupérer un groupe et ses utilisateurs, vous avez deux manières principales de le faire en SQL "Zero-Magic".
 
 > [!NOTE]
-> Dans un souci de simplicité, les exemples suivants s'appuient sur l'inférence de types de TypeScript pour le type de retour. Dans une application réelle, vous devriez définir explicitement les types de retour (ex: `GroupWithUsers`) dans votre fichier `types.ts` pour garantir une sécurité de typage stricte de bout en bout !
+> Dans un souci de simplicité, les exemples suivants s'appuient sur l'inférence de types de TypeScript pour le type de retour. Dans une application réelle, vous devriez définir explicitement les types de retour (ex: `GroupWithUsers`) à côté de vos schémas Zod (ex: dans `groupSchemas.ts`) pour garantir une sécurité de typage stricte de bout en bout !
 
 ### Approche 1 : la méthode à deux requêtes (recommandé)
 

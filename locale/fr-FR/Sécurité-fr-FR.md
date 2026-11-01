@@ -21,27 +21,39 @@ StartER intègre plusieurs middlewares de sécurité dans `server.ts`, activés 
 [Helmet](https://helmetjs.github.io/) configure automatiquement des en-têtes HTTP de sécurité comme `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, et `Content-Security-Policy`.
 
 ```typescript
-app.use(
-  helmet({
-    contentSecurityPolicy: isProduction,
-  }),
-);
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use((req, res, next) => {
+  if (!isProduction) {
+    return next();
+  }
+
+  const nonce = crypto.randomBytes(16).toString("base64");
+  res.locals.cspNonce = nonce;
+
+  contentSecurityPolicy({
+    directives: {
+      scriptSrc: ["'self'", `'nonce-${nonce}'`],
+    },
+  })(req, res, next);
+});
 ```
 
 > [!NOTE]
-> La Content-Security-Policy est **désactivée en développement** car le serveur Vite utilise des WebSockets et l'évaluation dynamique de modules, ce qui est bloqué par la CSP par défaut de Helmet. En production, la CSP est activée avec les valeurs par défaut de Helmet.
+> La Content-Security-Policy est **désactivée en développement** car le serveur Vite utilise des WebSockets et l'évaluation dynamique de modules, ce qui est bloqué par la CSP par défaut de Helmet. En production, la CSP reprend les valeurs par défaut de Helmet, avec un nonce par requête ajouté à `script-src` pour autoriser les scripts de la page rendue côté serveur.
 
 ### Rate limiting
 
-[`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit) protège contre les attaques par force brute et les abus :
+[`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit) protège contre les attaques par force brute et les abus, en production uniquement :
 
 ```typescript
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 100, // max 100 requêtes par fenêtre
-});
+if (isProduction) {
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 100, // max 100 requêtes par fenêtre
+  });
 
-app.use(limiter);
+  app.use(limiter);
+}
 ```
 
 Cette configuration est volontairement simple et doit être ajustée selon les besoins du déploiement.
@@ -52,7 +64,7 @@ Cette configuration est volontairement simple et doit être ajustée selon les b
 
 ### Compression
 
-En production uniquement, [`compression`](https://www.npmjs.com/package/compression) est activée pour réduire la taille des réponses HTTP :
+En production uniquement, [`compression`](https://www.npmjs.com/package/compression) est activée pour réduire la taille des pages et des fichiers statiques (elle est montée après les routes de l'API, dont les réponses ne sont donc pas compressées) :
 
 ```typescript
 if (isProduction) {
@@ -205,7 +217,7 @@ Cookie: __Host-x-csrf-token=test-csrf-token
 # HTTP/1.1 201 Created
 # Set-Cookie: __Host-auth=eyJhbGci...; Path=/; Secure; HttpOnly; SameSite=Strict
 # Content-Type: application/json
-# { "id": 2, "email": "dev@example.com", "name": "dev" }
+# { "id": 2, "email": "dev@example.com", "name": "dev", "avatar_url": null }
 
 
 ### ----------------------------------------------------------------------------
@@ -258,11 +270,10 @@ Du côté backend :
 Pour les projets qui souhaitent aller plus loin :
 
 * personnaliser la [Content-Security-Policy (CSP)](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) activée par Helmet en production,
-* bloquer toute inline-script,
 * n'autoriser que des sources explicites pour les scripts et styles.
 
 > [!TIP]
-> La CSP par défaut de Helmet est un bon point de départ. Consultez la [documentation de Helmet](https://helmetjs.github.io/) pour personnaliser les directives selon vos besoins.
+> StartER part de la CSP par défaut de Helmet et y ajoute un nonce pour les scripts. Consultez la [documentation de Helmet](https://helmetjs.github.io/) pour personnaliser les directives selon vos besoins.
 
 ### Cookies, authentification et intégrité
 
@@ -307,8 +318,9 @@ L'absence de session côté serveur limite les risques de :
 
 ### Pas d'upload direct non contrôlé
 
-Par défaut, StartER ne traite pas l'upload de fichiers.
-Si ajouté, il doit être filtré, stocké hors du document root et validé (type, taille...).
+StartER gère le téléversement des avatars avec un helper dédié : les fichiers sont validés (type, taille), stockés hors du document root et servis aux seuls utilisateurs authentifiés. Voir [[Téléversement de fichiers|téléversement-de-fichiers-fr-FR]].
+
+Tout nouveau téléversement doit suivre les mêmes règles.
 
 ### En-têtes HTTP
 

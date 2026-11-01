@@ -145,14 +145,19 @@ const routes: RouteObject[] = [
     // ...
     children: [
       {
-        index: true,
-        element: <Home />,
+        errorElement: <ErrorPage />,
+        children: [
+          {
+            index: true,
+            element: <Home />,
+          },
+          {
+            path: "/about",
+            element: <About />,
+          },
+          // ...
+        ],
       },
-      {
-        path: "/about",
-        element: <About />,
-      },
-      // ...
     ],
   },
 ];
@@ -176,7 +181,7 @@ Modify the `NavBar` component to include a link to your new page. Open the `src/
 
 **Step 4: test the Page**
 
-Visit http://localhost:5173/about in your browser (you may need to run `npm run dev` in a terminal if not already running). You should see your new page.
+Visit http://localhost:5173/about in your browser (you may need to run `npm run dev` in a terminal if not already running). You should see your new page. If you are not logged in, the login form is displayed instead: log in first (see [[Installation]]).
 
 🎉 If the page displays correctly, you have successfully validated client-side routing and the integration of a standalone component.
 
@@ -280,6 +285,16 @@ Open `src/express/modules/item/itemRepository.ts`. You need to update two things
 
       return Number(result.lastInsertRowid);
     }
+
+    update(item: Item): boolean {
+      const result = database
+        .prepare(
+          "update item set title = ?, description = ?, user_id = ? where id = ? and deleted_at is null",
+        )
+        .run(item.title, item.description, item.user_id, item.id);
+
+      return result.changes > 0;
+    }
     ```
 
 > [!NOTE]
@@ -289,7 +304,7 @@ Open `src/express/modules/item/itemRepository.ts`. You need to update two things
 
 Open `src/react/components/item/ItemForm.tsx` and make the following updates:
 
-1. Update the client-side Zod validation schema (`itemSchema`) to include `description`.
+1. Add `description` to the `ItemFormValues` type (`Pick<Item, "title" | "description">`) and to the client-side Zod validation schema (`ItemFormSchema`).
 2. Declare a unique ID for the input using `useId()` (e.g., `const descriptionId = useId()`).
 3. Add a `<label>` and `<input>` for the `description` field in the form markup.
 
@@ -364,7 +379,7 @@ export const seedItems = (db: DatabaseSync) => {
 
 **Step 3: update the contracts**
 
-Open `tests/contracts/items.ts`. You need to add `description` to the `body` of every request that sends data (`create` and `edit` cases). Here is the complete updated file:
+Open `tests/contracts/items.ts`. You need to add `description` to the `body` of every request that sends data (`create` and `edit` cases). In `edit.success`, use the fixture's description: the edit form is pre-filled with it, so that is what it sends. Here is the complete updated file:
 
 ```typescript
 import { allItems, firstItem } from "../fixtures/items";
@@ -453,7 +468,7 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "updated title", description: "" },
+          body: { title: "updated title", description: firstItem.description },
           jwtPayload: { sub: firstItem.user_id },
         },
         response: { status: 204, body: {} },
@@ -493,7 +508,13 @@ export default (<Contract>{
 });
 ```
 
-**Step 4: (Optional) update component unit tests**
+**Step 4: update component unit tests**
+
+`tests/react/components/item/ItemForm.test.tsx` passes a `defaultValue` to the form. Add the new field to it:
+
+```tsx
+<ItemForm defaultValue={{ title: "", description: "" }} action={() => {}}>
+```
 
 If your contract specifies a custom description value (e.g. `description: "new description"` instead of `""`), component tests like `tests/react/components/item/ItemCreate.test.tsx` and `ItemEdit.test.tsx` will need to simulate typing into the new input field:
 
@@ -508,6 +529,7 @@ await user.type(
 
 ```bash
 npm run test
+npm run types:check
 ```
 
 🎉 If all tests pass, congratulations! You now understand the role of contracts and fixtures in StartER's verification system.

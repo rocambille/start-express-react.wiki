@@ -13,7 +13,7 @@ Before debugging operational errors, understanding *why* StartER is designed thi
 
 In basic Express tutorials, it is common to write database queries and `res.json()` directly inside route callbacks. StartER intentionally separates concerns into three distinct layers:
 
-- Repositories (`itemRepository.ts`) handle raw SQL queries and runtime Zod schema parsing (`z.ZodType<Item>`), remaining completely isolated from HTTP requests or routes.
+- Repositories (`itemRepository.ts`) handle raw SQL queries and runtime Zod schema parsing (`ItemSchema.parse(row)`), remaining completely isolated from HTTP requests or routes.
 - Input sanitization lives in Validators (`itemValidators.ts`), validating untrusted client input against schemas (`itemSchemas.ts`) before it reaches controller code.
 - Actions (`itemActions.ts`) stay lean (~5 lines), focusing strictly on HTTP status codes and response headers.
 
@@ -41,7 +41,7 @@ StartER uses Node.js 22+ native `node:sqlite` in synchronous mode for pedagogica
 
 - Eliminates 90% of `async/await` overhead, unhandled promise rejections, and ORM query magic.
 - Data access methods read like pure, synchronous TypeScript functions.
-- Prevents `BigInt` serialization crashes by coercing SQLite IDs to standard numbers (`type RowId = number`).
+- Prevents `BigInt` serialization crashes by coercing SQLite IDs to standard numbers (`Number(result.lastInsertRowid)`).
 
 ### Misconception 5: "Why does CSRF protection return `401 Unauthorized` instead of `403 Forbidden`?"
 
@@ -138,11 +138,10 @@ Without this line, Express doesn't know how to convert the `:postId` URL paramet
 
 **Cause**: you updated `schema.sql` but forgot one or more of these steps:
 1. Run `npm run database:reset` to recreate the database
-2. Update the type in `src/types/index.d.ts`
-3. Update the Zod schema in the repository
-4. Update the SQL queries in the repository (`SELECT`, `INSERT`, `UPDATE`)
+2. Update the Zod schema in `*Schemas.ts` (the ambient type in `src/types/index.d.ts` is inferred from it)
+3. Update the SQL queries in the repository (`SELECT`, `INSERT`, `UPDATE`)
 
-**Solution**: follow the full checklist (see [[First exercises]], Exercise 4). After modifying the type in `index.d.ts`, let TypeScript guide you: the compiler will flag every file that needs updating.
+**Solution**: follow the full checklist (see [[First exercises]], Exercise 4). After modifying the schema, let TypeScript guide you: the compiler will flag every file that needs updating.
 
 ### Tests fail after modifying a resource
 
@@ -233,13 +232,13 @@ if (typeof window !== "undefined") {
 
 **Solution**: use stable initial props or format dates using StartER's `datetime.ts` helper with `VITE_TIMEZONE`.
 
-### SSR Network Fetch Errors (`Absolute URL required`)
+### SSR Network Fetch Errors (`Failed to parse URL`)
 
-**Symptom**: server-side loader fails with `TypeError: Only absolute URLs are supported`.
+**Symptom**: server-side code fails with `TypeError: Failed to parse URL from /api/items`.
 
-**Cause**: making raw `fetch("/api/items")` calls during server rendering without forwarding headers or base URL context.
+**Cause**: a relative `fetch("/api/items")` ran outside of an SSR request, for example at the top level of a module. During a request, `server.ts` patches `fetch` to resolve relative URLs and forward cookies, but that context does not exist when a module loads.
 
-**Solution**: use StartER's built-in `getOrFetch(url)` helper or forward request headers in loaders as shown in `src/react/routes.tsx`.
+**Solution**: call `fetch` from a loader, or from a component with `use(getOrFetch(url))`, so that it runs during a request.
 
 ## Best practices
 

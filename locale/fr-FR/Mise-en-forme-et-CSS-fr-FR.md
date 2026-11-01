@@ -153,27 +153,27 @@ export function ItemCard() {
 
 Si vous préférez une approche utilitaire avec Tailwind CSS, l'installation prend quelques secondes grâce à Vite :
 
-### Étape 1 : Installer Tailwind et PostCSS
+### Étape 1 : Installer Tailwind et son plugin Vite
 
 ```bash
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
+npm install -D tailwindcss @tailwindcss/vite
 ```
 
-### Étape 2 : Configurer les chemins de contenu dans `tailwind.config.js`
+### Étape 2 : Ajouter le plugin à `vite.config.ts`
 
-```javascript
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ["./index.html", "./src/react/**/*.{js,ts,jsx,tsx}"],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-};
+```typescript
+// vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig, loadEnv } from "vite";
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss()],
+  // ...
+}));
 ```
 
-### Étape 3 : Ajouter la directive Tailwind dans `src/react/index.css`
+### Étape 3 : Importer Tailwind dans `src/react/index.css`
 
 Ajoutez cette ligne au début de `src/react/index.css` :
 
@@ -181,7 +181,10 @@ Ajoutez cette ligne au début de `src/react/index.css` :
 @import "tailwindcss";
 ```
 
-Vite compilera automatiquement Tailwind CSS lors du développement et lors du build de production.
+Vite compilera automatiquement Tailwind CSS lors du développement et lors du build de production. Tailwind détecte tout seul les classes utilisées dans vos fichiers : il n'y a aucun fichier de configuration à écrire.
+
+> [!IMPORTANT]
+> Tailwind place ses utilitaires dans des couches de cascade CSS, et les styles hors couche l'emportent toujours sur ceux en couche. Pico CSS n'utilise pas de couches : il écrase donc Tailwind sur tous les éléments qu'il met en forme (`button`, `input`, `h1`...). Pour mettre en forme votre application avec Tailwind, retirez le `<link>` de Pico et le bloc `<style>` de `index.html`.
 
 ## Voir aussi
 

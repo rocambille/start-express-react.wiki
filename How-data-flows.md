@@ -70,6 +70,8 @@ The `getOrFetch` helper in `src/react/helpers/cache.ts` stores API responses as 
 1. **Cache hit**: returns the stored Promise immediately (no network call).
 2. **Cache miss**: creates a `fetch()` Promise, stores it in the Map, and returns it.
 
+Here is the core of the logic, simplified. See `cache.ts` for the `options` parameter, the TTL, and the browser-only cache (on the server, every call fetches):
+
 ```typescript
 export const getOrFetch = <T>(url: string): Promise<T> => {
   const cachedPromise = promisesByUrl.get(url);
@@ -198,7 +200,7 @@ The `refresh` function handles both cache eviction and targeted notification:
 
 * **Path prefix**: `refresh("/api/items")` removes all entries whose key starts with `"/api/items"` (including `"/api/items/1"`, `"/api/items/2"`, etc.) and notifies matching subscribers.
 * **Multiple paths**: `refresh(["/api/items", "/api/users"])` removes matching entries and notifies subscribers across multiple paths.
-* **Wildcard / Default**: `refresh("*")` or calling `refresh()` with no arguments clears the entire cache and notifies wildcard subscribers.
+* **Wildcard / Default**: `refresh("*")` or calling `refresh()` with no arguments clears the entire cache and notifies all subscribers.
 
 ## Best practices
 

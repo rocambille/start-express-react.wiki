@@ -145,14 +145,19 @@ const routes: RouteObject[] = [
     // ...
     children: [
       {
-        index: true,
-        element: <Home />,
+        errorElement: <ErrorPage />,
+        children: [
+          {
+            index: true,
+            element: <Home />,
+          },
+          {
+            path: "/about",
+            element: <About />,
+          },
+          // ...
+        ],
       },
-      {
-        path: "/about",
-        element: <About />,
-      },
-      // ...
     ],
   },
 ];
@@ -176,7 +181,7 @@ Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ou
 
 **Étape 4 : tester la page**
 
-Visitez http://localhost:5173/about dans votre navigateur (vous devrez peut-être lancer `npm run dev` dans un terminal si ce n'est pas déjà fait). Vous devriez voir votre nouvelle page.
+Visitez http://localhost:5173/about dans votre navigateur (vous devrez peut-être lancer `npm run dev` dans un terminal si ce n'est pas déjà fait). Vous devriez voir votre nouvelle page. Si vous n'êtes pas connecté, le formulaire de connexion s'affiche à la place : connectez-vous d'abord (voir [[Installation|installation-fr-FR]]).
 
 🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 
@@ -280,6 +285,16 @@ Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier deux ch
 
       return Number(result.lastInsertRowid);
     }
+
+    update(item: Item): boolean {
+      const result = database
+        .prepare(
+          "update item set title = ?, description = ?, user_id = ? where id = ? and deleted_at is null",
+        )
+        .run(item.title, item.description, item.user_id, item.id);
+
+      return result.changes > 0;
+    }
     ```
 
 > [!NOTE]
@@ -289,7 +304,7 @@ Ouvrez `src/express/modules/item/itemRepository.ts`. Vous devez modifier deux ch
 
 Ouvrez `src/react/components/item/ItemForm.tsx` et effectuez les modifications suivantes :
 
-1. Mettez à jour le schéma de validation Zod côté client (`itemSchema`) pour inclure `description`.
+1. Ajoutez `description` au type `ItemFormValues` (`Pick<Item, "title" | "description">`) et au schéma de validation Zod côté client (`ItemFormSchema`).
 2. Déclarez un ID unique pour le champ en utilisant `useId()` (ex. : `const descriptionId = useId()`).
 3. Ajoutez un `<label>` et un `<input>` pour le champ `description` dans le formulaire.
 
@@ -364,7 +379,7 @@ export const seedItems = (db: DatabaseSync) => {
 
 **Étape 3 : mettre à jour les contrats**
 
-Ouvrez `tests/contracts/items.ts`. Vous devez ajouter `description` dans le `body` de chaque requête qui envoie des données (les cas `create` et `edit`). Voici le fichier complet mis à jour :
+Ouvrez `tests/contracts/items.ts`. Vous devez ajouter `description` dans le `body` de chaque requête qui envoie des données (les cas `create` et `edit`). Dans `edit.success`, utilisez la description de la fixture : le formulaire d'édition en est pré-rempli, c'est donc elle qu'il envoie. Voici le fichier complet mis à jour :
 
 ```typescript
 import { allItems, firstItem } from "../fixtures/items";
@@ -453,7 +468,7 @@ export default (<Contract>{
     cases: {
       success: {
         request: {
-          body: { title: "updated title", description: "" },
+          body: { title: "updated title", description: firstItem.description },
           jwtPayload: { sub: firstItem.user_id },
         },
         response: { status: 204, body: {} },
@@ -493,7 +508,13 @@ export default (<Contract>{
 });
 ```
 
-**Étape 4 : (Optionnel) mettre à jour les tests unitaires de composants**
+**Étape 4 : mettre à jour les tests unitaires de composants**
+
+`tests/react/components/item/ItemForm.test.tsx` passe une `defaultValue` au formulaire. Ajoutez-y le nouveau champ :
+
+```tsx
+<ItemForm defaultValue={{ title: "", description: "" }} action={() => {}}>
+```
 
 Si votre contrat spécifie une valeur personnalisée pour la description (ex. : `description: "new description"` au lieu de `""`), les tests de composants comme `tests/react/components/item/ItemCreate.test.tsx` et `ItemEdit.test.tsx` devront simuler la saisie utilisateur dans ce nouveau champ :
 
@@ -508,6 +529,7 @@ await user.type(
 
 ```bash
 npm run test
+npm run types:check
 ```
 
 🎉 Si tous les tests passent, félicitations ! Vous avez compris le rôle des contrats et des fixtures dans le système de vérification de StartER.

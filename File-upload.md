@@ -1,4 +1,4 @@
-**Summary**: StartER handles multipart file uploads through `multer`, configured by a reusable factory. Uploaded files live outside the document root and are served through Express static middleware. CSRF protection and contract tests apply to upload routes without special casing.
+**Summary**: StartER handles multipart file uploads through `multer`, configured by a reusable factory. Uploaded files live outside the document root and are served to authenticated users only. CSRF protection and contract tests apply to upload routes without special casing.
 
 **What you'll learn:**
 - Add a file upload route to an Express module
@@ -14,7 +14,7 @@ An upload request goes through five steps:
 2. **Multipart parsing**: the request passes through `multer` middleware, which validates the MIME type, enforces the size limit, and writes the file to disk with a UUID filename.
 3. **Action handler**: the action reads `req.file.filename`, removes any previous file, and persists the new relative URL to the database.
 4. **JSON response**: the endpoint returns `201 Created` with the new file URL.
-5. **Static serving**: Express resolves `/uploads/...` requests against `./data/uploads/` via `express.static()`.
+5. **Protected serving**: requests to `/uploads/avatars/...` go through `verifyAccessToken`, then `express.static()` resolves them against `./data/uploads/avatars/`.
 
 ### API reference
 
@@ -22,14 +22,15 @@ An upload request goes through five steps:
 |---|---|---|---|
 | `POST` | `/api/users/me/avatar` | `201` | `{ avatar_url: string }` |
 | `DELETE` | `/api/users/me/avatar` | `204` | *(empty)* |
+| `GET` | `/uploads/avatars/:filename` | `200` | Image file (`401` without a session) |
 
-Accepted types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Maximum size: **2 MB**.
+Accepted types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Maximum size: **2 MB** (`400` beyond that).
 
 ## The upload helper (`src/express/helpers/upload.ts`)
 
 ### Using the helper
 
-`createUploader(options)` from [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) returns a configured `multer.Multer` instance ready to use with Express. It follows the same factory pattern as `createValidator()` and `createParamConverter()`.
+`createUploader(options)` from [src/express/helpers/upload.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/helpers/upload.ts) returns a configured `multer.Multer` instance ready to use with Express, with an extra `destDir` property holding the absolute path of its upload folder. It follows the same factory pattern as `createValidator()` and `createParamConverter()`.
 
 ```typescript
 import { createUploader } from "../../helpers/upload";
@@ -51,7 +52,7 @@ deleteUploadedFile(req.me.avatar_url); // safe when avatar_url is null
 
 ### Internal implementation
 
-See [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) and [multer documentation](https://github.com/expressjs/multer).
+See [src/express/helpers/upload.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/helpers/upload.ts) and [multer documentation](https://github.com/expressjs/multer).
 
 ## Registering routes and action handlers
 
@@ -108,13 +109,19 @@ const deleteMeAvatar: RequestHandler = (req, res) => {
 
 ## Static asset serving
 
-Uploaded files are served from `server.ts`:
+Uploaded files are not public: the module storing them serves them behind its own access check. In `src/express/modules/user/userRoutes.ts`:
 
 ```typescript
-app.use("/uploads", express.static("./data/uploads"));
+router.use(
+  "/uploads/avatars",
+  authActions.verifyAccessToken,
+  express.static(avatarUploader.destDir, { index: false }),
+);
 ```
 
-A request to `/uploads/avatars/550e8400-e29b-...webp` maps to the local file `./data/uploads/avatars/550e8400-e29b-...webp`.
+With a valid session, a request to `/uploads/avatars/550e8400-e29b-...webp` maps to the local file `./data/uploads/avatars/550e8400-e29b-...webp`. Without one, the response is `401`.
+
+If you add an uploader to another module, declare its route the same way, with the access check your resource needs.
 
 ## Security
 
@@ -135,7 +142,7 @@ Files go to `./data/uploads/` (excluded from Git) rather than inside `src/`. Thi
 
 ## Frontend integration with `MeContext`
 
-[MeContext.tsx](file:///home/romain/start-express-react-doc/start-express-react/src/react/components/auth/MeContext.tsx) exposes `updateMeAvatar(fileOrNull)`. Passing a `File` uploads a new avatar; passing `null` deletes it.
+[MeContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/MeContext.tsx) exposes `updateMeAvatar(fileOrNull)`. Passing a `File` uploads a new avatar; passing `null` deletes it.
 
 `AvatarUploadForm` validates the selected file on the client using Zod before attempting any network request, giving immediate inline feedback:
 

@@ -68,7 +68,7 @@ For an authenticated mutation request (e.g., `POST /api/items`), the request pas
        │
        ▼
   ┌───────────────┐
-  │ Rate Limiter  │─── 429 Too Many Requests
+  │ Rate Limiter  │─── 429 Too Many Requests (production only)
   └───────┬───────┘
           ▼
   ┌───────────────┐
@@ -147,7 +147,7 @@ router.route(ITEM_PATH)
 
 Before reaching their final action, requests pass through a chain of middleware:
 
-* Rate limiting by IP address
+* Rate limiting by IP address (in production)
 * JSON parsing (`express.json()`)
 * Authentication verification via JWT
 * Data validation with `Zod`

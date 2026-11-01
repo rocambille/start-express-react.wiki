@@ -15,7 +15,7 @@ Le choix de SQLite pour StartER repose sur plusieurs critères qui simplifie le 
 * l'utilisation d'une instance en mémoire (`:memory:`) pour les tests d'API garantit l'isolation des tests et une exécution rapide.
 
 > [!NOTE]
-> Jusqu'à Node.js v25.7.0, le module `node:sqlite` est marqué comme expérimental. Un avertissement (Warning) s'affiche dans le terminal au démarrage du serveur : il est attendu et n'empêche pas le bon fonctionnement du framework.
+> Le module `node:sqlite` est encore en évolution. Selon votre version de Node.js, un avertissement expérimental peut s'afficher dans le terminal au démarrage du serveur : il est attendu et n'empêche pas le bon fonctionnement du framework.
 
 ## Pourquoi du SQL brut plutôt qu'un ORM ?
 
@@ -46,11 +46,18 @@ Le fichier `src/database/index.ts` configure et expose l'accès à la base de do
 ```typescript
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import fs from "fs-extra";
 
 const dbPath = path.join(import.meta.dirname, "../../data/sqlite/database.sqlite");
 
+// S'assure que le dossier parent existe
+await fs.ensureDir(path.dirname(dbPath));
+
 // Ouvre le fichier de base de données SQLite en mode synchrone
 const database = new DatabaseSync(dbPath);
+
+// Active le mode WAL (Write-Ahead Logging) pour les lectures et écritures concurrentes
+database.exec("PRAGMA journal_mode = WAL;");
 
 // Affiche le chemin de la base de données au démarrage
 console.info(`Using database ${path.normalize(dbPath)}`);
@@ -101,7 +108,7 @@ Chaque repository dans StartER s'appuie sur des motifs SQL éprouvés. Voici un 
 | **Lire un enregistrement** | `SELECT * FROM item WHERE id = ?` | `database.prepare(...).get(id)` |
 | **Insérer un enregistrement** | `INSERT INTO item (title, user_id) VALUES (?, ?)` | `database.prepare(...).run(title, userId).lastInsertRowid` |
 | **Mettre à jour** | `UPDATE item SET title = ? WHERE id = ?` | `database.prepare(...).run(title, id).changes > 0` |
-| **Suppression douce (soft delete)** | `UPDATE item SET deleted_at = datetime('now') WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
+| **Suppression douce (soft delete)** | `UPDATE item SET deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
 | **Restauration (undelete)** | `UPDATE item SET deleted_at = NULL WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
 | **Suppression définitive** | `DELETE FROM item WHERE id = ?` | `database.prepare(...).run(id).changes > 0` |
 
@@ -126,13 +133,15 @@ create table user (
   id integer primary key not null,
   email varchar(255) not null unique,
   name varchar(255) not null,
+  avatar_url text default null,
   created_at datetime default (strftime('%Y-%m-%dT%H:%M:%SZ')),
   deleted_at datetime default null
 );
 
 create table magic_link_token (
-  user_id integer primary key not null,
-  token_hash char(64) not null,
+  id integer primary key not null,
+  user_id integer not null,
+  token_hash char(64) not null unique,
   expires_at datetime not null,
   consumed_at datetime default null,
   foreign key(user_id) references user(id) on delete cascade
@@ -159,12 +168,12 @@ Voici un exemple de "seeder" minimal fourni avec StartER :
 ```sql
 insert into user(id, email, name)
 values
-  (1, "jdoe@mail.com", "J. Doe");
+  (1, 'jdoe@mail.com', 'J. Doe');
 
 insert into item(id, title, user_id)
 values
-  (1, "Stuff", 1),
-  (2, "Doodads", 1);
+  (1, 'Stuff', 1),
+  (2, 'Doodads', 1);
 ```
 
 Ce seeder insère quelques enregistrements d'exemple dans les tables `user` et `item`.

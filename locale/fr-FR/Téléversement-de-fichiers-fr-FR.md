@@ -1,4 +1,4 @@
-**Résumé** : StartER gère les téléversements multipart via `multer`, configuré par une fabrique réutilisable. Les fichiers téléversés sont stockés hors de la racine web et servis par le middleware statique d'Express. La protection CSRF et les tests par contrats s'appliquent aux routes de téléversement sans configuration particulière.
+**Résumé** : StartER gère les téléversements multipart via `multer`, configuré par une fabrique réutilisable. Les fichiers téléversés sont stockés hors de la racine web et servis aux seuls utilisateurs authentifiés. La protection CSRF et les tests par contrats s'appliquent aux routes de téléversement sans configuration particulière.
 
 **Ce que vous apprendrez :**
 - Ajouter une route de téléversement à un module Express
@@ -14,7 +14,7 @@ Une requête de téléversement passe par cinq étapes :
 2. **Analyse multipart** : la requête traverse le middleware `multer`, qui valide le type MIME, applique la limite de taille, et écrit le fichier sur disque avec un nom UUID.
 3. **Gestionnaire d'action** : l'action lit `req.file.filename`, supprime l'éventuel fichier précédent, puis enregistre la nouvelle URL relative en base de données.
 4. **Réponse JSON** : l'endpoint retourne `201 Created` avec la nouvelle URL du fichier.
-5. **Service statique** : Express résout les requêtes `/uploads/...` vers `./data/uploads/` via `express.static()`.
+5. **Service protégé** : les requêtes vers `/uploads/avatars/...` passent par `verifyAccessToken`, puis `express.static()` les résout vers `./data/uploads/avatars/`.
 
 ### Référence API
 
@@ -22,14 +22,15 @@ Une requête de téléversement passe par cinq étapes :
 |---|---|---|---|
 | `POST` | `/api/users/me/avatar` | `201` | `{ avatar_url: string }` |
 | `DELETE` | `/api/users/me/avatar` | `204` | *(vide)* |
+| `GET` | `/uploads/avatars/:filename` | `200` | Fichier image (`401` sans session) |
 
-Types acceptés : `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Taille maximale : **2 Mo**.
+Types acceptés : `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Taille maximale : **2 Mo** (`400` au-delà).
 
 ## Le helper de téléversement (`src/express/helpers/upload.ts`)
 
 ### Utiliser le helper
 
-`createUploader(options)` dans [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) retourne une instance `multer.Multer` configurée, prête à être utilisée avec Express. Il suit le même patron de fabrique que `createValidator()` et `createParamConverter()`.
+`createUploader(options)` dans [src/express/helpers/upload.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/helpers/upload.ts) retourne une instance `multer.Multer` configurée, prête à être utilisée avec Express, avec une propriété `destDir` supplémentaire contenant le chemin absolu de son dossier de téléversement. Il suit le même patron de fabrique que `createValidator()` et `createParamConverter()`.
 
 ```typescript
 import { createUploader } from "../../helpers/upload";
@@ -51,7 +52,7 @@ deleteUploadedFile(req.me.avatar_url); // sans danger si avatar_url est null
 
 ### Implémentation interne
 
-Voir [src/express/helpers/upload.ts](file:///home/romain/start-express-react-doc/start-express-react/src/express/helpers/upload.ts) et [la documentation de multer](https://github.com/expressjs/multer).
+Voir [src/express/helpers/upload.ts](https://github.com/rocambille/start-express-react/blob/main/src/express/helpers/upload.ts) et [la documentation de multer](https://github.com/expressjs/multer).
 
 ## Déclaration des routes et des actions
 
@@ -108,13 +109,19 @@ const deleteMeAvatar: RequestHandler = (req, res) => {
 
 ## Service des fichiers statiques
 
-Les fichiers téléversés sont servis depuis `server.ts` :
+Les fichiers téléversés ne sont pas publics : le module qui les stocke les sert derrière son propre contrôle d'accès. Dans `src/express/modules/user/userRoutes.ts` :
 
 ```typescript
-app.use("/uploads", express.static("./data/uploads"));
+router.use(
+  "/uploads/avatars",
+  authActions.verifyAccessToken,
+  express.static(avatarUploader.destDir, { index: false }),
+);
 ```
 
-Une requête vers `/uploads/avatars/550e8400-e29b-...webp` correspond au fichier local `./data/uploads/avatars/550e8400-e29b-...webp`.
+Avec une session valide, une requête vers `/uploads/avatars/550e8400-e29b-...webp` correspond au fichier local `./data/uploads/avatars/550e8400-e29b-...webp`. Sans session, la réponse est `401`.
+
+Si vous ajoutez un uploader à un autre module, déclarez sa route de la même façon, avec le contrôle d'accès dont votre ressource a besoin.
 
 ## Sécurité
 
@@ -135,7 +142,7 @@ Les fichiers vont dans `./data/uploads/` (exclu de Git) et non dans `src/`. Cela
 
 ## Intégration React avec `MeContext`
 
-[MeContext.tsx](file:///home/romain/start-express-react-doc/start-express-react/src/react/components/auth/MeContext.tsx) expose `updateMeAvatar(fileOrNull)`. Passer un `File` téléverse un nouvel avatar ; passer `null` le supprime.
+[MeContext.tsx](https://github.com/rocambille/start-express-react/blob/main/src/react/components/auth/MeContext.tsx) expose `updateMeAvatar(fileOrNull)`. Passer un `File` téléverse un nouvel avatar ; passer `null` le supprime.
 
 `AvatarUploadForm` valide le fichier sélectionné côté client avec Zod avant toute requête réseau, ce qui produit un retour d'erreur immédiat sans aller-retour :
 

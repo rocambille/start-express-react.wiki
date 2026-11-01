@@ -25,6 +25,7 @@ Un exemple d'implémentation est proposé dans `src/express/modules/item/itemRep
 
 ```typescript
 import database from "../../../database";
+import { type ItemDTOWithUserId, ItemSchema } from "./itemSchemas";
 
 class ItemRepository {
   // Le C de CRUD - Opération Create
@@ -46,7 +47,7 @@ class ItemRepository {
 
     const row = query.get(id);
 
-    return row ? itemSchema.parse(row) : null;
+    return row ? ItemSchema.parse(row) : null;
   }
 
   // ...
@@ -63,23 +64,23 @@ SQLite ne retourne pas des types TypeScript stricts, mais des valeurs SQL de bas
 Au lieu d'utiliser des assertions de type TypeScript (comme `as Item` qui masquerait d'éventuelles erreurs au moment de la compilation sans protéger l'exécution), **StartER utilise Zod pour la validation explicite des sorties au runtime** :
 
 ```typescript
-import { z } from "zod";
-
-const itemSchema: z.ZodType<Item> = z.object({
+// src/express/modules/item/itemSchemas.ts
+export const ItemSchema = z.object({
   id: z.number(),
-  title: z.string(),
-  user_id: z.number()
+  title: z.string().max(255),
+  user_id: z.number(),
 });
 
-// ...
+export type Item = z.infer<typeof ItemSchema>;
 
-return itemSchema.parse(row);
+// src/express/modules/item/itemRepository.ts
+return ItemSchema.parse(row);
 ```
 
-En liant le schéma Zod au type TypeScript (`z.ZodType<Item>`), cette approche garantit que l'objet retourné correspond exactement au contrat attendu par le reste de l'application. Si la base de données retourne une donnée inattendue, Zod prévient des comportements imprévisibles (bugs silencieux) en levant une erreur claire.
+Comme le type `Item` est inféré de ce schéma, cette approche garantit que l'objet retourné correspond exactement au contrat attendu par le reste de l'application. Si la base de données retourne une donnée inattendue, Zod prévient des comportements imprévisibles (bugs silencieux) en levant une erreur claire.
 
 > [!IMPORTANT]
-> Le schéma de sortie dans le Repository a un objectif complètement différent de celui du schéma d'entrée dans le Validator. Le schéma du Repository ne fait que transtyper les primitives brutes pour correspondre au type TypeScript. Il n'applique PAS de contraintes métier (comme `.min(1)` ou `.email()`) qui, elles, ont leur place dans le Validator.
+> Un seul schéma sert dans les deux sens : `ItemSchema` valide les lignes de la base, et `ItemDTOSchema`, dérivé de lui avec `.omit()`, valide les entrées du client dans le Validator. Ses règles s'appliquent donc aussi aux données stockées : une ligne qui les enfreint fait lever une erreur à `.parse()`.
 
 ### Utilisation dans Express (Actions)
 
@@ -116,7 +117,7 @@ Le repository propose une pagination intégrée via `findAll(limit, offset)` :
     
     const rows = query.all(limit, offset);
 
-    return rows.map((row) => itemSchema.parse(row));
+    return rows.map((row) => ItemSchema.parse(row));
   }
 ```
 
@@ -138,14 +139,14 @@ Le repository propose trois méthodes complémentaires :
 
 | Méthode         | Comportement                                                    |
 |-----------------|-----------------------------------------------------------------|
-| `softDelete`    | Marque l'enregistrement comme supprimé (`deleted_at = datetime('now')`) |
+| `softDelete`    | Marque l'enregistrement comme supprimé (`deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`) |
 | `softUndelete`  | Restaure un enregistrement supprimé (`deleted_at = null`)       |
 | `hardDelete`    | Supprime **définitivement** l'enregistrement de la base         |
 
 ```typescript
   softDelete(id: number): boolean {
     const query = database.prepare(
-      "update item set deleted_at = datetime('now') where id = ?",
+      "update item set deleted_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') where id = ?",
     );
     const result = query.run(id);
 

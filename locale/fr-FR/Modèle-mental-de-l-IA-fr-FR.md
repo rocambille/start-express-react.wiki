@@ -17,7 +17,7 @@ La plupart des frameworks Node.js s'appuient massivement sur des opérations asy
 ### Validation de sortie vs Assertions de type
 Les LLM introduisent parfois des échecs silencieux en supposant des structures de données qui ne correspondent pas à ce que la base retourne réellement.
 
-Pour éviter cela, StartER valide les sorties de la base de données via un schéma Zod lié au type TypeScript (`z.ZodType<Item>`). L'appel à `.parse()` agit comme un garde-fou à l'exécution : si une propriété est ajoutée au type, le schéma doit également être mis à jour. Notez que ce Schéma de sortie (utilisé lors de la lecture en base) reste distinct du Schéma d'entrée dans les Validators (qui traite les requêtes HTTP).
+Pour éviter cela, StartER valide les sorties de la base de données via un schéma Zod dont le type TypeScript est inféré (`z.infer<typeof ItemSchema>`). L'appel à `.parse()` agit comme un garde-fou à l'exécution : le schéma et le type ne peuvent pas diverger, et une donnée inattendue lève une erreur. Ce même schéma est la source unique de vérité pour les entrées : les schémas DTO utilisés par les Validators en dérivent avec `.omit()`.
 
 ### Structure de modules plate
 L'héritage profondément imbriqué ou les couches de services séparées obligent les agents IA à naviguer entre plusieurs fichiers éloignés. StartER regroupe les Actions, le Repository et les Routes dans un seul dossier par fonctionnalité (comme `src/express/modules/item/`), permettant au modèle d'analyser l'ensemble du cycle de vie d'une ressource dans une seule fenêtre de contexte.

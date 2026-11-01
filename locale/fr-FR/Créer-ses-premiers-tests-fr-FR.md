@@ -100,35 +100,42 @@ import ItemCreate from "../../../../src/react/components/item/ItemCreate";
 
 describe("Composant ItemCreate", () => {
   it("devrait soumettre le formulaire correctement", async () => {
-    // 1. Arrange : Mocker manuellement l'API fetch du navigateur
+    // 1. Arrange : Mocker manuellement les API du navigateur
+    // (jsdom n'a pas de cookieStore, utilisé par mutate() pour le jeton CSRF)
+    vi.stubGlobal("cookieStore", { get: vi.fn(), set: vi.fn() });
+
     const fetchMock = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
       status: 201,
       json: async () => ({ insertId: 1 }),
     } as Response);
 
     const user = userEvent.setup();
 
-    // 2. Act : Créer un "route stub" pour le composant
+    // 2. Act : Créer un "route stub" pour le composant et sa cible de redirection
     const Stub = createRoutesStub([
-      { path: "/items/new", Component: ItemCreate }
+      { path: "/items/new", Component: ItemCreate },
+      { path: "/items/:id", Component: () => null },
     ]);
 
     render(<Stub initialEntries={["/items/new"]} />);
 
     // 3. Act : Simuler l'interaction utilisateur
-    await user.type(screen.getByLabelText(/title/i), "My Test Item");
+    await user.type(await screen.findByLabelText(/title/i), "My Test Item");
     await user.click(screen.getByRole("button", { name: /add/i }));
 
     // 4. Assert : Vérifier l'appel fetch
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/items"),
-      expect.objectContaining({ method: "POST" })
+    await vi.waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/api/items"),
+        expect.objectContaining({ method: "post" }),
+      ),
     );
   });
 });
 ```
 
-Remarquez l'effort : vous devez mocker manuellement `fetch`, construire un route stub, simuler chaque interaction utilisateur, et vérifier l'appel mocké. Ça fonctionne pour un composant. Mais à mesure que votre application grandit, répéter cela pour chaque composant devient un fardeau considérable.
+Remarquez l'effort : vous devez mocker manuellement `fetch` et `cookieStore`, construire un route stub, simuler chaque interaction utilisateur, et vérifier l'appel mocké. Ça fonctionne pour un composant. Mais à mesure que votre application grandit, répéter cela pour chaque composant devient un fardeau considérable.
 
 ## Niveau 3 : le point de bascule (pourquoi les contrats existent)
 

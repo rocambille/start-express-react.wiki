@@ -114,6 +114,13 @@ const browse: RequestHandler = (req, res) => {
   // Validate the range
   const total = itemRepository.count();
 
+  // An empty collection is sent whole: an empty list is not an error
+  if (total === 0) {
+    res.setHeader("Content-Range", "items */0");
+    res.status(200).json([]);
+    return;
+  }
+
   if (start < 0 || start > end || start >= total) {
     res.setHeader("Content-Range", `items */${total}`);
     res.sendStatus(416);
@@ -136,6 +143,7 @@ const browse: RequestHandler = (req, res) => {
 Status codes summary:
 | Status Code | Situation | Header Sent |
 |---|---|---|
+| `200 OK` | Empty collection (`total = 0`), sent whole as `[]` | `Content-Range: items */0` |
 | `206 Partial Content` | Valid range requested | `Content-Range: items start-end/total` |
 | `400 Bad Request` | Missing or invalid `Range` header format | - |
 | `416 Range Not Satisfiable` | Out of bounds range (`start >= total`) | `Content-Range: items */total` |
@@ -157,6 +165,7 @@ export const getOrFetch = <T>(
   options?: {
     parse?: (response: Response) => Promise<T>;
     headers?: Record<string, string>;
+    ttl?: number;
   },
 ): Promise<T>
 ```
@@ -180,11 +189,11 @@ The `ItemList` component computes item ranges from the `?page=N` URL parameter, 
 
 ```tsx
 // src/react/components/item/ItemList.tsx
-
 import { use } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getOrFetch, useRefresh } from "../../helpers/cache";
 import { parseContentRangeTotal } from "../../helpers/pagination";
+import { useMe } from "../auth/MeContext";
 import Pagination from "../Pagination";
 
 const PAGE_SIZE = 10;
@@ -192,16 +201,15 @@ const PAGE_SIZE = 10;
 function ItemList() {
   useRefresh("/api/items");
 
+  const { isAuthenticated } = useMe();
+
   const [searchParams] = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const start = (page - 1) * PAGE_SIZE;
   const end = start + PAGE_SIZE - 1;
 
   const { items, total } = use(
-    getOrFetch<{
-      items: Item[];
-      total: number;
-    }>("/api/items", {
+    getOrFetch<{ items: Item[]; total: number }>("/api/items", {
       headers: { Range: `items=${start}-${end}` },
       parse: async (res) => ({
         items: await res.json(),
@@ -213,7 +221,12 @@ function ItemList() {
   return (
     <>
       <h1>Items</h1>
-      <Link to="/items/new">Add</Link>
+      {isAuthenticated && (
+        <Link to="/items/new" data-testid="items-new">
+          Add
+        </Link>
+      )}
+
       <ul>
         {items.map((item) => (
           <li key={item.id}>
@@ -236,7 +249,7 @@ The `Pagination` component renders accessible navigation links based on total it
 ```tsx
 // src/react/components/Pagination.tsx
 
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 interface PaginationProps {
   total: number;
@@ -245,25 +258,37 @@ interface PaginationProps {
 }
 
 function Pagination({ total, pageSize, currentPage }: PaginationProps) {
+  const [searchParams] = useSearchParams();
+
   const totalPages = Math.ceil(total / pageSize);
 
   if (totalPages <= 1) return null;
 
+  // "?q=stuff&page=3": change the page, keep the rest
+  const toPage = (page: number) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("page", String(page));
+
+    return `?${next.toString()}`;
+  };
+
   return (
     <nav aria-label="Pagination">
-      {currentPage > 1 && <Link to={`?page=${currentPage - 1}`}>Previous</Link>}
+      {currentPage > 1 && <Link to={toPage(currentPage - 1)}>Previous</Link>}
 
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
         <Link
           key={page}
-          to={`?page=${page}`}
+          to={toPage(page)}
           aria-current={page === currentPage ? "page" : undefined}
         >
           {page}
         </Link>
       ))}
 
-      {currentPage < totalPages && <Link to={`?page=${currentPage + 1}`}>Next</Link>}
+      {currentPage < totalPages && (
+        <Link to={toPage(currentPage + 1)}>Next</Link>
+      )}
     </nav>
   );
 }
@@ -271,7 +296,7 @@ function Pagination({ total, pageSize, currentPage }: PaginationProps) {
 export default Pagination;
 ```
 
-Passing `currentPage` as a prop makes the component easy to test and re-use without tying it directly to router hooks.
+The parent computes `currentPage` from the URL and passes it as a prop. `Pagination` only reads the search params to keep the other ones (search, filters, sort) when changing page.
 
 ## Cheatsheet: Adding pagination to a new resource
 
@@ -284,7 +309,8 @@ Follow this step-by-step checklist to add pagination to any resource in StartER 
    In the `browse` action:
    - Set header `res.setHeader("Accept-Ranges", "products")`.
    - Parse `req.headers.range` with `/^products=(\d+)-(\d+)$/`. Return `400` if missing or invalid.
-   - Fetch `total = productRepository.count()`. Return `416` with `Content-Range: products */total` if `start < 0`, `start > end`, or `start >= total`.
+   - Fetch `total = productRepository.count()`. If it is `0`, send `200 OK` with `[]` and `Content-Range: products */0`.
+   - Return `416` with `Content-Range: products */total` if `start < 0`, `start > end`, or `start >= total`.
    - Query the slice `productRepository.findAll(end - start + 1, start)`.
    - Send `206 Partial Content` with header `Content-Range: products start-min(end, total - 1)/total`.
 
@@ -355,7 +381,7 @@ const browse: RequestHandler = (req, res) => {
 
   // Fallback: if no Range header is sent, return the full list (200 OK)
   if (!req.headers.range) {
-    const items = itemRepository.findAll();
+    const items = itemRepository.findAll(itemRepository.count(), 0);
     res.json(items);
     return;
   }

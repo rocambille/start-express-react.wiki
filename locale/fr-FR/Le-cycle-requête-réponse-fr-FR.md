@@ -68,7 +68,7 @@ Pour une requête mutative authentifiée (par exemple `POST /api/items`), la req
        │
        ▼
   ┌───────────────┐
-  │ Rate Limiter  │─── 429 Too Many Requests
+  │ Rate Limiter  │─── 429 Too Many Requests (production only)
   └───────┬───────┘
           ▼
   ┌───────────────┐
@@ -148,7 +148,7 @@ router.route(ITEM_PATH)
 
 Avant d'arriver à leur action finale, les requêtes traversent une chaîne de middlewares :
 
-* Limitation de débit (rate limiting) par IP
+* Limitation de débit (rate limiting) par IP (en production)
 * Parsing JSON (`express.json()`)
 * Vérification d'authentification via JWT
 * Validation des données avec `Zod`

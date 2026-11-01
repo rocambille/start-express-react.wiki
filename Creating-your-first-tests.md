@@ -100,35 +100,42 @@ import ItemCreate from "../../../../src/react/components/item/ItemCreate";
 
 describe("ItemCreate Component", () => {
   it("should submit the form correctly", async () => {
-    // 1. Arrange: Manually mock the browser's fetch API
+    // 1. Arrange: Manually mock the browser's APIs
+    // (jsdom has no cookieStore, which mutate() uses for the CSRF token)
+    vi.stubGlobal("cookieStore", { get: vi.fn(), set: vi.fn() });
+
     const fetchMock = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
       status: 201,
       json: async () => ({ insertId: 1 }),
     } as Response);
 
     const user = userEvent.setup();
 
-    // 2. Act: Create a route stub for the component
+    // 2. Act: Create a route stub for the component and its redirect target
     const Stub = createRoutesStub([
-      { path: "/items/new", Component: ItemCreate }
+      { path: "/items/new", Component: ItemCreate },
+      { path: "/items/:id", Component: () => null },
     ]);
 
     render(<Stub initialEntries={["/items/new"]} />);
 
     // 3. Act: Simulate user interaction
-    await user.type(screen.getByLabelText(/title/i), "My Test Item");
+    await user.type(await screen.findByLabelText(/title/i), "My Test Item");
     await user.click(screen.getByRole("button", { name: /add/i }));
 
     // 4. Assert: Verify the fetch call
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/api/items"),
-      expect.objectContaining({ method: "POST" })
+    await vi.waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/api/items"),
+        expect.objectContaining({ method: "post" }),
+      ),
     );
   });
 });
 ```
 
-Notice the effort: you must manually mock `fetch`, build a route stub, simulate every user interaction, and assert on the mocked call. This works for one component. But as your app grows, repeating this for every component becomes a heavy burden.
+Notice the effort: you must manually mock `fetch` and `cookieStore`, build a route stub, simulate every user interaction, and assert on the mocked call. This works for one component. But as your app grows, repeating this for every component becomes a heavy burden.
 
 ## Level 3: the tipping point (why contracts exist)
 

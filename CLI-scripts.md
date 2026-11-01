@@ -53,11 +53,11 @@ npm run make:clone -- src/express/modules/item src/express/modules/post Item Pos
 >
 > After cloning a module, complete these manual steps:
 > 1. **Database schema**: declare the table in `src/database/schema.sql`, then rebuild with `npm run database:reset`.
-> 2. **Backend routes**: mount the new router in `src/express/routes.ts` (e.g. `router.use("/api/posts", postRoutes)`).
+> 2. **Backend routes**: mount the new router in `src/express/routes.ts` (e.g. `router.use(postRoutes)`: module routes already declare their full paths).
 > 3. **Frontend routes**: register page components and navigation links in `src/react/routes.tsx`.
 > 4. **Automated verification**: run `npm run test` to verify the cloned contracts and unit tests.
 >
-> See [[Creating your first resource#the-complete-post-clone-checklist]] for the detailed walkthrough.
+> See [[Creating your first resource#track-1-the-complete-post-clone-checklist]] for the detailed walkthrough.
 
 > [!WARNING]
 > **The clone trade-off (WET code)**
@@ -77,7 +77,12 @@ To keep authentication:
 npm run make:purge -- --keep-auth
 ```
 
-This command deletes the module files, cleans up route imports, and automatically updates the central fixture registry (`tests/fixtures/index.ts`) by removing purged seeders and fixture re-exports.
+To bypass the confirmation prompt (useful in CI/CD):
+```bash
+npm run make:purge -- -n
+```
+
+This command deletes the module files and their tests, cleans up route imports, database tables and seeds (`schema.sql`, `seeder.sql`), shared types (`src/types/index.d.ts`) and navigation links, and automatically updates the central fixture registry (`tests/fixtures/index.ts`) by removing purged seeders and fixture re-exports.
 
 > [!WARNING]
 > This operation is **reversible** thanks to version control with Git.
@@ -131,11 +136,11 @@ Type any SQL query and see the result immediately. Use `.exit` to close the inte
 
 ```
 > select * from user
-┌─────────┬────┬────────────────┬──────────┬────────────┬───────────────────────┬────────────┐
-│ (index) │ id │ email          │ name     │ avatar_url │ created_at            │ deleted_at │
-├─────────┼────┼────────────────┼──────────┼────────────┼───────────────────────┼────────────┤
-│ 0       │ 1  │ 'jdoe@mail.com'│ 'J. Doe' │ null       │ '2026-08-17 13:48:44' │ null       │
-└─────────┴────┴────────────────┴──────────┴────────────┴───────────────────────┴────────────┘
+┌─────────┬────┬─────────────────┬──────────┬────────────┬────────────────────────┬────────────┐
+│ (index) │ id │ email           │ name     │ avatar_url │ created_at             │ deleted_at │
+├─────────┼────┼─────────────────┼──────────┼────────────┼────────────────────────┼────────────┤
+│ 0       │ 1  │ 'jdoe@mail.com' │ 'J. Doe' │ null       │ '2026-08-17T13:48:44Z' │ null       │
+└─────────┴────┴─────────────────┴──────────┴────────────┴────────────────────────┴────────────┘
 > PRAGMA table_info(user)
 ┌─────────┬─────┬──────────────┬────────────────┬─────────┬────────────┬────┐
 │ (index) │ cid │ name         │ type           │ notnull │ dflt_value │ pk │
@@ -173,7 +178,7 @@ npm run test
 To run a single test file (fast, no coverage noise):
 
 ```bash
-npx vitest run tests/express/health.test.ts
+npx vitest run tests/express/contracts.test.ts
 ```
 
 See [[Creating your first tests]] for a step-by-step testing guide.

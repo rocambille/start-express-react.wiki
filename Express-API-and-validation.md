@@ -136,20 +136,23 @@ StartER provides 4 built-in modules (`health`, `auth`, `user`, `item`). The tabl
 | **health** | `GET` | `/api/health` | No | No | *None* | `200 OK` | `{ hello: "world" }` |
 | | `POST` | `/api/health` | No | Yes | `{ ...customJson }` | `200 OK` | Echoed input JSON |
 | | `DELETE` | `/api/health` | No | Yes | *None* | `204 No Content` | *Empty* |
-| **auth** | `POST` | `/api/auth/magic_link` | No | Yes | `{ email: string }` | `204 No Content` | *Empty* + Email sent |
+| **auth** | `POST` | `/api/auth/magic-link` | No | Yes | `{ email: string }` | `204 No Content` | *Empty* + Email sent |
 | | `POST` | `/api/auth/verify` | No | Yes | `{ token: string }` | `201 Created` | `User` object + Cookie |
-| | `POST` | `/api/auth/logout` | Yes | Yes | *None* | `204 No Content` | *Empty* + Cookie deleted |
+| | `POST` | `/api/auth/logout` | No | Yes | *None* | `204 No Content` | *Empty* + Cookie deleted |
 | **user** | `GET` | `/api/users/me` | Yes | No | *None* | `200 OK` | `User` object |
 | | `PUT` | `/api/users/me` | Yes | Yes | `{ email: string, name: string }` | `204 No Content` | *Empty* |
 | | `DELETE` | `/api/users/me` | Yes | Yes | *None* | `204 No Content` | *Empty* |
-| **item** | `GET` | `/api/items` | No | No | `Range: items=start-end` (header) | `206 Partial Content` | `Item[]` slice + `Content-Range` header |
+| | `POST` | `/api/users/me/avatar` | Yes | Yes | `multipart/form-data` (field `avatar`) | `201 Created` | `{ avatar_url: string }` |
+| | `DELETE` | `/api/users/me/avatar` | Yes | Yes | *None* | `204 No Content` | *Empty* |
+| | `GET` | `/uploads/avatars/:filename` | Yes | No | *None* | `200 OK` | Image file |
+| **item** | `GET` | `/api/items` | No | No | `Range: items=start-end` (header) | `206 Partial Content` (`200 OK` with `[]` if the collection is empty) | `Item[]` slice + `Content-Range` header |
 | | `POST` | `/api/items` | Yes | Yes | `{ title: string }` | `201 Created` | `{ insertId: number }` |
-| | `GET` | `/api/items/:itemId` | Yes | No | *None* | `200 OK` | `Item` object |
+| | `GET` | `/api/items/:itemId` | No | No | *None* | `200 OK` | `Item` object |
 | | `PUT` | `/api/items/:itemId` | Yes | Yes | `{ title: string }` | `204 No Content` | *Empty* |
 | | `DELETE` | `/api/items/:itemId` | Yes | Yes | *None* | `204 No Content` | *Empty* |
 
 > [!TIP]
-> **Executable API Contracts**: This table is continuously verified by automated contract tests defined in [`tests/express/contracts.ts`](https://github.com/rocambille/start-express-react/blob/main/tests/express/contracts.ts). Running `npm run test` executes these contract tests to guarantee that documentation and implementation remain 100% in sync.
+> **Executable API Contracts**: The behavior described in this table is checked by automated contract tests defined in [`tests/contracts/`](https://github.com/rocambille/start-express-react/tree/main/tests/contracts). Running `npm run test` executes these contracts against the implementation.
 >
 > **Testing with Postman or curl**: See [[Troubleshooting]] for a complete cheatsheet on required headers (`Range`, `X-CSRF-Token`, cookies).
 

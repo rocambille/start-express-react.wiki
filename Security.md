@@ -21,27 +21,39 @@ StartER integrates several security middlewares in `server.ts`, activated before
 [Helmet](https://helmetjs.github.io/) automatically configures HTTP security headers like `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, and `Content-Security-Policy`.
 
 ```typescript
-app.use(
-  helmet({
-    contentSecurityPolicy: isProduction,
-  }),
-);
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use((req, res, next) => {
+  if (!isProduction) {
+    return next();
+  }
+
+  const nonce = crypto.randomBytes(16).toString("base64");
+  res.locals.cspNonce = nonce;
+
+  contentSecurityPolicy({
+    directives: {
+      scriptSrc: ["'self'", `'nonce-${nonce}'`],
+    },
+  })(req, res, next);
+});
 ```
 
 > [!NOTE]
-> The Content-Security-Policy is **disabled in development** because the Vite dev server uses WebSockets and dynamic module evaluation, which are blocked by Helmet's default CSP. In production, the CSP is enabled with Helmet's default values.
+> The Content-Security-Policy is **disabled in development** because the Vite dev server uses WebSockets and dynamic module evaluation, which are blocked by Helmet's default CSP. In production, the CSP uses Helmet's default values, with a per-request nonce added to `script-src` so that the scripts of the server-rendered page can run.
 
 ### Rate limiting
 
-[`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit) protects against brute force attacks and abuse:
+[`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit) protects against brute force attacks and abuse, in production only:
 
 ```typescript
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 100, // max 100 requests per window
-});
+if (isProduction) {
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 100, // max 100 requests per window
+  });
 
-app.use(limiter);
+  app.use(limiter);
+}
 ```
 
 This configuration is intentionally simple and should be adjusted according to deployment needs.
@@ -52,7 +64,7 @@ This configuration is intentionally simple and should be adjusted according to d
 
 ### Compression
 
-In production only, [`compression`](https://www.npmjs.com/package/compression) is enabled to reduce the size of HTTP responses:
+In production only, [`compression`](https://www.npmjs.com/package/compression) is enabled to reduce the size of pages and static assets (it is mounted after the API routes, so API responses are not compressed):
 
 ```typescript
 if (isProduction) {
@@ -205,7 +217,7 @@ Cookie: __Host-x-csrf-token=test-csrf-token
 # HTTP/1.1 201 Created
 # Set-Cookie: __Host-auth=eyJhbGci...; Path=/; Secure; HttpOnly; SameSite=Strict
 # Content-Type: application/json
-# { "id": 2, "email": "dev@example.com", "name": "dev" }
+# { "id": 2, "email": "dev@example.com", "name": "dev", "avatar_url": null }
 
 
 ### ----------------------------------------------------------------------------
@@ -258,11 +270,10 @@ On the backend:
 For projects that want to go further:
 
 * customize the [Content Security Policy (CSP)](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) enabled by Helmet in production,
-* block all inline scripts,
 * only allow explicit sources for scripts and styles.
 
 > [!TIP]
-> Helmet's default CSP is a good starting point. See the [Helmet documentation](https://helmetjs.github.io/) to customize directives according to your needs.
+> StartER starts from Helmet's default CSP and adds a nonce for scripts. See the [Helmet documentation](https://helmetjs.github.io/) to customize directives according to your needs.
 
 ### Cookies, authentication, and integrity
 
@@ -308,9 +319,9 @@ The absence of a server-side session limits the risks of:
 
 ### No uncontrolled direct uploads
 
-By default, StartER does not process file uploads.
+StartER handles avatar uploads with a dedicated helper: files are validated (type, size), stored outside the document root, and served to authenticated users only. See [[File upload]].
 
-If added, it must be filtered, stored outside the root document and validated (type, size...).
+Any new upload must follow the same rules.
 
 ### HTTP headers
 

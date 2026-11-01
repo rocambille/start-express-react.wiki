@@ -213,23 +213,29 @@ When the application loads, the React router (via the root route `loader` functi
 
 ```typescript
 // src/react/routes.tsx
-export const routes = [
+const routes: RouteObject[] = [
   {
-    loader: async ({ request }) => {
-      // On the server: explicit cookie forwarding
-      const response = await fetch("/api/users/me", {
-        headers: { cookie: request.headers.get("cookie") ?? "" },
-      });
-      const me = response.ok ? await response.json() : null;
+    loader: async () => {
+      const response = await fetch("/api/users/me");
+
+      const me: User | null = response.ok ? await response.json() : null;
+
       return { me };
     },
     Component: () => {
       const { me } = useLoaderData<{ me: User | null }>();
-      return <MeProvider initialUser={me}>...</MeProvider>;
-    }
-  }
+
+      return (
+        <MeProvider initialUser={me}>
+          <Layout />
+        </MeProvider>
+      );
+    },
+  },
 ];
 ```
+
+During SSR, the loader needs no special handling: `server.ts` patches `fetch` to resolve relative URLs against the current request and to forward its cookies to internal API calls.
 
 ## Best practices and security
 

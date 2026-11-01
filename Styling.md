@@ -153,27 +153,27 @@ export function ItemCard() {
 
 If you prefer utility-first CSS with Tailwind CSS, you can install it in a few seconds thanks to Vite:
 
-### Step 1: Install Tailwind and PostCSS
+### Step 1: Install Tailwind and its Vite plugin
 
 ```bash
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
+npm install -D tailwindcss @tailwindcss/vite
 ```
 
-### Step 2: Configure content paths in `tailwind.config.js`
+### Step 2: Add the plugin to `vite.config.ts`
 
-```javascript
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ["./index.html", "./src/react/**/*.{js,ts,jsx,tsx}"],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-};
+```typescript
+// vite.config.ts
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig, loadEnv } from "vite";
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss()],
+  // ...
+}));
 ```
 
-### Step 3: Add Tailwind directive in `src/react/index.css`
+### Step 3: Import Tailwind in `src/react/index.css`
 
 Add this line at the beginning of `src/react/index.css`:
 
@@ -181,7 +181,10 @@ Add this line at the beginning of `src/react/index.css`:
 @import "tailwindcss";
 ```
 
-Vite will automatically compile Tailwind CSS during development and production builds.
+Vite will automatically compile Tailwind CSS during development and production builds. Tailwind detects the classes used in your files on its own: there is no configuration file to write.
+
+> [!IMPORTANT]
+> Tailwind places its utilities in CSS cascade layers, and unlayered styles always win over layered ones. Pico CSS is not layered, so it overrides Tailwind on every element it styles (`button`, `input`, `h1`...). To style your application with Tailwind, remove the Pico `<link>` and the `<style>` block from `index.html`.
 
 ## See also
 

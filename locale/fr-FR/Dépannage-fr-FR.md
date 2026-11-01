@@ -13,7 +13,7 @@ Avant de déboguer des erreurs opérationnelles, comprendre *pourquoi* StartER e
 
 Dans les tutoriels Express basiques, il est courant d'écrire des requêtes de base de données et `res.json()` directement dans les callbacks de route. StartER sépare intentionnellement les responsabilités en trois couches distinctes :
 
-- Repositories (`itemRepository.ts`) : accès direct à la base de données et validation Zod au runtime (`z.ZodType<Item>`), sans dépendance aux requêtes HTTP.
+- Repositories (`itemRepository.ts`) : accès direct à la base de données et validation Zod au runtime (`ItemSchema.parse(row)`), sans dépendance aux requêtes HTTP.
 - Validateurs (`itemValidators.ts`) : nettoyage et validation des données transmises par le client via les schémas (`itemSchemas.ts`) avant tout traitement.
 - Actions (`itemActions.ts`) : fonctions courtes (~5 lignes) responsables du statut HTTP et des en-têtes de réponse.
 
@@ -41,7 +41,7 @@ StartER utilise l'API native `node:sqlite` de Node.js 22+ en mode synchrone pour
 
 - Élimine 90 % de la surcharge `async/await`, des rejets de promesses non gérés et de la magie des requêtes d'ORM.
 - Les méthodes d'accès aux données se lisent comme de pures fonctions TypeScript synchrones.
-- Empêche les plantages de sérialisation `BigInt` en convertissant les identifiants SQLite en nombres standard (`type RowId = number`).
+- Empêche les plantages de sérialisation `BigInt` en convertissant les identifiants SQLite en nombres standard (`Number(result.lastInsertRowid)`).
 
 ### Idée reçue 5 : Pourquoi la protection CSRF renvoie-t-elle `401 Unauthorized` au lieu de `403 Forbidden` ?
 
@@ -140,11 +140,10 @@ Sans cette ligne, Express ne sait pas comment convertir le paramètre d'URL `:po
 
 **Cause** : vous avez mis à jour `schema.sql` mais avez oublié une ou plusieurs de ces étapes :
 1. Exécuter `npm run database:reset` pour recréer la base de données
-2. Mettre à jour le type dans `src/types/index.d.ts`
-3. Mettre à jour le schéma Zod dans le repository
-4. Mettre à jour les requêtes SQL dans le repository (`SELECT`, `INSERT`, `UPDATE`)
+2. Mettre à jour le schéma Zod dans `*Schemas.ts` (le type ambiant de `src/types/index.d.ts` en est inféré)
+3. Mettre à jour les requêtes SQL dans le repository (`SELECT`, `INSERT`, `UPDATE`)
 
-**Solution** : suivez la liste de contrôle complète (voir [[Premiers exercices|premiers-exercices-fr-FR]], Exercice 4). Après avoir modifié le type dans `index.d.ts`, laissez TypeScript vous guider : le compilateur signalera chaque fichier nécessitant une mise à jour.
+**Solution** : suivez la liste de contrôle complète (voir [[Premiers exercices|premiers-exercices-fr-FR]], Exercice 4). Après avoir modifié le schéma, laissez TypeScript vous guider : le compilateur signalera chaque fichier nécessitant une mise à jour.
 
 ### Les tests échouent après la modification d'une ressource
 
@@ -235,13 +234,13 @@ if (typeof window !== "undefined") {
 
 **Solution** : utilisez des props initiales stables ou formatez les dates en utilisant le helper `datetime.ts` de StartER avec `VITE_TIMEZONE`.
 
-### Erreurs de Fetch réseau pendant le SSR (`Absolute URL required`)
+### Erreurs de Fetch réseau pendant le SSR (`Failed to parse URL`)
 
-**Symptôme** : le loader côté serveur échoue avec `TypeError: Only absolute URLs are supported`.
+**Symptôme** : le code côté serveur échoue avec `TypeError: Failed to parse URL from /api/items`.
 
-**Cause** : appel `fetch("/api/items")` relatif direct pendant le rendu serveur sans transmettre les en-têtes ou le contexte d'URL de base.
+**Cause** : un `fetch("/api/items")` relatif s'est exécuté en dehors d'une requête SSR, par exemple au niveau racine d'un module. Pendant une requête, `server.ts` patche `fetch` pour résoudre les URL relatives et transmettre les cookies, mais ce contexte n'existe pas au chargement d'un module.
 
-**Solution** : utilisez le helper intégré `getOrFetch(url)` de StartER ou transmettez les en-têtes de requête dans les loaders comme illustré dans `src/react/routes.tsx`.
+**Solution** : appelez `fetch` depuis un loader, ou depuis un composant avec `use(getOrFetch(url))`, pour qu'il s'exécute pendant une requête.
 
 ## Bonnes pratiques
 

@@ -218,23 +218,29 @@ Au chargement de l'application, le routeur React (via la fonction `loader` de la
 
 ```typescript
 // src/react/routes.tsx
-export const routes = [
+const routes: RouteObject[] = [
   {
-    loader: async ({ request }) => {
-      // Sur le serveur : transfert explicite des cookies
-      const response = await fetch("/api/users/me", {
-        headers: { cookie: request.headers.get("cookie") ?? "" },
-      });
-      const me = response.ok ? await response.json() : null;
+    loader: async () => {
+      const response = await fetch("/api/users/me");
+
+      const me: User | null = response.ok ? await response.json() : null;
+
       return { me };
     },
     Component: () => {
       const { me } = useLoaderData<{ me: User | null }>();
-      return <MeProvider initialUser={me}>...</MeProvider>;
-    }
-  }
+
+      return (
+        <MeProvider initialUser={me}>
+          <Layout />
+        </MeProvider>
+      );
+    },
+  },
 ];
 ```
+
+Pendant le SSR, le loader n'a rien de particulier à faire : `server.ts` patche `fetch` pour résoudre les URL relatives par rapport à la requête en cours et transmettre ses cookies aux appels internes à l'API.
 
 ## Bonnes pratiques et sécurité
 

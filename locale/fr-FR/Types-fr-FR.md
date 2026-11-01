@@ -2,7 +2,7 @@
 
 **Ce que vous apprendrez :**
 - Déclarer des types partagés dans le répertoire global `types/`
-- Comprendre comment `RowId` gère le comportement bigint de SQLite
+- Inférer les types partagés à partir des schémas Zod
 - Utiliser `declare global` pour étendre les types de requête Express
 
 ## Le rôle de TypeScript
@@ -35,7 +35,7 @@ export type Item = z.infer<typeof ItemSchema>;
 
 Les types définis dans `src/types/index.d.ts` sont automatiquement disponibles dans l'ensemble de l'application.
 
-Dans les composants React, ces types sont utilisés directement. Par exemple, dans `src/react/components/item/ItemList.tsx` :
+Dans les composants React, ces types sont utilisés directement. Par exemple, dans une version simplifiée de `src/react/components/item/ItemList.tsx` :
 
 ```typescript
 const items = use(getOrFetch<Item[]>("/api/items"));

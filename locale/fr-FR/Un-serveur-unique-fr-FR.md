@@ -56,7 +56,7 @@ Le fichier `index.html` référence `entry-client` et inclut un marqueur où le 
 <script type="module" src="/src/entry-client"></script>
 ```
 
-Vous pouvez utiliser n'importe quel marqueur que vous préférez à la place de `<!--ssr-outlet-->`, à condition qu'il puisse être détecté sans ambiguité.
+Vous pouvez utiliser n'importe quel marqueur que vous préférez à la place de `<!--ssr-outlet-->`, à condition qu'il puisse être détecté sans ambiguïté.
 
 ### Configuration du serveur de développement
 

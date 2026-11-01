@@ -24,7 +24,7 @@ StartER combines common packages in the JS ecosystem to provide a predictable en
 ### Requirements
 
 Before creating your first StartER application, make sure you have:
-- **[Node.js](https://nodejs.org/en/download) version 22.5.0 or higher** (required for native `node:sqlite` support; check your version with `node -v`).
+- **[Node.js](https://nodejs.org/en/download) version 22.22.2 or higher on 22.x, 24.15.0 or higher on 24.x, or 26 and above** (required by `node:sqlite` and the project's dependencies; check your version with `node -v`).
 - **[Git](https://git-scm.com/downloads)** installed on your local machine.
 - A **[GitHub](https://github.com/) account** to clone or use the repository template.
 
@@ -93,7 +93,7 @@ Now you can [clone your repository](https://docs.github.com/en/repositories/crea
     > Cloning into `YOUR-REPOSITORY`...
     > remote: Counting objects: 10, done.
     > remote: Compressing objects: 100% (8/8), done.
-    > remove: Total 10 (delta 1), reused 10 (delta 1)
+    > remote: Total 10 (delta 1), reused 10 (delta 1)
     > Unpacking objects: 100% (10/10), done.
     ```
 
@@ -173,7 +173,7 @@ Once the server is started, your application will be accessible in your web brow
 >
 > By default, the application requires **authentication from the first launch**. StartER uses **Magic Link** authentication instead of passwords. Here's how to log in during development:
 >
-> 1. Click "Account" in the navigation bar, then enter any email address (e.g., `jdoe@mail.com` from the seeder data).
+> 1. In the login form displayed on the page, enter any email address (e.g., `jdoe@mail.com` from the seeder data).
 >
 > 2. Since no email server is configured yet, the login link will be **printed in your terminal** (the one running `npm run dev`). Look for a line like:
 >    ```

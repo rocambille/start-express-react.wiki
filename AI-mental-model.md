@@ -17,7 +17,7 @@ Most Node.js frameworks rely heavily on asynchronous operations. Long `async`/`a
 ### Output parsing vs. type assertions
 LLMs sometimes introduce silent bugs by assuming data structures that do not match what the database actually returns.
 
-To prevent this, StartER parses database outputs through a Zod schema bound to the TypeScript type (`z.ZodType<Item>`). Calling `.parse()` at runtime acts as a guardrail: if a new property is added to a type, the schema must be updated as well. Note that this Output Schema (used when reading from the database) is kept separate from Input Schemas in Validators (which handle incoming HTTP requests).
+To prevent this, StartER parses database outputs through a Zod schema from which the TypeScript type is inferred (`z.infer<typeof ItemSchema>`). Calling `.parse()` at runtime acts as a guardrail: the schema and the type cannot drift apart, and unexpected data throws. The same schema is the single source of truth for inputs: the DTO schemas used by Validators derive from it with `.omit()`.
 
 ### Flat module structure
 Deeply nested inheritance hierarchies or separate service layers force AI agents to navigate across multiple distant files. StartER groups Actions, Repository, and Routes in a single feature directory (such as `src/express/modules/item/`), allowing the model to analyze the full lifecycle of a resource within a single context window.

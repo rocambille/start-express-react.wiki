@@ -12,7 +12,7 @@ Pour passer d'une idée à une fonctionnalité opérationnelle en quelques minut
 ### Étape 1 : définir le contrat
 Avant d'écrire toute logique, définissez le comportement de l'API dans le dossier `tests/contracts/`.
 * **Pourquoi ?** Cela fournit une *source de vérité* déclarative que l'IA peut analyser.
-* **Action** : ajoutez votre nouvelle ressource et ses scénarios (success, bad_request, etc.) à l'objet `contracts`.
+* **Action** : créez un fichier de contrat pour votre nouvelle ressource dans `tests/contracts/` (ex. `tasks.ts`), avec ses scénarios (success, bad_request, etc.). Les fichiers de contrat sont découverts automatiquement.
 
 ### Étape 2 : cloner le modèle
 Utilisez la CLI pour créer la structure du module.

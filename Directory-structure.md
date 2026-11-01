@@ -13,17 +13,24 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
 
 ```text
 .
+├── .agents
+│   └── skills
 ├── .env
 ├── .env.sample
+├── AGENTS.md
 ├── compose.yaml
 ├── compose.prod.yaml
 ├── Dockerfile
 ├── index.html
 ├── server.ts
+├── vite.config.ts
 ├── data
-│   ├── mailpit
-│   └── sqlite
-│       └── database.sqlite
+│   ├── mailpit
+│   ├── sqlite
+│   │   └── database.sqlite
+│   └── uploads
+├── scripts
+│   └── ...
 ├── src
 │   ├── env
 │   │   ├── client.ts
@@ -57,8 +64,9 @@ StartER offers a robust, yet non-strict starting structure. The goal is to have 
     │   └── ...
     ├── express
     │   └── ...
-    └── react
-        └── ...
+    ├── react
+    │   └── ...
+    └── ...
 ```
 
 You can use the `make:clone` script provided with StartER to duplicate part of this structure and create new modules or components. This script does not impose any opinionated templates; it allows you to replicate your own structures and best practices.
@@ -95,15 +103,15 @@ To start your application, StartER uses [`tsx`](https://tsx.is) (which wraps Nod
 ```json
 {
   "scripts": {
-    "dev": "tsx --env-file=.env server",
-    "start": "tsx --env-file=.env server"
+    "dev": "tsx watch --include .env --env-file=.env server",
+    "start": "tsx --env-file-if-exists=.env server"
   }
 }
 ```
 
 **Centralized validation with Zod (`src/env/`)**
 
-StartER centralizes environment variable validation in [`src/env/`](file:///home/romain/start-express-react-doc/start-express-react/src/env).
+StartER centralizes environment variable validation in [`src/env/`](https://github.com/rocambille/start-express-react/tree/main/src/env).
 
 It strictly separates **client** variables (`clientEnvSchema` parsing `import.meta.env` in `src/env/client.ts`) from **server** variables (`serverEnvSchema` parsing `process.env` in `src/env/server.ts`) using Zod:
 
@@ -116,7 +124,7 @@ export const clientEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).optional().default("development"),
 });
 
-export const clientEnv = clientEnvSchema.parse(import.meta.env);
+export const clientEnv = clientEnvSchema.parse(import.meta.env ?? {});
 
 // src/env/server.ts
 export const serverEnvSchema = clientEnvSchema
@@ -143,7 +151,7 @@ export const serverEnv = serverEnvSchema.parse(process.env);
 
 | Variable | Scope | Default | Required in Prod | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `APP_SECRET` | Server (`process.env`) | _None_ | **Yes** | Cryptographic key used to sign JWT session cookies and magic link tokens. Generate with `openssl rand -hex 32`. |
+| `APP_SECRET` | Server (`process.env`) | _None_ | **Yes** | Cryptographic key used to sign JWT session cookies. Generate with `openssl rand -hex 32`. |
 | `APP_BASE_URL` | Server (`process.env`) | `http://localhost:5173` | **Yes** | Public base URL of the application. Used to generate absolute links in authentication emails. |
 | `APP_PORT` | Server (`process.env`) | `5173` | Optional | Port on which the Express server listens for incoming HTTP connections. |
 | `VITE_TIMEZONE` | Client & Server (`import.meta.env`) | `Europe/Paris` | Optional | Valid IANA timezone name (e.g. `America/New_York`, `UTC`) ensuring consistent date formatting across UI and server. |
@@ -171,16 +179,18 @@ ARG NODE_VERSION=24
 FROM node:${NODE_VERSION}-alpine
 ```
 
-The `Dockerfile` copies your StartER application sources into this image, installs dependencies, and runs the `npm run dev` command.
+The `Dockerfile` copies your StartER application sources into this image, installs dependencies, and runs the `npm run dev` command, as the unprivileged `node` user rather than root.
 
 ```docker
-COPY . .
+USER node
+
+COPY --chown=node:node . .
 
 # Run the application.
 CMD ["npm", "run", "dev"]
 ```
 
-The `.dockerignore` file excludes files not needed to build the image (such as `README`, `LICENSE`...).
+The `.dockerignore` file excludes files not needed to build the image (such as `README`, `LICENSE`...), as well as secrets (`.env`) and data (`data/`): settings come from the container environment, data from a volume.
 
 ---
 
@@ -197,15 +207,16 @@ docker compose up --build
 
 More options are available in the [`docker compose up` documentation](https://docs.docker.com/reference/cli/docker/compose/up/).
 
-The `compose.prod.yaml` file specializes the containers for production:
+The `compose.prod.yaml` file is a standalone configuration for production, with a single `server` container:
 
 * The `NODE_ENV` environment variable is set to `production`.
-* The `server` container is started with `npm run build && npm start`, rather than `npm run dev`.
+* Settings come from `.env`, and the `./data` folder is mounted as a volume.
+* The `server` container is started with `npm run build && npm run database:migrate -- -n && npm start`, rather than `npm run dev`.
 
 To create and start the containers in production mode, run the command:
 
 ```bash
-docker compose -f compose.prod.yaml up --build
+docker compose -f compose.prod.yaml up -d --build
 ```
 
 #### The `index.html` file
@@ -223,7 +234,7 @@ Also, the `index.html` file is the anchor point for [Pico CSS](https://picocss.c
     <title>Start Express React</title>
     <link
       rel="shortcut icon"
-      href="/src/react/assets/images/favicon.png"
+      href="/src/react/assets/images/favicon.webp"
       type="image/png"
     />
     <link
@@ -258,6 +269,7 @@ The `server.ts` file is the entry point to the framework. Its code bridges the g
 Most of your StartER application is hosted in the `src` directory. By default, the `src` directory contains the following directories:
 
 * `database`,
+* `env`,
 * `express`,
 * `react`,
 * `types`.
@@ -275,12 +287,14 @@ These directories form the basis of your StartER application.
 
 ### The `tests` directory
 
-Automated testing in StartER is powered by [Vitest](https://vitest.dev/) and organized into four specialized areas under `tests/`:
+Automated testing in StartER is powered by [Vitest](https://vitest.dev/) and organized under `tests/`, mainly in four specialized areas:
 
 * **`contracts/`**: declarative contract definitions specifying HTTP methods, paths, request expectations, and response schemas for each API endpoint.
 * **`fixtures/`**: frozen, immutable test data (`Object.freeze()`) and database seeders, coordinated through a central registry (`tests/fixtures/index.ts`).
 * **`express/`**: backend integration tests, including the contract test runner (`contracts.test.ts`) that validates Express routes against contract definitions using an in-memory SQLite database.
 * **`react/`**: component and page tests using Testing Library, powered by contract helpers (`renderWithStub`, `requestValue`, `expectContractCall`).
+
+Other folders cover specific concerns: `database/`, `docker/`, `env/`, `install/`, `scripts/` and `vite/`.
 
 See [[Contracts and verification]] for the complete guide to StartER's testing architecture.
 

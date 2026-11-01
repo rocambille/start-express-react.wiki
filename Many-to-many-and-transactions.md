@@ -109,7 +109,7 @@ Creating records safely is only half the battle. Reading many-to-many data back 
 When you want to fetch a group and its users, you have two primary ways to do it in "Zero-Magic" SQL.
 
 > [!NOTE]
-> For the sake of simplicity, the following examples rely on TypeScript's type inference for the return type. In a real application, you should explicitly define the return types (e.g., `GroupWithUsers`) in your `types.ts` file to ensure strict end-to-end type safety!
+> For the sake of simplicity, the following examples rely on TypeScript's type inference for the return type. In a real application, you should explicitly define the return types (e.g., `GroupWithUsers`) next to your Zod schemas (e.g. in `groupSchemas.ts`) to ensure strict end-to-end type safety!
 
 ### Approach 1: the two-query method (recommended)
 
