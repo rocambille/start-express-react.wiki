@@ -292,14 +292,14 @@ The `__Host-auth` cookie is set to `HttpOnly`, making it inaccessible to client-
 
 #### Access tokens (JWT)
 
-The JWT stored in a cookie does not represent a session but a **signed attestation**. Its lifespan is set to 7 days with a sliding window (renewed on each authenticated request) to balance security and user experience in the magic link authentication model.
+The JWT stored in a cookie does not represent a session but a **signed attestation**. The token and its cookie both expire after 7 days, with a sliding window: each authenticated request issues a fresh token, so an active user stays logged in. This balances security and user experience in the magic link authentication model.
 
 The JWT is **not encrypted**, only signed. It contains data that is readable by the client, but protected against modification.
 
 Key points:
 
 * The server does not store session state,
-* Revocation occurs via expiration or an explicit request to the server to delete the cookie (logout).
+* There is no server-side revocation: logout deletes the cookie in the browser, but a copy of the token stays valid until it expires (7 days at most). To invalidate every token at once, change `APP_SECRET`.
 
 ## Best practices and use cases
 

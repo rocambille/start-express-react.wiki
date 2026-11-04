@@ -292,14 +292,14 @@ Le cookie `__Host-auth` est en `HttpOnly`, ce qui le rend inaccessible par du co
 
 #### Jeton d'accès (JWT)
 
-Le JWT stocké en cookie ne représente pas une session mais une **attestation signée**. Sa durée de vie est fixée à 7 jours avec une fenêtre glissante (renouvelée à chaque requête authentifiée) pour équilibrer sécurité et expérience utilisateur dans le modèle d'authentification par lien magique.
+Le JWT stocké en cookie ne représente pas une session mais une **attestation signée**. Le jeton et son cookie expirent tous deux après 7 jours, avec une fenêtre glissante : chaque requête authentifiée émet un nouveau jeton, donc un utilisateur actif reste connecté. Cela équilibre sécurité et expérience utilisateur dans le modèle d'authentification par lien magique.
 
 Le JWT n'est **pas chiffré**, uniquement signé. Il contient des données qui sont lisibles par le client, mais protégées contre la modification.
 
 Points importants :
 
 * le serveur ne stocke pas d'état de session,
-* la révocation se fait par expiration ou demande explicite au serveur de supprimer le cookie (logout).
+* il n'y a pas de révocation côté serveur : le logout supprime le cookie dans le navigateur, mais une copie du jeton reste valide jusqu'à son expiration (7 jours au plus). Pour invalider tous les jetons d'un coup, changez `APP_SECRET`.
 
 ## Bonnes pratiques et cas d'usage
 

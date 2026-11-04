@@ -167,11 +167,13 @@ Lorsque l'utilisateur clique sur le lien :
 3. Si valide, il génère un JWT de session et le place dans un cookie sécurisé :
 
 ```typescript
+const sessionTimeoutMs = 7 * 24 * 60 * 60 * 1000; // 7 jours
+
 const cookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours
+  maxAge: sessionTimeoutMs,
 };
 
 res.cookie("__Host-auth", sessionToken, cookieOptions);
