@@ -40,6 +40,8 @@
 
 **How-To Guides**
 
+&emsp;[[Recipes]]
+
 &emsp;[[Authentication]]
 
 &emsp;[[Authorization]]

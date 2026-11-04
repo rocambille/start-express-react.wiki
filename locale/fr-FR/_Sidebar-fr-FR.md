@@ -40,6 +40,8 @@
 
 **Guides**
 
+&emsp;[[Recettes|recettes-fr-FR]]
+
 &emsp;[[Authentification|authentification-fr-FR]]
 
 &emsp;[[Autorisation|autorisation-fr-FR]]

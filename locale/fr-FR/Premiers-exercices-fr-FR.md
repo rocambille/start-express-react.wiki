@@ -181,7 +181,7 @@ Modifiez le composant `NavBar` pour inclure un lien vers votre nouvelle page. Ou
 
 **Étape 4 : tester la page**
 
-Visitez http://localhost:5173/about dans votre navigateur (vous devrez peut-être lancer `npm run dev` dans un terminal si ce n'est pas déjà fait). Vous devriez voir votre nouvelle page. Si vous n'êtes pas connecté, le formulaire de connexion s'affiche à la place : connectez-vous d'abord (voir [[Installation|installation-fr-FR]]).
+Visitez http://localhost:5173/about dans votre navigateur (vous devrez peut-être lancer `npm run dev` dans un terminal si ce n'est pas déjà fait). Vous devriez voir votre nouvelle page. Si vous n'êtes pas connecté, le formulaire de connexion s'affiche à la place : connectez-vous d'abord (voir [[Installation|installation-fr-FR]]), ou rendez la page publique (voir [[Recettes|recettes-fr-FR#montrer-une-page-aux-visiteurs-non-connectés]]).
 
 🎉 Si la page s'affiche correctement, vous venez de valider le routage côté client et l'intégration d'un composant autonome.
 

@@ -181,7 +181,7 @@ Modify the `NavBar` component to include a link to your new page. Open the `src/
 
 **Step 4: test the Page**
 
-Visit http://localhost:5173/about in your browser (you may need to run `npm run dev` in a terminal if not already running). You should see your new page. If you are not logged in, the login form is displayed instead: log in first (see [[Installation]]).
+Visit http://localhost:5173/about in your browser (you may need to run `npm run dev` in a terminal if not already running). You should see your new page. If you are not logged in, the login form is displayed instead: log in first (see [[Installation]]), or make the page public (see [[Recipes#show-a-page-to-visitors-who-arent-logged-in]]).
 
 🎉 If the page displays correctly, you have successfully validated client-side routing and the integration of a standalone component.
 
